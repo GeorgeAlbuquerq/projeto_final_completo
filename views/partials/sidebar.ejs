@@ -1,0 +1,104 @@
+            <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="sidebar-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'dashboard' ? 'active' : '' %>" href="/dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'geral' ? 'active' : '' %>" href="/geral">
+                                <i class="fas fa-home me-2"></i> <!-- Ícone alterado para home ou similar -->
+                                Geral
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'vulnerabilidades' ? 'active' : '' %>" href="/vulnerabilidades">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                Vulnerabilidades
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'fluxo-processo' ? 'active' : '' %>" href="/fluxo-processo">
+                                <i class="fas fa-project-diagram me-2"></i>
+                                Fluxo de Processo
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'gestao-vulnerabilidades' ? 'active' : '' %>" href="/gestao-vulnerabilidades">
+                                <i class="fas fa-shield-virus me-2"></i>
+                                Gestão de Vulnerabilidades
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'relatorios' ? 'active' : '' %>" href="/relatorios">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Relatórios
+                            </a>
+                        </li>
+                        <li class="nav-item" style="display:none;"><!-- OCULTO TEMPORARIAMENTE PARA APRESENTAÇÃO -->
+                            <a class="nav-link <%= activePage === 'workflows' ? 'active' : '' %>" href="/workflows">
+                                <i class="fas fa-tasks me-2"></i>
+                                Workflows
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'incidentes' ? 'active' : '' %>" href="/incidentes">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Incidentes de Segurança
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'gerenciar-grupos' ? 'active' : '' %>" href="/gerenciar-grupos">
+                                <i class="fas fa-users-cog me-2"></i>
+                                Gerenciar Grupos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'integracoes' ? 'active' : '' %>" href="/integracoes">
+                                <i class="fas fa-plug me-2"></i>
+                                Integrações
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'api-central' ? 'active' : '' %>" href="/api-central">
+                                <i class="fas fa-code me-2"></i>
+                                API
+                            </a>
+                        </li>
+                    </ul>
+
+                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
+                        <span>Administração</span> <!-- Título da seção alterado -->
+                    </h6>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'configuracoes' ? 'active' : '' %>" href="/configuracoes">
+                                <i class="fas fa-cogs me-2"></i>
+                                Configurações
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'security-logs' ? 'active' : '' %>" href="/configuracoes/security-logs">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                Logs de Segurança
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'usuarios' ? 'active' : '' %>" href="/usuarios">
+                                <i class="fas fa-users me-2"></i>
+                                Usuários
+                            </a>
+                        </li>
+                        <!-- Botão Ansible Playbooks suprimido temporariamente -->
+                        <!-- <li class="nav-item">
+                            <a class="nav-link <%= activePage === 'ansible' ? 'active' : '' %>" href="/ansible">
+                                <i class="fas fa-play-circle me-2"></i>
+                                Ansible Playbooks
+                            </a>
+                        </li> -->
+                    </ul>
+                </div>
+            </nav>
+

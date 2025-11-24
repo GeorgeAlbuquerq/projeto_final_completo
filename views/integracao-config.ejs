@@ -1,0 +1,92 @@
+<%- include("partials/header") %>
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="/integracoes">Integrações</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Configurar <%= toolId.charAt(0).toUpperCase() + toolId.slice(1) %></li>
+        </ol>
+    </nav>
+
+    <h2>Configurar Integração: <%= toolId.charAt(0).toUpperCase() + toolId.slice(1) %></h2>
+    <hr>
+
+    <% if (errorMessage) { %>
+        <div class="alert alert-danger" role="alert">
+            <%= errorMessage %>
+        </div>
+    <% } %>
+    <% if (successMessage) { %>
+        <div class="alert alert-success" role="alert">
+            <%= successMessage %>
+        </div>
+    <% } %>
+
+    <form action="/integracoes/<%= toolId %>/config" method="POST">
+        <p class="text-muted">Configure os detalhes de conexão para a ferramenta <%= toolId %>. As senhas/chaves não são exibidas, mas podem ser atualizadas. Deixe o campo de senha/chave vazio para não alterar o valor existente.</p>
+
+        <% 
+        // Campos comuns
+        const commonFields = [
+            { name: "host", label: "Host/Endereço", type: "text", placeholder: "ex: 192.168.1.100 ou gvm.example.com" },
+            { name: "port", label: "Porta", type: "number", placeholder: "ex: 9390 (GVM), 8080 (ZAP)" },
+            { name: "apiUrl", label: "URL da API", type: "text", placeholder: "ex: http://zap.example.com:8080" },
+            { name: "user", label: "Usuário", type: "text", placeholder: "Nome de usuário para autenticação" },
+            { name: "password", label: "Senha", type: "password", placeholder: "Deixe em branco para não alterar" },
+            { name: "apiKey", label: "Chave de API (API Key)", type: "password", placeholder: "Deixe em branco para não alterar" }
+        ];
+
+        // Definir quais campos mostrar para cada ferramenta (pode ser expandido)
+        let fieldsToShow = [];
+        if (toolId === "openvas") {
+            fieldsToShow = ["host", "port", "user", "password"];
+        } else if (toolId === "zap") {
+            fieldsToShow = ["apiUrl", "apiKey"];
+        } else if (toolId === "trivy") {
+            // Trivy geralmente não precisa de config de conexão, mas pode ter outras opções
+            // fieldsToShow = ["someTrivyOption"]; 
+        } else if (toolId === "wazuh") {
+            fieldsToShow = ["apiUrl", "user", "password"]; // Exemplo
+        } else {
+            // Default: mostrar campos comuns se não especificado
+            fieldsToShow = ["host", "port", "apiUrl", "user", "password", "apiKey"];
+        }
+
+        %> 
+
+        <% commonFields.forEach(field => { %>
+            <% if (fieldsToShow.includes(field.name)) { %>
+                <div class="mb-3">
+                    <label for="<%= field.name %>" class="form-label"><%= field.label %></label>
+                    <input type="<%= field.type %>" 
+                           class="form-control" 
+                           id="<%= field.name %>" 
+                           name="<%= field.name %>" 
+                           placeholder="<%= field.placeholder %>" 
+                           value="<%= (field.type !== 'password' && config[field.name]) ? config[field.name] : '' %>">
+                    <% if (field.type === 'password') { %>
+                        <div class="form-text">Deixe em branco para não alterar a senha/chave existente.</div>
+                    <% } %>
+                </div>
+            <% } %>
+        <% }); %>
+
+        <!-- Adicionar campos específicos aqui se necessário -->
+        <% if (toolId === "openvas") { %>
+            <!-- <div class="mb-3">
+                <label for="gmpVersion" class="form-label">Versão GMP (Opcional)</label>
+                <input type="text" class="form-control" id="gmpVersion" name="gmpVersion" value="<%= config.gmpVersion || '' %>">
+            </div> -->
+        <% } %>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary me-2">Salvar Configuração</button>
+            <a href="/integracoes" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+
+</div>
+
+<%- include("partials/footer") %>
+

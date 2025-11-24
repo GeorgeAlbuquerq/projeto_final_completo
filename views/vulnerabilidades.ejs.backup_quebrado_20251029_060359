@@ -1,0 +1,256 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Vulnerabilidades</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+    <!-- EJS Comment Removed -->
+    <!-- EJS Comment Removed -->
+    <!-- Submenu de Visualizações -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <i class="fas fa-table me-2"></i>Visualizações Disponíveis
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <a href="/vulnerabilidades" class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-list me-2"></i> Lista Completa de Vulnerabilidades
+                    </a>
+                <div class="col-md-4 mb-2">
+                    <a href="/vulnerabilidades/por-host-direct" class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-server me-2"></i> Vulnerabilidades por Host
+                    </a>
+                <div class="col-md-4 mb-2">
+                    <a href="/vulnerabilidades/por-endpoint-direct" class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-link me-2"></i> Vulnerabilidades por Endpoint
+                    </a>
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+    <% } %>
+    <!-- Formulário de Filtros -->
+    <form method="GET" action="/vulnerabilidades" class="mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="search" class="form-label">Buscar por Título</label>
+                <input type="text" class="form-control form-control-sm" id="search" name="search" value="<%= filtros.search || '' %>">
+            <div class="col-md-3">
+                <label for="host_ip" class="form-label">Buscar por Host/IP</label>
+                <input type="text" class="form-control form-control-sm" id="host_ip" name="host_ip" value="<%= filtros.host_ip || '' %>">
+            <div class="col-md-2">
+                <label for="severity" class="form-label">Severidade</label>
+                <select class="form-select form-select-sm" id="severity" name="severity">
+                    <option value="" <%= !filtros.severity ? 'selected' : '' %>>Todas</option>
+                    <option value="Critical" <%= filtros.severity === 'Critical' ? 'selected' : '' %>>Crítica</option>
+                    <option value="High" <%= filtros.severity === 'High' ? 'selected' : '' %>>Alta</option>
+                    <option value="Medium" <%= filtros.severity === 'Medium' ? 'selected' : '' %>>Média</option>
+                    <option value="Low" <%= filtros.severity === 'Low' ? 'selected' : '' %>>Baixa</option>
+                    <option value="Info" <%= filtros.severity === 'Info' ? 'selected' : '' %>>Informativa</option>
+                </select>
+            <div class="col-md-2">
+                <label for="status" class="form-label">Status</label>
+                 <select class="form-select form-select-sm" id="status" name="status">
+                    <option value="" <%= !filtros.status ? 'selected' : '' %>>Todos</option>
+                    <option value="active=true&is_mitigated=false&risk_accepted=false" <%= filtros.status === 'active=true&is_mitigated=false&risk_accepted=false' ? 'selected' : '' %>>Aberta</option>
+                    <option value="is_mitigated=true" <%= filtros.status === 'is_mitigated=true' ? 'selected' : '' %>>Mitigada</option>
+                    <option value="risk_accepted=true" <%= filtros.status === 'risk_accepted=true' ? 'selected' : '' %>>Aceita</option>
+                    <option value="active=false" <%= filtros.status === 'active=false' ? 'selected' : '' %>>Fechada</option>
+    <!-- EJS Comment Removed -->
+                </select>
+            <div class="col-md-2">
+                <label for="limit" class="form-label">Itens por página</label>
+                <select class="form-select form-select-sm" id="limit" name="limit">
+                    <option value="25" <%= filtros.limit == 25 ? 'selected' : '' %>>25</option>
+                    <option value="50" <%= filtros.limit == 50 ? 'selected' : '' %>>50</option>
+                    <option value="100" <%= (!filtros.limit || filtros.limit == 100) ? 'selected' : '' %>>100</option>
+                    <option value="250" <%= filtros.limit == 250 ? 'selected' : '' %>>250</option>
+                </select>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                <a href="/vulnerabilidades" class="btn btn-secondary btn-sm">Limpar</a>
+    </form>
+    <div class="table-responsive">
+        <table class="table table-striped table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Severidade</th>
+                    <th>Status</th>
+                    <th>Produto</th>
+                    <th>Data Identificação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (vulnerabilidades && vulnerabilidades.length > 0) { %>
+                    <% vulnerabilidades.forEach(vuln => { %>
+                        <tr>
+                            <td><%= vuln.id %></td>
+                            <td><%= vuln.title %></td>
+                            <td>
+                                <% 
+                                let severityClass = 'secondary';
+                                if (vuln.severity === 'Critical') severityClass = 'danger';
+                                else if (vuln.severity === 'High') severityClass = 'warning';
+                                else if (vuln.severity === 'Medium') severityClass = 'info';
+                                else if (vuln.severity === 'Low') severityClass = 'success';
+                                %>
+                                <span class="badge bg-<%= severityClass %>"><%= vuln.severity %></span>
+                            </td>
+                            <td>
+                                <% 
+                                let statusText = 'Desconhecido';
+                                let statusClass = 'secondary';
+                                if (!vuln.active) { statusText = 'Fechada'; statusClass = 'success'; }
+                                else if (vuln.is_mitigated) { statusText = 'Mitigada'; statusClass = 'info'; }
+                                else if (vuln.risk_accepted) { statusText = 'Aceita'; statusClass = 'warning'; }
+                                else if (vuln.active) { statusText = 'Aberta'; statusClass = 'danger'; }
+                                %>
+                                <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+                            </td>
+                            <td><%= vuln.test?.engagement?.product?.name || 'N/A' %></td>
+                            <td><%= vuln.date ? new Date(vuln.date).toLocaleDateString("pt-BR") : 'N/A' %></td>
+                            <td>
+                                <a href="/vulnerabilidades/<%= vuln.id %>" class="btn btn-sm btn-outline-primary" title="Detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <% if (vuln.active && !vuln.is_mitigated && !vuln.risk_accepted) { %>
+                                <button class="btn btn-sm btn-outline-success" onclick="iniciarWorkflow(<%= vuln.id %>)" title="Iniciar Workflow">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="7" class="text-center">Nenhuma vulnerabilidade encontrada com os filtros aplicados.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    <!-- Paginação (Simples exemplo) -->
+    <% if (total && total > 0 && filtros.limit) { %>
+        <% const totalPages = Math.ceil(total / filtros.limit); %>
+        <% const currentPage = Math.floor((filtros.offset || 0) / filtros.limit) + 1; %>
+        <nav aria-label="Paginação de vulnerabilidades">
+            <ul class="pagination pagination-sm justify-content-center">
+                <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+                    <a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: (currentPage - 2) * filtros.limit}).toString() %>">Anterior</a>
+                </li>
+                <% 
+                const maxPagesToShow = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                if (endPage - startPage + 1 < maxPagesToShow) {
+                    startPage = Math.max(1, endPage - maxPagesToShow + 1);
+                }
+                %>
+                <% if (startPage > 1) { %>
+                    <li class="page-item"><a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: 0}).toString() %>">1</a></li>
+                    <% if (startPage > 2) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                <% } %>
+                <% for (let i = startPage; i <= endPage; i++) { %>
+                    <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                        <a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: (i - 1) * filtros.limit}).toString() %>"><%= i %></a>
+                    </li>
+                <% } %>
+                 <% if (endPage < totalPages) { %>
+                    <% if (endPage < totalPages - 1) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                    <li class="page-item"><a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: (totalPages - 1) * filtros.limit}).toString() %>"><%= totalPages %></a></li>
+                <% } %>
+                <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+                    <a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: currentPage * filtros.limit}).toString() %>">Próxima</a>
+                </li>
+            </ul>
+        </nav>
+        <p class="text-center text-muted small">Exibindo <%= vulnerabilidades.length %> de <%= total %> vulnerabilidades.</p>
+    <% } %>
+    <script>
+    // Função para iniciar workflow de correção de vulnerabilidade
+    async function iniciarWorkflow(vulnerabilidadeId) {
+    try {
+        console.log('[Frontend] Iniciando workflow para vulnerabilidade:', vulnerabilidadeId);
+        // Confirmar ação com o usuário
+        if (!confirm('Deseja iniciar o workflow de correção para esta vulnerabilidade?')) {
+            console.log('[Frontend] Usuário cancelou a ação');
+            return;
+        }
+        // Mostrar indicador de carregamento
+        const button = event.target.closest('button');
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        button.disabled = true;
+        console.log('[Frontend] Enviando requisição para /api/workflows');
+        // Fazer requisição para iniciar workflow
+        const response = await fetch('/api/workflows', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                vulnerabilidadeId: vulnerabilidadeId,
+                hostId: vulnerabilidadeId, // Usando vulnerabilidadeId como hostId por enquanto
+                hostName: 'Host não especificado',
+                vulnerabilidadeNome: `Vulnerabilidade ${vulnerabilidadeId}`,
+                severidade: 'Medium', // Padrão
+                prioridade: 3
+            })
+        });
+        console.log('[Frontend] Resposta recebida:', response.status, response.statusText);
+        const data = await response.json();
+        console.log('[Frontend] Dados da resposta:', data);
+        if (data.sucesso) {
+            mostrarAlerta(`Workflow iniciado com sucesso! ID: ${data.workflowId}`, 'success');
+            // Redirecionar para a página do workflow
+            setTimeout(() => {
+                window.location.href = `/workflows/${data.workflowId}`;
+            }, 1500);
+        } else {
+            console.error('[Frontend] Erro na resposta:', data.erro);
+            mostrarAlerta(`Erro ao iniciar workflow: ${data.erro}`, 'danger');
+            // Restaurar botão
+            button.innerHTML = originalHTML;
+            button.disabled = false;
+        }
+    } catch (error) {
+        console.error('[Frontend] Erro ao iniciar workflow:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+        // Restaurar botão
+        const button = event.target.closest('button');
+        if (button) {
+            button.innerHTML = '<i class="fas fa-play"></i>';
+            button.disabled = false;
+        }
+    }
+    }
+    // Função para mostrar alertas
+    function mostrarAlerta(mensagem, tipo) {
+    // Remover alertas existentes
+    const alertasExistentes = document.querySelectorAll('.alert-dinamico');
+    alertasExistentes.forEach(alerta => alerta.remove());
+    // Criar novo alerta
+    const alerta = document.createElement('div');
+    alerta.className = `alert alert-${tipo} alert-dismissible fade show alert-dinamico`;
+    alerta.innerHTML = `
+        ${mensagem}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    // Inserir no início da página
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alerta, container.firstChild);
+    // Auto-remover após 5 segundos
+    setTimeout(() => {
+        if (alerta.parentNode) {
+            alerta.remove();
+        }
+    }, 5000);
+    }
+    </script>
+    </div>
+</div>
+
+<%- include("partials/footer") %>

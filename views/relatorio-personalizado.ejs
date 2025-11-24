@@ -1,0 +1,75 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Gerar Relatório Personalizado</h1>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+    <% if (sucesso) { %>
+        <div class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle me-2"></i><%= sucesso %>
+            <% if (reportUrl) { %>
+                <br>
+                <a href="<%= reportUrl %>" class="btn btn-sm btn-success mt-2" download="relatorio_personalizado.pdf">Baixar Relatório (PDF)</a>
+            <% } %>
+        </div>
+    <% } %>
+
+    <form method="POST" action="/relatorios/personalizado">
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label for="dataInicio" class="form-label">Data Início</label>
+                <input type="date" class="form-control" id="dataInicio" name="dataInicio" value="<%= params?.dataInicio || '' %>">
+            </div>
+            <div class="col-md-6">
+                <label for="dataFim" class="form-label">Data Fim</label>
+                <input type="date" class="form-control" id="dataFim" name="dataFim" value="<%= params?.dataFim || '' %>">
+            </div>
+            <div class="col-md-4">
+                <label for="severity" class="form-label">Severidade Mínima</label>
+                <select class="form-select" id="severity" name="severity">
+                    <option value="" <%= !params?.severity ? 'selected' : '' %>>Todas</option>
+                    <option value="Info" <%= params?.severity === 'Info' ? 'selected' : '' %>>Informativa</option>
+                    <option value="Low" <%= params?.severity === 'Low' ? 'selected' : '' %>>Baixa</option>
+                    <option value="Medium" <%= params?.severity === 'Medium' ? 'selected' : '' %>>Média</option>
+                    <option value="High" <%= params?.severity === 'High' ? 'selected' : '' %>>Alta</option>
+                    <option value="Critical" <%= params?.severity === 'Critical' ? 'selected' : '' %>>Crítica</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="" <%= !params?.status ? 'selected' : '' %>>Todos</option>
+                    <option value="active=true&is_mitigated=false&risk_accepted=false" <%= params?.status === 'active=true&is_mitigated=false&risk_accepted=false' ? 'selected' : '' %>>Aberta</option>
+                    <option value="is_mitigated=true" <%= params?.status === 'is_mitigated=true' ? 'selected' : '' %>>Mitigada</option>
+                    <option value="risk_accepted=true" <%= params?.status === 'risk_accepted=true' ? 'selected' : '' %>>Aceita</option>
+                    <option value="active=false" <%= params?.status === 'active=false' ? 'selected' : '' %>>Fechada</option>
+                </select>
+            </div>
+             <div class="col-md-4">
+                <label for="productId" class="form-label">Produto (Opcional)</label>
+                <input type="number" class="form-control" id="productId" name="productId" placeholder="ID do Produto no DefectDojo" value="<%= params?.productId || '' %>">
+                <small class="form-text text-muted">Deixe em branco para incluir todos os produtos.</small>
+            </div>
+            <div class="col-md-4">
+                <label for="format" class="form-label">Formato do Relatório</label>
+                <select class="form-select" id="format" name="format">
+                    <option value="pdf" <%= params?.format === 'pdf' ? 'selected' : '' %>>PDF</option>
+<!-- EJS Comment Removed -->
+<!-- EJS Comment Removed -->
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Gerar Relatório</button>
+        <a href="/relatorios" class="btn btn-secondary">Cancelar</a>
+    </form>
+
+</div>
+
+<%- include("partials/footer") %>
+

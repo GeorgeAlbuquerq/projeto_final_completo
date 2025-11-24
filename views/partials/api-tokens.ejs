@@ -1,0 +1,220 @@
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-key me-2"></i>
+            Meus Tokens de Acesso
+        </h5>
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalGerarToken">
+            <i class="fas fa-plus me-2"></i>
+            Novo Token
+        </button>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Gerencie seus tokens de acesso à API. Cada token pode ter permissões e prazos de expiração diferentes.</p>
+
+        <!-- Tabela de Tokens -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="tokens-table">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Permissões</th>
+                        <th>Criado em</th>
+                        <th>Expira em</th>
+                        <th>Último Uso</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tokens-tbody">
+                    <!-- Exemplo de token (será preenchido via JavaScript) -->
+                    <tr class="token-example" style="display: none;">
+                        <td>
+                            <div>
+                                <strong class="token-nome">Integração SIEM</strong>
+                                <br>
+                                <small class="text-muted token-prefixo">Token: cs_***************</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-success me-1">Leitura</span>
+                            <span class="badge bg-primary me-1">Escrita</span>
+                        </td>
+                        <td class="token-criacao">20/10/2025 10:30</td>
+                        <td class="token-expiracao">
+                            <span class="badge bg-info">18/01/2026</span>
+                        </td>
+                        <td class="token-ultimo-uso">
+                            <small class="text-muted">Há 2 horas</small>
+                        </td>
+                        <td class="token-status">
+                            <span class="badge bg-success">Ativo</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-info" onclick="verDetalhesToken(this)" title="Ver detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="revogarToken(this)" title="Revogar">
+                                    <i class="fas fa-ban"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mensagem quando não há tokens -->
+        <div id="sem-tokens" class="text-center py-5">
+            <i class="fas fa-key fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Nenhum token criado</h5>
+            <p class="text-muted">Crie seu primeiro token de acesso para começar a usar a API.</p>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalGerarToken">
+                <i class="fas fa-plus me-2"></i>
+                Criar Primeiro Token
+            </button>
+        </div>
+
+        <!-- Informações sobre tokens -->
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-info-circle me-2"></i>Informações Importantes</h6>
+            <ul class="mb-0 small">
+                <li>Tokens são exibidos apenas uma vez durante a criação</li>
+                <li>Guarde seus tokens em local seguro (gerenciador de senhas, variáveis de ambiente)</li>
+                <li>Tokens revogados não podem ser reativados</li>
+                <li>Recomendamos criar tokens com permissões mínimas necessárias</li>
+                <li>Tokens expirados são automaticamente revogados</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Detalhes do Token -->
+<div class="modal fade" id="modalDetalhesToken" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-key me-2"></i>
+                    Detalhes do Token
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Nome</label>
+                        <p class="fw-semibold" id="detalhe-nome">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Status</label>
+                        <p id="detalhe-status">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Criado em</label>
+                        <p id="detalhe-criacao">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Expira em</label>
+                        <p id="detalhe-expiracao">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Último uso</label>
+                        <p id="detalhe-ultimo-uso">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Total de requisições</label>
+                        <p id="detalhe-requisicoes">-</p>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Permissões</label>
+                        <p id="detalhe-permissoes">-</p>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Prefixo do Token</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="detalhe-prefixo" readonly>
+                            <button class="btn btn-outline-secondary" onclick="copiarPrefixo()">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">Use este prefixo para identificar o token em logs</small>
+                    </div>
+                </div>
+
+                <!-- Histórico de Uso (últimas 10 requisições) -->
+                <hr>
+                <h6>Histórico de Uso Recente</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Endpoint</th>
+                                <th>Método</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historico-uso">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    <small>Histórico de uso será implementado em breve</small>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="revogarTokenAtual()">
+                    <i class="fas fa-ban me-2"></i>
+                    Revogar Token
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Carregar tokens ao abrir a aba
+document.getElementById('tokens-tab').addEventListener('shown.bs.tab', function() {
+    carregarTokens();
+});
+
+function carregarTokens() {
+    // TODO: Implementar carregamento de tokens via API
+    // Por enquanto, mostra mensagem de sem tokens
+    document.getElementById('sem-tokens').style.display = 'block';
+}
+
+function verDetalhesToken(btn) {
+    // TODO: Implementar visualização de detalhes
+    const modal = new bootstrap.Modal(document.getElementById('modalDetalhesToken'));
+    modal.show();
+}
+
+function revogarToken(btn) {
+    if (confirm('Tem certeza que deseja revogar este token? Esta ação não pode ser desfeita.')) {
+        // TODO: Implementar revogação via API
+        alert('Funcionalidade de revogação será implementada em breve');
+    }
+}
+
+function revogarTokenAtual() {
+    if (confirm('Tem certeza que deseja revogar este token? Esta ação não pode ser desfeita.')) {
+        // TODO: Implementar revogação via API
+        alert('Funcionalidade de revogação será implementada em breve');
+        bootstrap.Modal.getInstance(document.getElementById('modalDetalhesToken')).hide();
+    }
+}
+
+function copiarPrefixo() {
+    const input = document.getElementById('detalhe-prefixo');
+    input.select();
+    document.execCommand('copy');
+    alert('Prefixo copiado!');
+}
+</script>
+

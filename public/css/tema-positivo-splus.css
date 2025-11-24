@@ -1,0 +1,464 @@
+/**
+ * Tema Positivo S+ - Central de Segurança
+ * Cores e estilos baseados na identidade visual Positivo S+
+ */
+
+:root {
+    /* Cores principais Positivo S+ */
+    --positivo-roxo: #8B2C8B;
+    --positivo-magenta: #C72C8B;
+    --positivo-verde: #00B140;
+    --positivo-azul: #00A3E0;
+    --positivo-azul-escuro: #003D5C;
+    
+    /* Cores de suporte */
+    --positivo-cinza-claro: #F5F5F5;
+    --positivo-cinza-medio: #E0E0E0;
+    --positivo-cinza-escuro: #424242;
+    
+    /* Gradientes */
+    --gradiente-principal: linear-gradient(135deg, var(--positivo-roxo) 0%, var(--positivo-magenta) 100%);
+    --gradiente-secundario: linear-gradient(135deg, var(--positivo-azul) 0%, var(--positivo-azul-escuro) 100%);
+}
+
+/* ========================================
+   TÍTULOS CENTRALIZADOS
+   ======================================== */
+
+/* Títulos principais das páginas */
+.main-content h1,
+.main-content h2:first-of-type,
+.page-title {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    color: var(--positivo-azul-escuro);
+}
+
+/* Subtítulos */
+.main-content h3,
+.main-content h4 {
+    color: var(--positivo-roxo);
+    font-weight: 500;
+}
+
+/* ========================================
+   CORES DO TEMA POSITIVO S+
+   ======================================== */
+
+/* Botão primário - Verde Positivo */
+.btn-primary {
+    background: var(--positivo-verde) !important;
+    border-color: var(--positivo-verde) !important;
+    color: white !important;
+}
+
+.btn-primary:hover {
+    background: #009933 !important;
+    border-color: #009933 !important;
+}
+
+/* Botão secundário - Azul Positivo */
+.btn-info {
+    background: var(--positivo-azul) !important;
+    border-color: var(--positivo-azul) !important;
+    color: white !important;
+}
+
+.btn-info:hover {
+    background: #0088c0 !important;
+    border-color: #0088c0 !important;
+}
+
+/* Cards com header colorido */
+.card-header.bg-primary {
+    background: var(--gradiente-principal) !important;
+    color: white !important;
+    border: none !important;
+}
+
+.card-header.bg-info {
+    background: var(--gradiente-secundario) !important;
+    color: white !important;
+    border: none !important;
+}
+
+.card-header.bg-success {
+    background: var(--positivo-verde) !important;
+    color: white !important;
+}
+
+/* Badges com cores Positivo */
+.badge.bg-primary {
+    background: var(--positivo-roxo) !important;
+}
+
+.badge.bg-info {
+    background: var(--positivo-azul) !important;
+}
+
+.badge.bg-success {
+    background: var(--positivo-verde) !important;
+}
+
+/* ========================================
+   NAVEGAÇÃO E SIDEBAR
+   ======================================== */
+
+/* Links ativos no menu */
+.sidebar .nav-link.active {
+    background: var(--gradiente-principal) !important;
+    color: white !important;
+}
+
+.sidebar .nav-link:hover {
+    background: var(--positivo-cinza-claro);
+    color: var(--positivo-roxo);
+}
+
+/* ========================================
+   CARDS E CONTAINERS
+   ======================================== */
+
+/* Cards com borda colorida */
+.card {
+    border-top: 3px solid var(--positivo-roxo);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 16px rgba(139, 44, 139, 0.2);
+    transform: translateY(-2px);
+}
+
+/* Cards especiais */
+.card.border-primary {
+    border-top-color: var(--positivo-roxo) !important;
+}
+
+.card.border-success {
+    border-top-color: var(--positivo-verde) !important;
+}
+
+.card.border-info {
+    border-top-color: var(--positivo-azul) !important;
+}
+
+/* ========================================
+   TABELAS
+   ======================================== */
+
+/* Cabeçalho de tabelas */
+.table thead th {
+    background: var(--gradiente-principal);
+    color: white;
+    border: none;
+    font-weight: 500;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(139, 44, 139, 0.05);
+}
+
+/* ========================================
+   FORMULÁRIOS
+   ======================================== */
+
+/* Inputs com foco */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--positivo-roxo);
+    box-shadow: 0 0 0 0.2rem rgba(139, 44, 139, 0.25);
+}
+
+/* Labels */
+.form-label {
+    color: var(--positivo-azul-escuro);
+    font-weight: 500;
+}
+
+/* ========================================
+   ALERTAS E NOTIFICAÇÕES
+   ======================================== */
+
+.alert-success {
+    background-color: rgba(0, 177, 64, 0.1);
+    border-color: var(--positivo-verde);
+    color: #006600;
+}
+
+.alert-info {
+    background-color: rgba(0, 163, 224, 0.1);
+    border-color: var(--positivo-azul);
+    color: #004d66;
+}
+
+.alert-warning {
+    background-color: rgba(255, 193, 7, 0.1);
+    border-color: #ffc107;
+    color: #856404;
+}
+
+/* ========================================
+   PROGRESS BARS
+   ======================================== */
+
+.progress-bar {
+    background: var(--gradiente-principal);
+}
+
+.progress-bar.bg-success {
+    background: var(--positivo-verde) !important;
+}
+
+.progress-bar.bg-info {
+    background: var(--positivo-azul) !important;
+}
+
+/* ========================================
+   TABS E NAVEGAÇÃO
+   ======================================== */
+
+.nav-tabs .nav-link.active {
+    background: var(--gradiente-principal);
+    color: white !important;
+    border-color: var(--positivo-roxo) var(--positivo-roxo) transparent;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--positivo-roxo);
+    border-color: var(--positivo-cinza-medio);
+}
+
+/* ========================================
+   KANBAN E WORKFLOWS
+   ======================================== */
+
+/* Colunas do Kanban */
+.kanban-column {
+    background: var(--positivo-cinza-claro);
+    border-top: 4px solid var(--positivo-roxo);
+}
+
+.kanban-card {
+    border-left: 3px solid var(--positivo-verde);
+    transition: all 0.3s ease;
+}
+
+.kanban-card:hover {
+    box-shadow: 0 4px 12px rgba(139, 44, 139, 0.2);
+    transform: translateY(-2px);
+}
+
+/* ========================================
+   ESTATÍSTICAS E MÉTRICAS
+   ======================================== */
+
+.stat-card {
+    border-left: 4px solid var(--positivo-roxo);
+    background: linear-gradient(135deg, #ffffff 0%, var(--positivo-cinza-claro) 100%);
+}
+
+.stat-card .stat-icon {
+    color: var(--positivo-roxo);
+}
+
+.stat-card .stat-value {
+    color: var(--positivo-azul-escuro);
+    font-weight: 700;
+}
+
+/* ========================================
+   BREADCRUMBS
+   ======================================== */
+
+.breadcrumb-item.active {
+    color: var(--positivo-roxo);
+}
+
+.breadcrumb-item a {
+    color: var(--positivo-azul);
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--positivo-roxo);
+}
+
+/* ========================================
+   PAGINAÇÃO
+   ======================================== */
+
+.pagination .page-link {
+    color: var(--positivo-roxo);
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--gradiente-principal);
+    border-color: var(--positivo-roxo);
+}
+
+.pagination .page-link:hover {
+    color: var(--positivo-magenta);
+    background-color: var(--positivo-cinza-claro);
+}
+
+/* ========================================
+   MODAIS
+   ======================================== */
+
+.modal-header {
+    background: var(--gradiente-principal);
+    color: white;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+/* ========================================
+   DROPDOWNS
+   ======================================== */
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--positivo-cinza-claro);
+    color: var(--positivo-roxo);
+}
+
+.dropdown-item.active {
+    background: var(--gradiente-principal);
+}
+
+/* ========================================
+   SCROLLBAR CUSTOMIZADA
+   ======================================== */
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--positivo-cinza-claro);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--positivo-roxo);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--positivo-magenta);
+}
+
+/* ========================================
+   ANIMAÇÕES E TRANSIÇÕES
+   ======================================== */
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   RESPONSIVIDADE
+   ======================================== */
+
+@media (max-width: 768px) {
+    .main-content h1,
+    .main-content h2:first-of-type {
+        font-size: 1.5rem;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* ========================================
+   UTILITÁRIOS
+   ======================================== */
+
+.text-positivo-roxo {
+    color: var(--positivo-roxo) !important;
+}
+
+.text-positivo-verde {
+    color: var(--positivo-verde) !important;
+}
+
+.text-positivo-azul {
+    color: var(--positivo-azul) !important;
+}
+
+.bg-positivo-roxo {
+    background-color: var(--positivo-roxo) !important;
+    color: white !important;
+}
+
+.bg-positivo-verde {
+    background-color: var(--positivo-verde) !important;
+    color: white !important;
+}
+
+.bg-positivo-azul {
+    background-color: var(--positivo-azul) !important;
+    color: white !important;
+}
+
+.border-positivo-roxo {
+    border-color: var(--positivo-roxo) !important;
+}
+
+.border-positivo-verde {
+    border-color: var(--positivo-verde) !important;
+}
+
+.border-positivo-azul {
+    border-color: var(--positivo-azul) !important;
+}
+
+/* ========================================
+   HERO SECTION (Página Inicial)
+   ======================================== */
+
+.hero-section {
+    background: var(--gradiente-principal);
+    color: white;
+    padding: 3rem 2rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.hero-section h1 {
+    color: white;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.hero-section p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.hero-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+

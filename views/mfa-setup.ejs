@@ -1,0 +1,92 @@
+<%- include('partials/header') %>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-shield-alt"></i> Configurar Autenticação de Dois Fatores (MFA)</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>O que é MFA?</strong><br>
+                        A Autenticação de Dois Fatores adiciona uma camada extra de segurança à sua conta, 
+                        exigindo um código de 6 dígitos do seu aplicativo autenticador além da senha.
+                    </div>
+
+                    <h5 class="mb-3">Passo 1: Escaneie o QR Code</h5>
+                    <p>Use um aplicativo autenticador como Google Authenticator, Microsoft Authenticator ou Authy para escanear o código abaixo:</p>
+                    
+                    <div class="text-center mb-4">
+                        <img src="<%= qrCode %>" alt="QR Code MFA" class="img-fluid" style="max-width: 300px;">
+                    </div>
+
+                    <h5 class="mb-3">Passo 2: Ou insira manualmente</h5>
+                    <p>Se não conseguir escanear, insira este código manualmente no seu aplicativo:</p>
+                    <div class="alert alert-secondary">
+                        <code style="font-size: 1.2em; letter-spacing: 2px;"><%= secret %></code>
+                        <button class="btn btn-sm btn-outline-secondary ml-2" onclick="copySecret()">
+                            <i class="fas fa-copy"></i> Copiar
+                        </button>
+                    </div>
+
+                    <h5 class="mb-3">Passo 3: Verificar</h5>
+                    <p>Digite o código de 6 dígitos exibido no seu aplicativo autenticador:</p>
+
+                    <form action="/mfa/setup/verify" method="POST">
+                        <div class="form-group">
+                            <label for="token">Código de Verificação</label>
+                            <input 
+                                type="text" 
+                                class="form-control text-center" 
+                                id="token" 
+                                name="token" 
+                                placeholder="000000" 
+                                maxlength="6" 
+                                pattern="[0-9]{6}" 
+                                required
+                                autofocus
+                                style="font-size: 1.5em; letter-spacing: 5px;"
+                            >
+                            <small class="form-text text-muted">Digite apenas números</small>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-check"></i> Verificar e Ativar MFA
+                            </button>
+                            <a href="/profile" class="btn btn-secondary btn-block">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>Importante:</strong> Guarde este código em um local seguro. 
+                        Se você perder acesso ao seu aplicativo autenticador, entre em contato com o administrador.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copySecret() {
+    const secret = '<%= secret %>';
+    navigator.clipboard.writeText(secret).then(() => {
+        alert('Código copiado para a área de transferência!');
+    }).catch(err => {
+        console.error('Erro ao copiar:', err);
+    });
+}
+
+// Auto-formatar input para aceitar apenas números
+document.getElementById('token').addEventListener('input', function(e) {
+    this.value = this.value.replace(/\D/g, '');
+});
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,445 @@
+<%- include("partials/header") %>
+
+<style>
+/* Formulário ultra compacto e profissional */
+.form-label { margin-bottom: 0.2rem; font-size: 0.875rem; font-weight: 500; }
+.form-control, .form-select { padding: 0.3rem 0.65rem; font-size: 0.875rem; }
+.card-header { padding: 0.6rem 0.9rem; font-size: 0.95rem; }
+.card-body { padding: 0.85rem; }
+.form-check { margin-bottom: 0.2rem; }
+.card { margin-bottom: 0.75rem !important; }
+h6.mb-0 { font-size: 0.95rem; }
+</style>
+
+<!-- Cabeçalho -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-plus-circle me-2"></i>Novo Incidente de Segurança</h2>
+    <a href="/incidentes" class="btn btn-secondary btn-sm">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<form action="/incidentes" method="POST">
+    <div class="row">
+        <!-- Coluna Esquerda -->
+        <div class="col-lg-6">
+            <!-- Informações Básicas -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Informações Básicas</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label for="titulo" class="form-label">Título <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="titulo" name="titulo" required 
+                               placeholder="Ex: Tentativa de acesso não autorizado">
+                    </div>
+                    <div class="mb-2">
+                        <label for="dataIncidente" class="form-label">Data/Hora <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="dataIncidente" name="dataIncidente" required>
+                    </div>
+                    <div class="mb-0">
+                        <label for="descricao" class="form-label">Descrição <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="descricao" name="descricao" rows="3" required
+                                  placeholder="Descreva o incidente..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sistema Afetado -->
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h6 class="mb-0"><i class="fas fa-server me-2"></i>Sistema/Serviço Afetado</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-8 mb-2">
+                            <label for="sistemaAfetado_nome" class="form-label">Nome <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="sistemaAfetado_nome" 
+                                   name="sistemaAfetado[nome]" required placeholder="Ex: Portal de Serviços">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label for="sistemaAfetado_criticidade" class="form-label">Criticidade <span class="text-danger">*</span></label>
+                            <select class="form-select" id="sistemaAfetado_criticidade" 
+                                    name="sistemaAfetado[criticidade]" required>
+                                <option value="Crítico">Crítico</option>
+                                <option value="Alto">Alto</option>
+                                <option value="Médio" selected>Médio</option>
+                                <option value="Baixo">Baixo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-0">
+                            <label for="sistemaAfetado_responsavel" class="form-label">Gestor</label>
+                            <input type="text" class="form-control" id="sistemaAfetado_responsavel" 
+                                   name="sistemaAfetado[responsavel]" placeholder="Nome do gestor">
+                        </div>
+                        <div class="col-md-6 mb-0">
+                            <label for="sistemaAfetado_url" class="form-label">URL</label>
+                            <input type="url" class="form-control" id="sistemaAfetado_url" 
+                                   name="sistemaAfetado[url]" placeholder="https://...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tipo de Ataque -->
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Tipo de Ataque</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label for="tipoAtaque_categoria" class="form-label">Categoria <span class="text-danger">*</span></label>
+                        <select class="form-select" id="tipoAtaque_categoria" name="tipoAtaque[categoria]" required>
+                            <option value="">Selecione...</option>
+                            <option value="DDoS">DDoS</option>
+                            <option value="Malware">Malware</option>
+                            <option value="Ransomware">Ransomware</option>
+                            <option value="Phishing">Phishing</option>
+                            <option value="SQL Injection">SQL Injection</option>
+                            <option value="XSS">XSS</option>
+                            <option value="Acesso Não Autorizado">Acesso Não Autorizado</option>
+                            <option value="Engenharia Social">Engenharia Social</option>
+                            <option value="Vazamento de Dados">Vazamento de Dados</option>
+                            <option value="APT">APT</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Pilar de SI Afetado <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Confidencialidade" 
+                                       id="pilar_confidencialidade" name="tipoAtaque[pilarAfetado][]">
+                                <label class="form-check-label small" for="pilar_confidencialidade">Confidencialidade</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Integridade" 
+                                       id="pilar_integridade" name="tipoAtaque[pilarAfetado][]">
+                                <label class="form-check-label small" for="pilar_integridade">Integridade</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Disponibilidade" 
+                                       id="pilar_disponibilidade" name="tipoAtaque[pilarAfetado][]">
+                                <label class="form-check-label small" for="pilar_disponibilidade">Disponibilidade</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label for="tipoAtaque_vetorAtaque" class="form-label">Vetor de Ataque</label>
+                        <input type="text" class="form-control" id="tipoAtaque_vetorAtaque" 
+                               name="tipoAtaque[vetorAtaque]" placeholder="Ex: Email malicioso">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ações Iniciais -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-tasks me-2"></i>Ações Iniciais</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label for="acoesImediatas" class="form-label">Ações Imediatas Tomadas</label>
+                        <textarea class="form-control" id="acoesImediatas" name="acoesImediatas" rows="2"
+                                  placeholder="Descreva as ações imediatas..."></textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label for="proximosPassos" class="form-label">Próximos Passos</label>
+                        <textarea class="form-control" id="proximosPassos" name="proximosPassos" rows="2"
+                                  placeholder="Descreva os próximos passos..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna Direita -->
+        <div class="col-lg-6">
+            <!-- Impactos -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-exclamation-circle me-2"></i>Impactos</h6>
+                </div>
+                <div class="card-body">
+                    <!-- Dados Pessoais -->
+                    <div class="mb-2">
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" value="true" 
+                                   id="impactos_dadosPessoais_afetado" name="impactos[dadosPessoais][afetado]"
+                                   onchange="document.getElementById('dadosPessoaisDetalhes').style.display = this.checked ? 'block' : 'none'">
+                            <label class="form-check-label" for="impactos_dadosPessoais_afetado">
+                                <strong>Dados Pessoais Afetados</strong>
+                            </label>
+                        </div>
+                        <div id="dadosPessoaisDetalhes" style="display: none;">
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label for="impactos_dadosPessoais_quantidade" class="form-label small">Qtd Registros</label>
+                                    <input type="number" class="form-control form-control-sm" 
+                                           id="impactos_dadosPessoais_quantidade" 
+                                           name="impactos[dadosPessoais][quantidade]" min="0">
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="impactos_dadosPessoais_descricao" class="form-label small">Descrição</label>
+                                    <input type="text" class="form-control form-control-sm" 
+                                           id="impactos_dadosPessoais_descricao" 
+                                           name="impactos[dadosPessoais][descricao]" placeholder="Descrição do impacto">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dados Sensíveis -->
+                    <div class="mb-2">
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" value="true" 
+                                   id="impactos_dadosSensiveis_afetado" name="impactos[dadosSensiveis][afetado]"
+                                   onchange="document.getElementById('dadosSensiveisDetalhes').style.display = this.checked ? 'block' : 'none'">
+                            <label class="form-check-label" for="impactos_dadosSensiveis_afetado">
+                                <strong>Dados Sensíveis Afetados</strong>
+                            </label>
+                        </div>
+                        <div id="dadosSensiveisDetalhes" style="display: none;">
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label for="impactos_dadosSensiveis_quantidade" class="form-label small">Qtd Registros</label>
+                                    <input type="number" class="form-control form-control-sm" 
+                                           id="impactos_dadosSensiveis_quantidade" 
+                                           name="impactos[dadosSensiveis][quantidade]" min="0">
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="impactos_dadosSensiveis_descricao" class="form-label small">Descrição</label>
+                                    <input type="text" class="form-control form-control-sm" 
+                                           id="impactos_dadosSensiveis_descricao" 
+                                           name="impactos[dadosSensiveis][descricao]" placeholder="Descrição do impacto">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Outros Impactos -->
+                    <div class="row g-2">
+                        <div class="col-md-6 mb-0">
+                            <label for="impactos_financeiro" class="form-label">Impacto Financeiro (R$)</label>
+                            <input type="number" class="form-control" id="impactos_financeiro" 
+                                   name="impactos[financeiro]" min="0" step="0.01">
+                        </div>
+                        <div class="col-md-6 mb-0">
+                            <label for="impactos_reputacional" class="form-label">Impacto Reputacional</label>
+                            <select class="form-select" id="impactos_reputacional" name="impactos[reputacional]">
+                                <option value="Nenhum">Nenhum</option>
+                                <option value="Baixo">Baixo</option>
+                                <option value="Médio">Médio</option>
+                                <option value="Alto">Alto</option>
+                                <option value="Crítico">Crítico</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classificação -->
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="fas fa-tags me-2"></i>Classificação</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-6 mb-2">
+                            <label for="prioridade" class="form-label">Prioridade <span class="text-danger">*</span></label>
+                            <select class="form-select" id="prioridade" name="prioridade" required>
+                                <option value="critica">Crítica</option>
+                                <option value="alta">Alta</option>
+                                <option value="media" selected>Média</option>
+                                <option value="baixa">Baixa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="aberto" selected>Aberto</option>
+                                <option value="em_analise">Em Análise</option>
+                                <option value="contido">Contido</option>
+                                <option value="resolvido">Resolvido</option>
+                                <option value="fechado">Fechado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12 mb-0">
+                            <label for="responsavelAtual" class="form-label">Responsável Atual</label>
+                            <input type="text" class="form-control" id="responsavelAtual" 
+                                   name="responsavelAtual" placeholder="Nome do responsável">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comunicação -->
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0"><i class="fas fa-bullhorn me-2"></i>Comunicação e Notificações</h6>
+                </div>
+                <div class="card-body">
+                    <!-- Grupo para Notificações -->
+                    <div class="alert alert-info mb-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Notificações Automáticas:</strong> Ao criar o incidente, todos os membros do grupo selecionado receberão um email de notificação.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="grupoNotificacao" class="form-label">
+                            <i class="fas fa-users me-2"></i>
+                            <strong>Grupo para Receber Notificações</strong> <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="grupoNotificacao" name="grupoNotificacao" required>
+                            <option value="">Selecione o grupo...</option>
+                            <!-- Será preenchido dinamicamente via JavaScript -->
+                        </select>
+                        <small class="form-text text-muted">
+                            Grupos são carregados de <a href="/gerenciar-grupos" target="_blank">Gerenciar Grupos</a>
+                        </small>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="enviarNotificacaoImediata" name="enviarNotificacaoImediata" checked>
+                        <label class="form-check-label" for="enviarNotificacaoImediata">
+                            <strong>Enviar notificação imediatamente ao criar incidente</strong>
+                        </label>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="true" 
+                                       id="comunicacao_anpdNotificada" name="comunicacao[anpdNotificada]">
+                                <label class="form-check-label" for="comunicacao_anpdNotificada">
+                                    ANPD Notificada
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="true" 
+                                       id="comunicacao_titularesNotificados" name="comunicacao[titularesNotificados]">
+                                <label class="form-check-label" for="comunicacao_titularesNotificados">
+                                    Titulares Notificados
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label for="comunicacao_observacoes" class="form-label">Observações</label>
+                        <textarea class="form-control" id="comunicacao_observacoes" 
+                                  name="comunicacao[observacoes]" rows="2"
+                                  placeholder="Observações sobre comunicação..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evidências e Logs -->
+            <div class="card">
+                <div class="card-header" style="background-color: #6c757d; color: white;">
+                    <h6 class="mb-0"><i class="fas fa-file-alt me-2"></i>Evidências e Logs</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label for="evidencias_logs" class="form-label">Logs Relevantes</label>
+                        <textarea class="form-control" id="evidencias_logs" name="evidencias[logs]" rows="2"
+                                  placeholder="Cole logs relevantes aqui..."></textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label for="evidencias_arquivos" class="form-label">Arquivos de Evidência</label>
+                        <input type="text" class="form-control" id="evidencias_arquivos" 
+                               name="evidencias[arquivos]" placeholder="Caminhos ou URLs de arquivos">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="card">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/incidentes" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fas fa-save me-2"></i>Registrar Incidente
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+// Carregar grupos ao carregar a página
+document.addEventListener('DOMContentLoaded', async function() {
+    await carregarGrupos();
+});
+
+/**
+ * Carregar grupos do sistema
+ */
+async function carregarGrupos() {
+    try {
+        console.log('[INCIDENTE-NOVO] Carregando grupos...');
+        
+        const response = await fetch('/api/grupos');
+        const data = await response.json();
+        
+        console.log('[INCIDENTE-NOVO] Resposta da API:', data);
+        
+        if (data.sucesso && data.grupos) {
+            const select = document.getElementById('grupoNotificacao');
+            
+            // Limpar opções existentes (exceto a primeira)
+            select.innerHTML = '<option value="">Selecione o grupo...</option>';
+            
+            // Adicionar grupos
+            data.grupos.forEach(grupo => {
+                const option = document.createElement('option');
+                option.value = grupo._id || grupo.id;
+                option.textContent = grupo.nome;
+                option.dataset.membros = JSON.stringify(grupo.membros || []);
+                select.appendChild(option);
+            });
+            
+            console.log('[INCIDENTE-NOVO] Grupos carregados:', data.grupos.length);
+        } else {
+            console.error('[INCIDENTE-NOVO] Erro ao carregar grupos:', data);
+            alert('⚠️ Erro ao carregar grupos. Verifique se existem grupos cadastrados.');
+        }
+    } catch (error) {
+        console.error('[INCIDENTE-NOVO] Erro ao carregar grupos:', error);
+        alert('❌ Erro ao carregar grupos: ' + error.message);
+    }
+}
+
+// Mostrar/ocultar detalhes de dados sensíveis
+const dadosSensiveisCheckbox = document.getElementById('impactos_dadosSensiveis');
+const dadosSensiveisDetalhes = document.getElementById('dadosSensiveisDetalhes');
+
+if (dadosSensiveisCheckbox) {
+    dadosSensiveisCheckbox.addEventListener('change', function() {
+        dadosSensiveisDetalhes.style.display = this.checked ? 'block' : 'none';
+    });
+}
+
+// Definir data/hora atual como padrão
+const dataIncidenteInput = document.getElementById('dataIncidente');
+if (dataIncidenteInput && !dataIncidenteInput.value) {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, '0');
+    const dia = String(agora.getDate()).padStart(2, '0');
+    const hora = String(agora.getHours()).padStart(2, '0');
+    const minuto = String(agora.getMinutes()).padStart(2, '0');
+    
+    dataIncidenteInput.value = `${ano}-${mes}-${dia}T${hora}:${minuto}`;
+}
+</script>
+
+<%- include("partials/footer") %>
+

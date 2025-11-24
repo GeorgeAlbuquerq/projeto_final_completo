@@ -1,0 +1,1152 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="row">
+        <%- include("partials/sidebar") %>
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Cabeçalho da Página -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-project-diagram me-2"></i>
+                    Detalhes do Workflow
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="/vulnerabilidades" class="btn btn-sm btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Voltar para Vulnerabilidades
+                    </a>
+                    <button class="btn btn-sm btn-primary" onclick="atualizarWorkflow()">
+                        <i class="fas fa-sync-alt me-1"></i> Atualizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alertas -->
+            <div id="alertas-container"></div>
+
+            <!-- Loading -->
+            <div id="loading-container" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+                <p class="mt-2">Carregando detalhes do workflow...</p>
+            </div>
+
+            <!-- Conteúdo Principal -->
+            <div id="workflow-content" style="display: none;">
+                <!-- Informações da Vulnerabilidade -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-bug me-2"></i>
+                                    Informações da Vulnerabilidade
+                                </h5>
+                            </div>
+                            <div class="card-body" id="vulnerabilidade-info">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Atual do Workflow -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-tasks me-2"></i>
+                                    Status Atual
+                                </h5>
+                            </div>
+                            <div class="card-body" id="status-atual">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Prazos
+                                </h5>
+                            </div>
+                            <div class="card-body" id="prazos-info">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações Disponíveis -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-play me-2"></i>
+                                    Ações Disponíveis
+                                </h5>
+                            </div>
+                            <div class="card-body" id="acoes-disponiveis">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Histórico do Workflow -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-history me-2"></i>
+                                    Histórico de Transições
+                                </h5>
+                            </div>
+                            <div class="card-body" id="historico-workflow">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progresso Visual -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Progresso do Workflow
+                                </h5>
+                            </div>
+                            <div class="card-body" id="progresso-visual">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Ação -->
+<div class="modal fade" id="modalConfirmacao" tabindex="-1" aria-labelledby="modalConfirmacaoLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalConfirmacaoLabel">Confirmar Ação</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalConfirmacaoBody">
+                <!-- Conteúdo será preenchido dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmarAcao">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Comentário -->
+<div class="modal fade" id="modalComentario" tabindex="-1" aria-labelledby="modalComentarioLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalComentarioLabel">Adicionar Comentário</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="comentarioTexto" class="form-label">Comentário:</label>
+                    <textarea class="form-control" id="comentarioTexto" rows="4" placeholder="Digite seu comentário sobre esta ação..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnSalvarComentario">Salvar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.workflow-step {
+    padding: 1rem;
+    margin: 0.5rem 0;
+    border-radius: 8px;
+    border-left: 4px solid #6c757d;
+}
+
+.workflow-step.current {
+    background-color: #e3f2fd;
+    border-left-color: #2196f3;
+}
+
+.workflow-step.completed {
+    background-color: #e8f5e8;
+    border-left-color: #4caf50;
+}
+
+.workflow-step.pending {
+    background-color: #fff3e0;
+    border-left-color: #ff9800;
+}
+
+.action-button {
+    margin: 0.5rem 0.25rem;
+    min-width: 180px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.action-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+#acoes-disponiveis {
+    padding: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+#acoes-disponiveis .btn {
+    flex: 0 1 auto;
+}
+
+/* Responsividade para telas menores */
+@media (max-width: 768px) {
+    .action-button {
+        min-width: 100%;
+        margin: 0.25rem 0;
+    }
+    
+    #acoes-disponiveis {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1rem;
+    border-left: 2px solid #dee2e6;
+}
+
+.timeline-item:last-child {
+    border-left: none;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -8px;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #6c757d;
+}
+
+.timeline-marker.success {
+    background-color: #28a745;
+}
+
+.timeline-marker.warning {
+    background-color: #ffc107;
+}
+
+.timeline-marker.danger {
+    background-color: #dc3545;
+}
+
+.timeline-content {
+    margin-left: 1rem;
+}
+
+.severity-critical {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.severity-high {
+    color: #fd7e14;
+    font-weight: bold;
+}
+
+.severity-medium {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+.severity-low {
+    color: #28a745;
+}
+
+.severity-info {
+    color: #17a2b8;
+}
+
+/* Tema escuro */
+body.dark-theme .workflow-step {
+    background-color: #343a40;
+    color: #e0e0e0;
+}
+
+body.dark-theme .workflow-step.current {
+    background-color: #1e3a5f;
+}
+
+body.dark-theme .workflow-step.completed {
+    background-color: #1e4d2b;
+}
+
+body.dark-theme .workflow-step.pending {
+    background-color: #4d3319;
+}
+
+/* ===== ESTILOS PARA FLUXO DE PROCESSO MELHORADO ===== */
+
+.workflow-timeline-container {
+    padding: 2rem 1rem;
+    overflow-x: auto;
+}
+
+.workflow-timeline {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    min-width: 800px;
+}
+
+.timeline-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    padding: 0 1rem;
+}
+
+.timeline-step-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+    z-index: 2;
+    position: relative;
+}
+
+/* Status: Concluído */
+.timeline-step.completed .timeline-step-circle {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+/* Status: Ativo (ATUAL) */
+.timeline-step.active .timeline-step-circle {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.5);
+    animation: pulse-circle 2s infinite;
+    border: 4px solid #fff;
+}
+
+/* Status: Pendente */
+.timeline-step.pending .timeline-step-circle {
+    background: #e9ecef;
+    color: #6c757d;
+    border: 3px dashed #dee2e6;
+}
+
+/* Conector entre etapas */
+.timeline-connector {
+    position: absolute;
+    top: 30px;
+    left: calc(50% + 30px);
+    width: calc(100% - 60px);
+    height: 4px;
+    z-index: 1;
+}
+
+.timeline-step.completed .timeline-connector {
+    background: linear-gradient(to right, #28a745, #20c997);
+}
+
+.timeline-step.active .timeline-connector {
+    background: linear-gradient(to right, #007bff, #6c757d);
+}
+
+.timeline-step.pending .timeline-connector {
+    background: #dee2e6;
+    background-image: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(0,0,0,.05) 10px,
+        rgba(0,0,0,.05) 20px
+    );
+}
+
+/* Conteúdo da etapa */
+.timeline-step-content {
+    text-align: center;
+    width: 100%;
+}
+
+.timeline-step-label {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: #212529;
+}
+
+.timeline-step.active .timeline-step-label {
+    color: #007bff;
+    font-size: 1.1rem;
+}
+
+.timeline-step-badge {
+    margin: 0.5rem 0;
+}
+
+.timeline-step-badge .badge {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.timeline-step-status {
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+}
+
+.timeline-step-description {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-top: 0.5rem;
+    line-height: 1.4;
+}
+
+/* Animação de pulsação */
+@keyframes pulse-circle {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 6px 20px rgba(0, 123, 255, 0.5);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(0, 123, 255, 0.7);
+    }
+}
+
+@keyframes pulse-animation {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.pulse-animation {
+    animation: pulse-animation 2s infinite;
+}
+
+/* Legenda */
+.workflow-legend {
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+.workflow-legend small {
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+/* Responsividade */
+@media (max-width: 992px) {
+    .workflow-timeline {
+        min-width: 600px;
+    }
+    
+    .timeline-step-circle {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+    
+    .timeline-connector {
+        top: 25px;
+        left: calc(50% + 25px);
+        width: calc(100% - 50px);
+    }
+    
+    .timeline-step-label {
+        font-size: 0.9rem;
+    }
+    
+    .timeline-step-description {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .workflow-timeline-container {
+        padding: 1rem 0.5rem;
+    }
+    
+    .workflow-timeline {
+        flex-direction: column;
+        min-width: auto;
+    }
+    
+    .timeline-step {
+        flex-direction: row;
+        width: 100%;
+        margin-bottom: 1.5rem;
+        padding: 0;
+    }
+    
+    .timeline-step-circle {
+        margin-bottom: 0;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+    
+    .timeline-step-content {
+        text-align: left;
+    }
+    
+    .timeline-connector {
+        display: none;
+    }
+}
+
+/* Tema escuro */
+body.dark-theme .timeline-step-label {
+    color: #e0e0e0;
+}
+
+body.dark-theme .timeline-step.active .timeline-step-label {
+    color: #4dabf7;
+}
+
+body.dark-theme .timeline-step-description {
+    color: #adb5bd;
+}
+
+body.dark-theme .timeline-step.pending .timeline-step-circle {
+    background: #495057;
+    color: #adb5bd;
+    border-color: #6c757d;
+}
+
+body.dark-theme .workflow-legend {
+    background: #343a40;
+    border-color: #495057;
+}
+
+body.dark-theme .workflow-legend small {
+    color: #adb5bd;
+}
+</style>
+
+<script>
+// Variáveis globais
+let workflowId = '<%= workflowId %>';
+let workflowData = null;
+let acaoAtual = null;
+
+// Inicialização da página
+document.addEventListener('DOMContentLoaded', function() {
+    carregarWorkflow();
+});
+
+// Função para carregar dados do workflow
+async function carregarWorkflow() {
+    try {
+        mostrarLoading(true);
+        
+        const response = await fetch(`/api/workflows/${workflowId}`);
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            workflowData = data.workflow;
+            renderizarWorkflow();
+        } else {
+            mostrarAlerta(`Erro ao carregar workflow: ${data.erro}`, 'danger');
+        }
+    } catch (error) {
+        console.error('Erro ao carregar workflow:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+    } finally {
+        mostrarLoading(false);
+    }
+}
+
+// Função para renderizar dados do workflow
+function renderizarWorkflow() {
+    renderizarVulnerabilidade();
+    renderizarStatusAtual();
+    renderizarPrazos();
+    renderizarAcoesDisponiveis();
+    renderizarHistorico();
+    renderizarProgresso();
+}
+
+// Função para renderizar informações da vulnerabilidade
+function renderizarVulnerabilidade() {
+    const container = document.getElementById('vulnerabilidade-info');
+    
+    const html = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Detalhes Básicos</h6>
+                <table class="table table-sm">
+                    <tr>
+                        <td><strong>ID:</strong></td>
+                        <td>${workflowData.vulnerabilidadeId}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nome:</strong></td>
+                        <td>${workflowData.vulnerabilidadeNome}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Host:</strong></td>
+                        <td>${workflowData.hostName}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Severidade:</strong></td>
+                        <td><span class="severity-${workflowData.severidade.toLowerCase()}">${workflowData.severidade}</span></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>Classificação</h6>
+                <table class="table table-sm">
+                    <tr>
+                        <td><strong>Prioridade:</strong></td>
+                        <td><span class="badge bg-${obterCorPrioridade(workflowData.prioridade)}">${workflowData.prioridade}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Categoria:</strong></td>
+                        <td>${workflowData.categoria || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Criado em:</strong></td>
+                        <td>${new Date(workflowData.criadoEm).toLocaleString('pt-BR')}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Última atualização:</strong></td>
+                        <td>${new Date(workflowData.dataUltimaAtualizacao).toLocaleString('pt-BR')}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        ${workflowData.descricao ? `
+        <div class="mt-3">
+            <h6>Descrição</h6>
+            <p class="text-muted">${workflowData.descricao}</p>
+        </div>
+        ` : ''}
+    `;
+    
+    container.innerHTML = html;
+}
+
+// Função para renderizar status atual
+function renderizarStatusAtual() {
+    const container = document.getElementById('status-atual');
+    
+    const nomeEstado = obterNomeEstado(workflowData.estadoAtual);
+    const nomeCiclo = obterNomeCiclo(workflowData.cicloAtual);
+    
+    const html = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Estado Atual</h6>
+                <div class="workflow-step current">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${workflowData.estadoAtual} - ${nomeEstado}</strong>
+                            <br>
+                            <small class="text-muted">Ciclo ${workflowData.cicloAtual}: ${nomeCiclo}</small>
+                        </div>
+                        <span class="badge bg-primary">Atual</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6>Responsabilidade</h6>
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-users me-2 text-primary"></i>
+                    <div>
+                        <strong>${workflowData.grupoResponsavelAtual}</strong>
+                        <br>
+                        <small class="text-muted">Grupo responsável pela atividade atual</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        ${workflowData.aguardandoAprovacao ? `
+        <div class="alert alert-warning mt-3">
+            <i class="fas fa-clock me-2"></i>
+            <strong>Aguardando Aprovação</strong> - Este workflow está aguardando aprovação para prosseguir.
+        </div>
+        ` : ''}
+    `;
+    
+    container.innerHTML = html;
+}
+
+// Função para renderizar informações de prazos
+function renderizarPrazos() {
+    const container = document.getElementById('prazos-info');
+    
+    const prazoEstimado = new Date(workflowData.prazoEstimado);
+    const agora = new Date();
+    const diasRestantes = Math.ceil((prazoEstimado - agora) / (1000 * 60 * 60 * 24));
+    
+    let statusPrazo = 'success';
+    let textoPrazo = 'No prazo';
+    
+    if (diasRestantes < 0) {
+        statusPrazo = 'danger';
+        textoPrazo = `Atrasado (${Math.abs(diasRestantes)} dias)`;
+    } else if (diasRestantes <= 2) {
+        statusPrazo = 'warning';
+        textoPrazo = `Urgente (${diasRestantes} dias)`;
+    }
+    
+    const html = `
+        <div class="text-center">
+            <div class="mb-3">
+                <span class="badge bg-${statusPrazo} fs-6">${textoPrazo}</span>
+            </div>
+            <div>
+                <strong>Prazo Estimado:</strong><br>
+                ${prazoEstimado.toLocaleString('pt-BR')}
+            </div>
+            <div class="mt-2">
+                <small class="text-muted">
+                    ${diasRestantes >= 0 ? `${diasRestantes} dias restantes` : `${Math.abs(diasRestantes)} dias de atraso`}
+                </small>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML = html;
+}
+
+// Função para renderizar ações disponíveis
+function renderizarAcoesDisponiveis() {
+    const container = document.getElementById('acoes-disponiveis');
+    
+    // Verificar permissões do usuário (simulado - em produção, vir do servidor)
+    const podeAvancar = true; // Verificar se usuário pode avançar
+    const podeAprovar = workflowData.aguardandoAprovacao;
+    const podeRejeitar = workflowData.aguardandoAprovacao;
+    const podeEscalar = true;
+    
+    let acoes = [];
+    
+    if (podeAvancar && !workflowData.aguardandoAprovacao) {
+        acoes.push({
+            id: 'avancar',
+            texto: 'Avançar para Próxima Etapa',
+            classe: 'btn-success',
+            icone: 'fa-arrow-right'
+        });
+    }
+    
+    if (podeAprovar) {
+        acoes.push({
+            id: 'aprovar',
+            texto: 'Aprovar',
+            classe: 'btn-primary',
+            icone: 'fa-check'
+        });
+    }
+    
+    if (podeRejeitar) {
+        acoes.push({
+            id: 'rejeitar',
+            texto: 'Rejeitar',
+            classe: 'btn-danger',
+            icone: 'fa-times'
+        });
+    }
+    
+    if (podeEscalar) {
+        acoes.push({
+            id: 'escalar',
+            texto: 'Escalar',
+            classe: 'btn-warning',
+            icone: 'fa-arrow-up'
+        });
+    }
+    
+    acoes.push({
+        id: 'comentar',
+        texto: 'Adicionar Comentário',
+        classe: 'btn-info',
+        icone: 'fa-comment'
+    });
+    
+    if (acoes.length === 0) {
+        container.innerHTML = '<p class="text-muted">Nenhuma ação disponível no momento.</p>';
+        return;
+    }
+    
+    const html = acoes.map(acao => `
+        <button class="btn ${acao.classe} action-button" onclick="executarAcao('${acao.id}')">
+            <i class="fas ${acao.icone} me-1"></i>
+            ${acao.texto}
+        </button>
+    `).join('');
+    
+    container.innerHTML = html;
+}
+
+// Função para renderizar histórico
+function renderizarHistorico() {
+    const container = document.getElementById('historico-workflow');
+    
+    if (!workflowData.historico || workflowData.historico.length === 0) {
+        container.innerHTML = '<p class="text-muted">Nenhum histórico disponível.</p>';
+        return;
+    }
+    
+    const html = `
+        <div class="timeline">
+            ${workflowData.historico.map(item => `
+                <div class="timeline-item">
+                    <div class="timeline-marker ${obterClasseHistorico(item.acao)}"></div>
+                    <div class="timeline-content">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>${item.acao}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    ${item.usuario} - ${new Date(item.timestamp).toLocaleString('pt-BR')}
+                                </small>
+                                ${item.comentario ? `<br><em>"${item.comentario}"</em>` : ''}
+                            </div>
+                            <span class="badge bg-secondary">${item.estadoAnterior} → ${item.estadoNovo}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    
+    container.innerHTML = html;
+}
+
+// Função para renderizar progresso visual
+function renderizarProgresso() {
+    const container = document.getElementById('progresso-visual');
+    
+    // Mapeamento simplificado de status para facilitar visualização
+    const statusMap = {
+        'Triagem': { label: 'Triagem', color: 'info', icon: 'fa-search', description: 'Análise inicial da vulnerabilidade' },
+        'Atribuído': { label: 'Atribuído', color: 'primary', icon: 'fa-user-check', description: 'Atribuído para correção' },
+        'Em Correção': { label: 'Em Correção', color: 'warning', icon: 'fa-tools', description: 'Correção em andamento' },
+        'Em Validação': { label: 'Em Validação', color: 'secondary', icon: 'fa-check-double', description: 'Validação da correção' },
+        'Concluído': { label: 'Concluído', color: 'success', icon: 'fa-check-circle', description: 'Vulnerabilidade corrigida' }
+    };
+    
+    const etapasSimplificadas = [
+        'Triagem',
+        'Atribuído',
+        'Em Correção',
+        'Em Validação',
+        'Concluído'
+    ];
+    
+    // Determinar status atual (usar workflowData.status ou mapear do estadoAtual)
+    const statusAtual = workflowData.status || 'Triagem';
+    const indexAtual = etapasSimplificadas.indexOf(statusAtual);
+    
+    // Criar visualização em linha do tempo horizontal
+    const html = `
+        <div class="workflow-timeline-container">
+            <div class="workflow-timeline">
+                ${etapasSimplificadas.map((etapa, index) => {
+                    const info = statusMap[etapa];
+                    let statusClasse = '';
+                    let statusTexto = '';
+                    
+                    if (index < indexAtual) {
+                        statusClasse = 'completed';
+                        statusTexto = 'Concluído';
+                    } else if (index === indexAtual) {
+                        statusClasse = 'active';
+                        statusTexto = 'ATUAL';
+                    } else {
+                        statusClasse = 'pending';
+                        statusTexto = 'Pendente';
+                    }
+                    
+                    return `
+                        <div class="timeline-step ${statusClasse}">
+                            <div class="timeline-step-circle">
+                                <i class="fas ${info.icon}"></i>
+                            </div>
+                            <div class="timeline-step-content">
+                                <div class="timeline-step-label">${info.label}</div>
+                                ${index === indexAtual ? `
+                                    <div class="timeline-step-badge">
+                                        <span class="badge bg-${info.color} pulse-animation">${statusTexto}</span>
+                                    </div>
+                                ` : `
+                                    <div class="timeline-step-status text-muted">${statusTexto}</div>
+                                `}
+                                <div class="timeline-step-description">${info.description}</div>
+                            </div>
+                            ${index < etapasSimplificadas.length - 1 ? '<div class="timeline-connector"></div>' : ''}
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        </div>
+        
+        <!-- Legenda -->
+        <div class="workflow-legend mt-4">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <i class="fas fa-check-circle text-success me-2"></i>
+                    <small>Concluído</small>
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-play-circle text-primary me-2"></i>
+                    <small>Em Andamento (Status Atual)</small>
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-clock text-muted me-2"></i>
+                    <small>Pendente</small>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML = html;
+}
+
+// Função para executar ação
+function executarAcao(acao) {
+    acaoAtual = acao;
+    
+    if (acao === 'comentar') {
+        const modal = new bootstrap.Modal(document.getElementById('modalComentario'));
+        modal.show();
+        return;
+    }
+    
+    const textos = {
+        'avancar': 'Tem certeza que deseja avançar para a próxima etapa?',
+        'aprovar': 'Tem certeza que deseja aprovar esta transição?',
+        'rejeitar': 'Tem certeza que deseja rejeitar esta transição?',
+        'escalar': 'Tem certeza que deseja escalar este workflow?'
+    };
+    
+    document.getElementById('modalConfirmacaoLabel').textContent = `Confirmar ${acao.charAt(0).toUpperCase() + acao.slice(1)}`;
+    document.getElementById('modalConfirmacaoBody').innerHTML = `
+        <p>${textos[acao]}</p>
+        <div class="mb-3">
+            <label for="comentarioAcao" class="form-label">Comentário (opcional):</label>
+            <textarea class="form-control" id="comentarioAcao" rows="3" placeholder="Digite um comentário sobre esta ação..."></textarea>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('modalConfirmacao'));
+    modal.show();
+}
+
+// Função para confirmar ação
+document.getElementById('btnConfirmarAcao').addEventListener('click', async function() {
+    const comentario = document.getElementById('comentarioAcao')?.value || '';
+    
+    try {
+        const response = await fetch(`/api/workflows/${workflowId}/${acaoAtual}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                comentario: comentario
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarAlerta(`Ação "${acaoAtual}" executada com sucesso!`, 'success');
+            bootstrap.Modal.getInstance(document.getElementById('modalConfirmacao')).hide();
+            
+            // Recarregar dados do workflow
+            setTimeout(() => {
+                carregarWorkflow();
+            }, 1000);
+        } else {
+            mostrarAlerta(`Erro ao executar ação: ${data.erro}`, 'danger');
+        }
+    } catch (error) {
+        console.error('Erro ao executar ação:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+    }
+});
+
+// Função para salvar comentário
+document.getElementById('btnSalvarComentario').addEventListener('click', async function() {
+    const comentario = document.getElementById('comentarioTexto').value;
+    
+    if (!comentario.trim()) {
+        mostrarAlerta('Por favor, digite um comentário', 'warning');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/workflows/${workflowId}/comentario`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                comentario: comentario
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarAlerta('Comentário adicionado com sucesso!', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('modalComentario')).hide();
+            document.getElementById('comentarioTexto').value = '';
+            
+            // Recarregar dados do workflow
+            setTimeout(() => {
+                carregarWorkflow();
+            }, 1000);
+        } else {
+            mostrarAlerta(`Erro ao adicionar comentário: ${data.erro}`, 'danger');
+        }
+    } catch (error) {
+        console.error('Erro ao adicionar comentário:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+    }
+});
+
+// Função para atualizar workflow
+function atualizarWorkflow() {
+    carregarWorkflow();
+}
+
+// Funções utilitárias
+function mostrarLoading(mostrar) {
+    document.getElementById('loading-container').style.display = mostrar ? 'block' : 'none';
+    document.getElementById('workflow-content').style.display = mostrar ? 'none' : 'block';
+}
+
+function mostrarAlerta(mensagem, tipo) {
+    const alertasContainer = document.getElementById('alertas-container');
+    const alerta = document.createElement('div');
+    alerta.className = `alert alert-${tipo} alert-dismissible fade show`;
+    alerta.innerHTML = `
+        ${mensagem}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    alertasContainer.appendChild(alerta);
+    
+    // Auto-remover após 5 segundos
+    setTimeout(() => {
+        if (alerta.parentNode) {
+            alerta.remove();
+        }
+    }, 5000);
+}
+
+function obterNomeEstado(estado) {
+    const nomes = {
+        '1.1': 'Escopo',
+        '1.2': 'Otimizar Ferramentas',
+        '1.3': 'Realizar Testes',
+        '1.4': 'Verificar Resultados',
+        '2.1': 'Comunicar Impactos',
+        '2.2': 'Priorizar Correções',
+        '2.3': 'Planejar Remediação',
+        '2.4': 'Aprovar Plano',
+        '3.1': 'Coordenar Correções',
+        '3.2': 'Implementar Correções',
+        '3.3': 'Testar Correções',
+        '3.4': 'Verificar Efetividade'
+    };
+    return nomes[estado] || estado;
+}
+
+function obterNomeCiclo(ciclo) {
+    const nomes = {
+        1: 'Detecção',
+        2: 'Relatórios',
+        3: 'Remediação'
+    };
+    return nomes[ciclo] || `Ciclo ${ciclo}`;
+}
+
+function obterCorPrioridade(prioridade) {
+    const cores = {
+        'Crítica': 'danger',
+        'Alta': 'warning',
+        'Média': 'info',
+        'Baixa': 'success'
+    };
+    return cores[prioridade] || 'secondary';
+}
+
+function obterClasseHistorico(acao) {
+    const classes = {
+        'Criado': 'success',
+        'Avançado': 'success',
+        'Aprovado': 'success',
+        'Rejeitado': 'danger',
+        'Escalado': 'warning',
+        'Comentário': 'info'
+    };
+    return classes[acao] || '';
+}
+</script>
+
+<%- include("partials/footer") %>
+

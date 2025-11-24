@@ -1,0 +1,807 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-project-diagram me-2"></i>
+            Fluxo de Processo de Correção de Vulnerabilidades
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+                <button class="btn btn-sm btn-outline-primary" onclick="carregarWorkflows()" id="btnAtualizar">
+                    <i class="fas fa-sync-alt me-1"></i> Atualizar
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="alternarVisualizacao()" id="btnVisualizacao">
+                    <i class="fas fa-list me-1"></i> Visualização Lista
+                </button>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-sm btn-outline-info dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-filter me-1"></i> Filtros
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="filtrarPorStatus('todos')">Todos</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filtrarPorStatus('ativo')">Ativos</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filtrarPorStatus('concluido')">Concluídos</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filtrarPorStatus('pendente')">Pendentes</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas -->
+    <div id="alertas-container"></div>
+
+    <!-- Resumo de Workflows -->
+    <div class="row mb-4" id="resumo-workflows">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="total-workflows">0</h4>
+                            <p class="mb-0">Total de Workflows</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-project-diagram fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="workflows-ativos">0</h4>
+                            <p class="mb-0">Workflows Ativos</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-play fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="workflows-pendentes">0</h4>
+                            <p class="mb-0">Ações Pendentes</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="workflows-concluidos">0</h4>
+                            <p class="mb-0">Concluídos</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualização de Fluxo (Padrão) -->
+    <div id="visualizacao-fluxo" class="row">
+        <!-- Workflows serão carregados dinamicamente aqui -->
+    </div>
+
+    <!-- Visualização de Lista -->
+    <div id="visualizacao-lista" class="d-none">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Lista de Workflows</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="tabela-workflows">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Vulnerabilidade</th>
+                                <th>Host</th>
+                                <th>Severidade</th>
+                                <th>Estado Atual</th>
+                                <th>Responsável</th>
+                                <th>Criado em</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Workflows serão carregados dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Detalhes do Workflow -->
+<div class="modal fade" id="modalDetalhesWorkflow" tabindex="-1" aria-labelledby="modalDetalhesWorkflowLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDetalhesWorkflowLabel">Detalhes do Workflow</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="conteudo-detalhes-workflow">
+                <!-- Conteúdo será carregado dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" id="btnAcaoWorkflow" onclick="executarAcaoWorkflow()" style="display: none;">
+                    Aprovar Etapa
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos para o fluxo de processo */
+.workflow-card {
+    transition: all 0.3s ease;
+    border: 1px solid #dee2e6;
+    margin-bottom: 20px;
+    cursor: pointer;
+}
+
+.workflow-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.workflow-header {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    border-radius: 8px 8px 0 0;
+}
+
+.workflow-critical .workflow-header {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.workflow-high .workflow-header {
+    background: linear-gradient(135deg, #fd7e14, #e55a00);
+}
+
+.workflow-medium .workflow-header {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: #212529;
+}
+
+.workflow-low .workflow-header {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+}
+
+.etapa-timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.etapa-timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.etapa-item {
+    position: relative;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #dee2e6;
+}
+
+.etapa-item.ativa {
+    background: #e3f2fd;
+    border-left-color: #2196f3;
+}
+
+.etapa-item.concluida {
+    background: #e8f5e8;
+    border-left-color: #4caf50;
+}
+
+.etapa-item.pendente {
+    background: #fff3e0;
+    border-left-color: #ff9800;
+}
+
+.etapa-item::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 20px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #dee2e6;
+}
+
+.etapa-item.ativa::before {
+    background: #2196f3;
+    animation: pulse 2s infinite;
+}
+
+.etapa-item.concluida::before {
+    background: #4caf50;
+}
+
+.etapa-item.pendente::before {
+    background: #ff9800;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(33, 150, 243, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(33, 150, 243, 0); }
+}
+
+.responsavel-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+}
+
+.status-badge {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+/* Tema escuro */
+body.dark-theme .workflow-card {
+    background-color: #2b3035;
+    border-color: #495057;
+    color: #e0e0e0;
+}
+
+body.dark-theme .etapa-item {
+    background-color: #343a40;
+    color: #e0e0e0;
+}
+
+body.dark-theme .etapa-item.ativa {
+    background-color: #1a365d;
+}
+
+body.dark-theme .etapa-item.concluida {
+    background-color: #1e4620;
+}
+
+body.dark-theme .etapa-item.pendente {
+    background-color: #3d2914;
+}
+</style>
+
+<script>
+// Variáveis globais
+let workflows = [];
+let filtroAtual = 'todos';
+let visualizacaoAtual = 'fluxo';
+let workflowSelecionado = null;
+
+// Inicialização da página
+document.addEventListener('DOMContentLoaded', function() {
+    carregarWorkflows();
+    
+    // Verificar se há um workflow específico na URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const workflowId = urlParams.get('workflow');
+    if (workflowId) {
+        setTimeout(() => {
+            abrirDetalhesWorkflow(workflowId);
+        }, 1000);
+    }
+});
+
+// Função para carregar workflows
+async function carregarWorkflows() {
+    try {
+        mostrarCarregamento();
+        
+        const response = await fetch('/api/workflows');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            workflows = data.workflows || [];
+            atualizarResumo();
+            renderizarWorkflows();
+        } else {
+            mostrarAlerta('Erro ao carregar workflows', 'danger');
+        }
+    } catch (error) {
+        console.error('Erro ao carregar workflows:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+    } finally {
+        esconderCarregamento();
+    }
+}
+
+// Função para atualizar resumo
+function atualizarResumo() {
+    const total = workflows.length;
+    const ativos = workflows.filter(w => w.status === 'ativo').length;
+    const pendentes = workflows.filter(w => w.aguardandoAcao).length;
+    const concluidos = workflows.filter(w => w.status === 'concluido').length;
+    
+    document.getElementById('total-workflows').textContent = total;
+    document.getElementById('workflows-ativos').textContent = ativos;
+    document.getElementById('workflows-pendentes').textContent = pendentes;
+    document.getElementById('workflows-concluidos').textContent = concluidos;
+}
+
+// Função para renderizar workflows
+function renderizarWorkflows() {
+    if (visualizacaoAtual === 'fluxo') {
+        renderizarVisualizacaoFluxo();
+    } else {
+        renderizarVisualizacaoLista();
+    }
+}
+
+// Função para renderizar visualização de fluxo
+function renderizarVisualizacaoFluxo() {
+    const container = document.getElementById('visualizacao-fluxo');
+    
+    const workflowsFiltrados = filtrarWorkflows();
+    
+    if (workflowsFiltrados.length === 0) {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Nenhum workflow encontrado${filtroAtual !== 'todos' ? ` com status "${filtroAtual}"` : ''}.
+                    <br><br>
+                    <a href="/vulnerabilidades/por-host-direct" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i> Iniciar Novo Workflow
+                    </a>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    const workflowsHTML = workflowsFiltrados.map(workflow => `
+        <div class="col-lg-6 col-xl-4 mb-4">
+            <div class="card workflow-card workflow-${workflow.severidade?.toLowerCase() || 'medium'}" onclick="abrirDetalhesWorkflow('${workflow._id}')">
+                <div class="workflow-header p-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="mb-1">${workflow.vulnerabilidadeNome || 'Vulnerabilidade'}</h6>
+                            <small>${workflow.hostName || workflow.hostId}</small>
+                        </div>
+                        <span class="badge bg-light text-dark">${workflow.severidade || 'Medium'}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="status-badge bg-${obterCorStatus(workflow.status)}">${obterTextoStatus(workflow.status)}</span>
+                        ${workflow.aguardandoAcao ? '<span class="badge bg-warning"><i class="fas fa-clock me-1"></i>Ação Pendente</span>' : ''}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-2">ETAPA ATUAL:</h6>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-${obterIconeEtapa(workflow.estadoAtual)} me-2 text-primary"></i>
+                            <span class="small">${obterNomeEtapa(workflow.estadoAtual)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-2">RESPONSÁVEL:</h6>
+                        <span class="responsavel-badge bg-secondary text-white">${workflow.grupoResponsavel || 'ETIR'}</span>
+                    </div>
+                    
+                    <div class="progress mb-2" style="height: 6px;">
+                        <div class="progress-bar" style="width: ${calcularProgresso(workflow.estadoAtual)}%"></div>
+                    </div>
+                    <small class="text-muted">${calcularProgresso(workflow.estadoAtual)}% concluído</small>
+                    
+                    <div class="mt-3 text-end">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            ${formatarData(workflow.criadoEm)}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    container.innerHTML = workflowsHTML;
+}
+
+// Função para renderizar visualização de lista
+function renderizarVisualizacaoLista() {
+    const tbody = document.querySelector('#tabela-workflows tbody');
+    
+    const workflowsFiltrados = filtrarWorkflows();
+    
+    if (workflowsFiltrados.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="text-center">
+                    <div class="alert alert-info">
+                        Nenhum workflow encontrado${filtroAtual !== 'todos' ? ` com status "${filtroAtual}"` : ''}.
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    const workflowsHTML = workflowsFiltrados.map(workflow => `
+        <tr onclick="abrirDetalhesWorkflow('${workflow._id}')" style="cursor: pointer;">
+            <td><code>${workflow._id.substring(0, 8)}...</code></td>
+            <td>
+                <div class="text-truncate" style="max-width: 200px;" title="${workflow.vulnerabilidadeNome}">
+                    ${workflow.vulnerabilidadeNome || 'N/A'}
+                </div>
+            </td>
+            <td>${workflow.hostName || workflow.hostId}</td>
+            <td>
+                <span class="badge bg-${obterCorSeveridade(workflow.severidade)}">${workflow.severidade || 'Medium'}</span>
+            </td>
+            <td>
+                <span class="badge bg-${obterCorStatus(workflow.status)}">${obterTextoStatus(workflow.status)}</span>
+                ${workflow.aguardandoAcao ? '<br><small class="text-warning"><i class="fas fa-clock me-1"></i>Ação Pendente</small>' : ''}
+            </td>
+            <td>
+                <span class="responsavel-badge bg-secondary text-white">${workflow.grupoResponsavel || 'ETIR'}</span>
+            </td>
+            <td>
+                <small>${formatarData(workflow.criadoEm)}</small>
+            </td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); abrirDetalhesWorkflow('${workflow._id}')" title="Ver Detalhes">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+    
+    tbody.innerHTML = workflowsHTML;
+}
+
+// Função para filtrar workflows
+function filtrarWorkflows() {
+    if (filtroAtual === 'todos') {
+        return workflows;
+    }
+    
+    return workflows.filter(workflow => {
+        switch (filtroAtual) {
+            case 'ativo':
+                return workflow.status === 'ativo';
+            case 'concluido':
+                return workflow.status === 'concluido';
+            case 'pendente':
+                return workflow.aguardandoAcao === true;
+            default:
+                return true;
+        }
+    });
+}
+
+// Função para alternar visualização
+function alternarVisualizacao() {
+    const btnVisualizacao = document.getElementById('btnVisualizacao');
+    const visualizacaoFluxo = document.getElementById('visualizacao-fluxo');
+    const visualizacaoLista = document.getElementById('visualizacao-lista');
+    
+    if (visualizacaoAtual === 'fluxo') {
+        visualizacaoAtual = 'lista';
+        visualizacaoFluxo.classList.add('d-none');
+        visualizacaoLista.classList.remove('d-none');
+        btnVisualizacao.innerHTML = '<i class="fas fa-th me-1"></i> Visualização Fluxo';
+    } else {
+        visualizacaoAtual = 'fluxo';
+        visualizacaoFluxo.classList.remove('d-none');
+        visualizacaoLista.classList.add('d-none');
+        btnVisualizacao.innerHTML = '<i class="fas fa-list me-1"></i> Visualização Lista';
+    }
+    
+    renderizarWorkflows();
+}
+
+// Função para filtrar por status
+function filtrarPorStatus(status) {
+    filtroAtual = status;
+    renderizarWorkflows();
+}
+
+// Função para abrir detalhes do workflow
+async function abrirDetalhesWorkflow(workflowId) {
+    try {
+        const response = await fetch(`/api/workflows/${workflowId}`);
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            workflowSelecionado = data.workflow;
+            renderizarDetalhesWorkflow(data.workflow);
+            
+            const modal = new bootstrap.Modal(document.getElementById('modalDetalhesWorkflow'));
+            modal.show();
+        } else {
+            mostrarAlerta('Erro ao carregar detalhes do workflow', 'danger');
+        }
+    } catch (error) {
+        console.error('Erro ao carregar detalhes:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+    }
+}
+
+// Função para renderizar detalhes do workflow
+function renderizarDetalhesWorkflow(workflow) {
+    const container = document.getElementById('conteudo-detalhes-workflow');
+    const btnAcao = document.getElementById('btnAcaoWorkflow');
+    
+    // Definir etapas do processo baseadas no documento
+    const etapas = [
+        { id: 'escopo', nome: 'Definir Escopo', grupo: 'ETIR', descricao: 'Definir o escopo da análise de vulnerabilidades' },
+        { id: 'otimizar_ferramentas', nome: 'Otimizar Ferramentas', grupo: 'TI', descricao: 'Configurar e otimizar ferramentas de análise' },
+        { id: 'realizar_testes', nome: 'Realizar Testes', grupo: 'ETIR', descricao: 'Executar testes de vulnerabilidade' },
+        { id: 'verificar_resultados', nome: 'Verificar Resultados', grupo: 'ETIR', descricao: 'Analisar e validar resultados dos testes' },
+        { id: 'criar_grupos_ativos', nome: 'Criar Grupos de Ativos', grupo: 'TI', descricao: 'Organizar ativos em grupos lógicos' },
+        { id: 'definir_metricas', nome: 'Definir Métricas', grupo: 'ETIR + Gestão', descricao: 'Estabelecer métricas de acompanhamento' },
+        { id: 'gerar_relatorios', nome: 'Gerar Relatórios', grupo: 'ETIR', descricao: 'Produzir relatórios de vulnerabilidades' },
+        { id: 'apresentar_relatorios', nome: 'Apresentar Relatórios', grupo: 'ETIR + Gestão', descricao: 'Apresentar resultados à gestão' },
+        { id: 'priorizar', nome: 'Priorizar Correções', grupo: 'ETIR + Riscos', descricao: 'Definir prioridades de correção' },
+        { id: 'planejar', nome: 'Planejar Implementação', grupo: 'Desenvolvimento', descricao: 'Planejar implementação das correções' },
+        { id: 'implementar', nome: 'Implementar Correções', grupo: 'TI', descricao: 'Aplicar correções identificadas' },
+        { id: 'controlar_excecoes', nome: 'Controlar Exceções', grupo: 'ETIR + Gestão', descricao: 'Gerenciar exceções e casos especiais' }
+    ];
+    
+    const etapaAtualIndex = etapas.findIndex(e => e.id === workflow.estadoAtual);
+    
+    const detalhesHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Informações Gerais</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>ID:</strong></td><td><code>${workflow._id}</code></td></tr>
+                    <tr><td><strong>Vulnerabilidade:</strong></td><td>${workflow.vulnerabilidadeNome}</td></tr>
+                    <tr><td><strong>Host:</strong></td><td>${workflow.hostName || workflow.hostId}</td></tr>
+                    <tr><td><strong>Severidade:</strong></td><td><span class="badge bg-${obterCorSeveridade(workflow.severidade)}">${workflow.severidade}</span></td></tr>
+                    <tr><td><strong>Status:</strong></td><td><span class="badge bg-${obterCorStatus(workflow.status)}">${obterTextoStatus(workflow.status)}</span></td></tr>
+                    <tr><td><strong>Criado em:</strong></td><td>${formatarData(workflow.criadoEm)}</td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>Progresso</h6>
+                <div class="progress mb-3" style="height: 20px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         style="width: ${calcularProgresso(workflow.estadoAtual)}%">
+                        ${calcularProgresso(workflow.estadoAtual)}%
+                    </div>
+                </div>
+                <p><strong>Etapa Atual:</strong> ${obterNomeEtapa(workflow.estadoAtual)}</p>
+                <p><strong>Responsável:</strong> <span class="badge bg-primary">${workflow.grupoResponsavel || 'ETIR'}</span></p>
+                ${workflow.aguardandoAcao ? '<div class="alert alert-warning"><i class="fas fa-clock me-2"></i>Aguardando ação do grupo responsável</div>' : ''}
+            </div>
+        </div>
+        
+        <hr>
+        
+        <h6>Timeline do Processo</h6>
+        <div class="etapa-timeline">
+            ${etapas.map((etapa, index) => {
+                let statusClass = '';
+                let statusIcon = 'circle';
+                
+                if (index < etapaAtualIndex) {
+                    statusClass = 'concluida';
+                    statusIcon = 'check-circle';
+                } else if (index === etapaAtualIndex) {
+                    statusClass = 'ativa';
+                    statusIcon = 'play-circle';
+                } else {
+                    statusClass = 'pendente';
+                    statusIcon = 'circle';
+                }
+                
+                return `
+                    <div class="etapa-item ${statusClass}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">
+                                    <i class="fas fa-${statusIcon} me-2"></i>
+                                    ${etapa.nome}
+                                </h6>
+                                <p class="mb-1 text-muted">${etapa.descricao}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-users me-1"></i>
+                                    Responsável: <strong>${etapa.grupo}</strong>
+                                </small>
+                            </div>
+                            ${index === etapaAtualIndex && workflow.aguardandoAcao ? 
+                                '<span class="badge bg-warning">Aguardando Ação</span>' : 
+                                index < etapaAtualIndex ? '<span class="badge bg-success">Concluída</span>' : ''
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+    
+    container.innerHTML = detalhesHTML;
+    
+    // Mostrar/esconder botão de ação
+    if (workflow.aguardandoAcao && workflow.status === 'ativo') {
+        btnAcao.style.display = 'inline-block';
+        btnAcao.textContent = `Aprovar: ${obterNomeEtapa(workflow.estadoAtual)}`;
+    } else {
+        btnAcao.style.display = 'none';
+    }
+}
+
+// Função para executar ação no workflow
+async function executarAcaoWorkflow() {
+    if (!workflowSelecionado) return;
+    
+    try {
+        const response = await fetch(`/api/workflows/${workflowSelecionado._id}/avancar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarAlerta('Etapa aprovada com sucesso!', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('modalDetalhesWorkflow')).hide();
+            carregarWorkflows();
+        } else {
+            mostrarAlerta(`Erro ao aprovar etapa: ${data.erro}`, 'danger');
+        }
+    } catch (error) {
+        console.error('Erro ao executar ação:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+    }
+}
+
+// Funções auxiliares
+function obterCorStatus(status) {
+    const cores = {
+        'ativo': 'warning',
+        'concluido': 'success',
+        'pausado': 'secondary',
+        'cancelado': 'danger'
+    };
+    return cores[status] || 'secondary';
+}
+
+function obterTextoStatus(status) {
+    const textos = {
+        'ativo': 'Ativo',
+        'concluido': 'Concluído',
+        'pausado': 'Pausado',
+        'cancelado': 'Cancelado'
+    };
+    return textos[status] || 'Desconhecido';
+}
+
+function obterCorSeveridade(severidade) {
+    const cores = {
+        'Critical': 'danger',
+        'High': 'warning',
+        'Medium': 'info',
+        'Low': 'success',
+        'Info': 'secondary'
+    };
+    return cores[severidade] || 'info';
+}
+
+function obterIconeEtapa(etapa) {
+    const icones = {
+        'escopo': 'crosshairs',
+        'otimizar_ferramentas': 'tools',
+        'realizar_testes': 'vial',
+        'verificar_resultados': 'check-double',
+        'criar_grupos_ativos': 'layer-group',
+        'definir_metricas': 'chart-line',
+        'gerar_relatorios': 'file-alt',
+        'apresentar_relatorios': 'presentation',
+        'priorizar': 'sort-amount-down',
+        'planejar': 'project-diagram',
+        'implementar': 'code',
+        'controlar_excecoes': 'shield-alt'
+    };
+    return icones[etapa] || 'circle';
+}
+
+function obterNomeEtapa(etapa) {
+    const nomes = {
+        'escopo': 'Definir Escopo',
+        'otimizar_ferramentas': 'Otimizar Ferramentas',
+        'realizar_testes': 'Realizar Testes',
+        'verificar_resultados': 'Verificar Resultados',
+        'criar_grupos_ativos': 'Criar Grupos de Ativos',
+        'definir_metricas': 'Definir Métricas',
+        'gerar_relatorios': 'Gerar Relatórios',
+        'apresentar_relatorios': 'Apresentar Relatórios',
+        'priorizar': 'Priorizar Correções',
+        'planejar': 'Planejar Implementação',
+        'implementar': 'Implementar Correções',
+        'controlar_excecoes': 'Controlar Exceções'
+    };
+    return nomes[etapa] || 'Etapa Desconhecida';
+}
+
+function calcularProgresso(etapa) {
+    const etapas = ['escopo', 'otimizar_ferramentas', 'realizar_testes', 'verificar_resultados', 
+                   'criar_grupos_ativos', 'definir_metricas', 'gerar_relatorios', 'apresentar_relatorios',
+                   'priorizar', 'planejar', 'implementar', 'controlar_excecoes'];
+    
+    const index = etapas.indexOf(etapa);
+    return index >= 0 ? Math.round(((index + 1) / etapas.length) * 100) : 0;
+}
+
+function formatarData(data) {
+    if (!data) return 'N/A';
+    return new Date(data).toLocaleString('pt-BR');
+}
+
+function mostrarAlerta(mensagem, tipo) {
+    const container = document.getElementById('alertas-container');
+    const alertaId = 'alerta-' + Date.now();
+    
+    const alerta = document.createElement('div');
+    alerta.id = alertaId;
+    alerta.className = `alert alert-${tipo} alert-dismissible fade show`;
+    alerta.innerHTML = `
+        ${mensagem}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    container.appendChild(alerta);
+    
+    // Auto-remover após 5 segundos
+    setTimeout(() => {
+        const elemento = document.getElementById(alertaId);
+        if (elemento) {
+            elemento.remove();
+        }
+    }, 5000);
+}
+
+function mostrarCarregamento() {
+    const btnAtualizar = document.getElementById('btnAtualizar');
+    btnAtualizar.disabled = true;
+    btnAtualizar.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Carregando...';
+}
+
+function esconderCarregamento() {
+    const btnAtualizar = document.getElementById('btnAtualizar');
+    btnAtualizar.disabled = false;
+    btnAtualizar.innerHTML = '<i class="fas fa-sync-alt me-1"></i> Atualizar';
+}
+</script>
+
+<%- include("partials/footer") %>
+

@@ -1,0 +1,275 @@
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>
+            Endpoints Disponíveis
+        </h5>
+    </div>
+    <div class="card-body">
+        <!-- Filtro de Endpoints -->
+        <div class="mb-4">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" class="form-control" id="busca-endpoint" placeholder="Buscar endpoint...">
+            </div>
+        </div>
+
+        <!-- Accordion de Endpoints por Categoria -->
+        <div class="accordion" id="accordionEndpoints">
+            <!-- Vulnerabilidades -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVulnerabilidades">
+                        <i class="fas fa-bug text-danger me-2"></i>
+                        <strong>Vulnerabilidades</strong>
+                        <span class="badge bg-secondary ms-2">6 endpoints</span>
+                    </button>
+                </h2>
+                <div id="collapseVulnerabilidades" class="accordion-collapse collapse show" data-bs-parent="#accordionEndpoints">
+                    <div class="accordion-body">
+                        <div class="list-group list-group-flush">
+                            <!-- GET /api/vulnerabilidades -->
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-success me-2">GET</span>
+                                            <code>/api/vulnerabilidades</code>
+                                        </div>
+                                        <p class="mb-2 text-muted">Listar todas as vulnerabilidades</p>
+                                        <details>
+                                            <summary class="text-primary" style="cursor: pointer;">Ver detalhes</summary>
+                                            <div class="mt-2">
+                                                <strong>Parâmetros de Query:</strong>
+                                                <ul class="small">
+                                                    <li><code>severidade</code> - Filtrar por severidade (Critical, High, Medium, Low)</li>
+                                                    <li><code>status</code> - Filtrar por status</li>
+                                                    <li><code>limite</code> - Número de resultados (padrão: 50)</li>
+                                                    <li><code>pagina</code> - Página de resultados (padrão: 1)</li>
+                                                </ul>
+                                                <strong>Exemplo de Resposta:</strong>
+                                                <pre class="bg-light p-2 rounded"><code>{
+  "sucesso": true,
+  "total": 150,
+  "pagina": 1,
+  "vulnerabilidades": [...]
+}</code></pre>
+                                            </div>
+                                        </details>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- GET /api/vulnerabilidades/:id -->
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-success me-2">GET</span>
+                                            <code>/api/vulnerabilidades/:id</code>
+                                        </div>
+                                        <p class="mb-0 text-muted">Obter detalhes de uma vulnerabilidade específica</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- POST /api/vulnerabilidades -->
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-primary me-2">POST</span>
+                                            <code>/api/vulnerabilidades</code>
+                                        </div>
+                                        <p class="mb-0 text-muted">Criar nova vulnerabilidade</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PUT /api/vulnerabilidades/:id -->
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-warning me-2">PUT</span>
+                                            <code>/api/vulnerabilidades/:id</code>
+                                        </div>
+                                        <p class="mb-0 text-muted">Atualizar vulnerabilidade existente</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- DELETE /api/vulnerabilidades/:id -->
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-danger me-2">DELETE</span>
+                                            <code>/api/vulnerabilidades/:id</code>
+                                        </div>
+                                        <p class="mb-0 text-muted">Excluir vulnerabilidade</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- GET /api/vulnerabilidades/estatisticas -->
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-success me-2">GET</span>
+                                            <code>/api/vulnerabilidades/estatisticas</code>
+                                        </div>
+                                        <p class="mb-0 text-muted">Obter estatísticas de vulnerabilidades</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflows -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWorkflows">
+                        <i class="fas fa-tasks text-primary me-2"></i>
+                        <strong>Workflows</strong>
+                        <span class="badge bg-secondary ms-2">8 endpoints</span>
+                    </button>
+                </h2>
+                <div id="collapseWorkflows" class="accordion-collapse collapse" data-bs-parent="#accordionEndpoints">
+                    <div class="accordion-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/workflows</code>
+                                <p class="mb-0 text-muted small">Listar workflows</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/workflows/:id</code>
+                                <p class="mb-0 text-muted small">Obter workflow específico</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/workflows</code>
+                                <p class="mb-0 text-muted small">Criar novo workflow</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/workflows/:id/avancar</code>
+                                <p class="mb-0 text-muted small">Avançar workflow para próxima etapa</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/workflows/:id/pausar</code>
+                                <p class="mb-0 text-muted small">Pausar workflow</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/workflows/:id/reativar</code>
+                                <p class="mb-0 text-muted small">Reativar workflow pausado</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/workflows/:id/cancelar</code>
+                                <p class="mb-0 text-muted small">Cancelar workflow</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/workflows/estatisticas</code>
+                                <p class="mb-0 text-muted small">Obter estatísticas de workflows</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incidentes -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseIncidentes">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        <strong>Incidentes</strong>
+                        <span class="badge bg-secondary ms-2">6 endpoints</span>
+                    </button>
+                </h2>
+                <div id="collapseIncidentes" class="accordion-collapse collapse" data-bs-parent="#accordionEndpoints">
+                    <div class="accordion-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/incidentes</code>
+                                <p class="mb-0 text-muted small">Listar incidentes</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/incidentes/:id</code>
+                                <p class="mb-0 text-muted small">Obter incidente específico</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/incidentes</code>
+                                <p class="mb-0 text-muted small">Criar novo incidente</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-warning me-2">PUT</span>
+                                <code>/api/incidentes/:id</code>
+                                <p class="mb-0 text-muted small">Atualizar incidente</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/incidentes/:id/etapa</code>
+                                <p class="mb-0 text-muted small">Atualizar etapa do incidente</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/incidentes/estatisticas</code>
+                                <p class="mb-0 text-muted small">Obter estatísticas de incidentes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grupos -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseGrupos">
+                        <i class="fas fa-users text-success me-2"></i>
+                        <strong>Grupos</strong>
+                        <span class="badge bg-secondary ms-2">4 endpoints</span>
+                    </button>
+                </h2>
+                <div id="collapseGrupos" class="accordion-collapse collapse" data-bs-parent="#accordionEndpoints">
+                    <div class="accordion-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/grupos</code>
+                                <p class="mb-0 text-muted small">Listar grupos</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-success me-2">GET</span>
+                                <code>/api/grupos/:id</code>
+                                <p class="mb-0 text-muted small">Obter grupo específico</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-primary me-2">POST</span>
+                                <code>/api/grupos</code>
+                                <p class="mb-0 text-muted small">Criar novo grupo</p>
+                            </div>
+                            <div class="list-group-item">
+                                <span class="badge bg-warning me-2">PUT</span>
+                                <code>/api/grupos/:id</code>
+                                <p class="mb-0 text-muted small">Atualizar grupo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

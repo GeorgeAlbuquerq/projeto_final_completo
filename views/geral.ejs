@@ -1,0 +1,59 @@
+<%- include("partials/header") %>
+<!-- Conteúdo específico da página Geral -->
+<div class="container-fluid mt-3">
+    <p>Bem-vindo à página Geral. Este é um conteúdo de exemplo atualizado para melhor demonstração.</p>
+    <p>Nesta seção, você normalmente encontraria um dashboard com informações consolidadas sobre o estado da segurança, alertas importantes, e atalhos para as funcionalidades mais utilizadas da Central de Segurança.</p>
+    
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-shield-alt me-2"></i>Status de Segurança</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text"><strong>Vulnerabilidades Críticas Ativas:</strong> <span class="badge bg-danger">12</span></p>
+                    <p class="card-text"><strong>Alertas de Segurança (Últimas 24h):</strong> <span class="badge bg-warning text-dark">5</span></p>
+                    <p class="card-text"><strong>Sistemas Monitorados:</strong> 42</p>
+                    <a href="/vulnerabilidades" class="btn btn-primary btn-sm">Ver Vulnerabilidades</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-tasks me-2"></i>Atividades Recentes</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Scan de Trivy concluído em 'imagem-producao:latest'.</li>
+                        <li class="list-group-item">Novo usuário 'j.silva' adicionado.</li>
+                        <li class="list-group-item">Relatório de conformidade PCI-DSS gerado.</li>
+                    </ul>
+                    <a href="/relatorios" class="btn btn-info btn-sm mt-2">Ver Relatórios</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-12 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-link me-2"></i>Links Rápidos</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><a href="/integracoes"><i class="fas fa-plug me-1"></i> Gerenciar Integrações</a></li>
+                        <li><a href="/configuracoes"><i class="fas fa-cogs me-1"></i> Configurações do Sistema</a></li>
+                        <li><a href="/geral/api-docs"><i class="fas fa-book me-1"></i> Documentação da API</a></li>
+                        <li><a href="/geral/suporte"><i class="fas fa-question-circle me-1"></i> Suporte e Ajuda</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <h4>Outras Informações</h4>
+    <p>Esta página pode ser personalizada para incluir gráficos, tabelas de resumo e outros componentes visuais que forneçam uma visão geral do ambiente de segurança.</p>
+</div>
+<!-- Fim do conteúdo específico da página Geral -->
+    </div>
+</div>
+
+<%- include("partials/footer") %>

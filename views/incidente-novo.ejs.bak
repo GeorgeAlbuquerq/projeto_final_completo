@@ -1,0 +1,352 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-plus-circle me-2"></i>Novo Incidente de Segurança</h2>
+                <a href="/incidentes" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar
+                </a>
+            </div>
+
+            <form action="/incidentes" method="POST">
+                <!-- Informações Básicas -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Informações Básicas do Incidente</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="titulo" class="form-label">Título do Incidente <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="titulo" name="titulo" required 
+                                       placeholder="Ex: Tentativa de acesso não autorizado ao servidor de aplicação">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="dataIncidente" class="form-label">Data/Hora do Incidente <span class="text-danger">*</span></label>
+                                <input type="datetime-local" class="form-control" id="dataIncidente" name="dataIncidente" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="descricao" class="form-label">Descrição Detalhada <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="descricao" name="descricao" rows="4" required
+                                      placeholder="Descreva o incidente em detalhes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sistema/Serviço Afetado -->
+                <div class="card mb-4">
+                    <div class="card-header bg-warning">
+                        <h5 class="mb-0"><i class="fas fa-server me-2"></i>Sistema/Serviço Afetado</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="sistemaAfetado_nome" class="form-label">Nome do Sistema/Serviço <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="sistemaAfetado_nome" 
+                                       name="sistemaAfetado[nome]" required
+                                       placeholder="Ex: Portal de Serviços">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="sistemaAfetado_criticidade" class="form-label">Criticidade <span class="text-danger">*</span></label>
+                                <select class="form-select" id="sistemaAfetado_criticidade" 
+                                        name="sistemaAfetado[criticidade]" required>
+                                    <option value="Crítico">Crítico</option>
+                                    <option value="Alto">Alto</option>
+                                    <option value="Médio" selected>Médio</option>
+                                    <option value="Baixo">Baixo</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="sistemaAfetado_responsavel" class="form-label">Gestor do Sistema</label>
+                                <input type="text" class="form-control" id="sistemaAfetado_responsavel" 
+                                       name="sistemaAfetado[responsavel]"
+                                       placeholder="Nome do gestor">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="sistemaAfetado_descricao" class="form-label">Descrição do Sistema</label>
+                                <input type="text" class="form-control" id="sistemaAfetado_descricao" 
+                                       name="sistemaAfetado[descricao]"
+                                       placeholder="Breve descrição do sistema">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="sistemaAfetado_url" class="form-label">URL do Sistema</label>
+                                <input type="url" class="form-control" id="sistemaAfetado_url" 
+                                       name="sistemaAfetado[url]"
+                                       placeholder="https://...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tipo de Ataque e Pilar de SI -->
+                <div class="card mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Tipo de Ataque e Pilar de SI Afetado</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tipoAtaque_categoria" class="form-label">Categoria do Ataque <span class="text-danger">*</span></label>
+                                <select class="form-select" id="tipoAtaque_categoria" 
+                                        name="tipoAtaque[categoria]" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="DDoS">DDoS - Negação de Serviço Distribuída</option>
+                                    <option value="Malware">Malware</option>
+                                    <option value="Ransomware">Ransomware</option>
+                                    <option value="Phishing">Phishing</option>
+                                    <option value="SQL Injection">SQL Injection</option>
+                                    <option value="XSS">Cross-Site Scripting (XSS)</option>
+                                    <option value="Acesso Não Autorizado">Acesso Não Autorizado</option>
+                                    <option value="Engenharia Social">Engenharia Social</option>
+                                    <option value="Vazamento de Dados">Vazamento de Dados</option>
+                                    <option value="APT">APT - Ameaça Persistente Avançada</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Pilar de SI Afetado <span class="text-danger">*</span></label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="Confidencialidade" 
+                                           id="pilar_confidencialidade" name="tipoAtaque[pilarAfetado][]">
+                                    <label class="form-check-label" for="pilar_confidencialidade">
+                                        Confidencialidade
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="Integridade" 
+                                           id="pilar_integridade" name="tipoAtaque[pilarAfetado][]">
+                                    <label class="form-check-label" for="pilar_integridade">
+                                        Integridade
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="Disponibilidade" 
+                                           id="pilar_disponibilidade" name="tipoAtaque[pilarAfetado][]">
+                                    <label class="form-check-label" for="pilar_disponibilidade">
+                                        Disponibilidade
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tipoAtaque_vetorAtaque" class="form-label">Vetor de Ataque</label>
+                            <input type="text" class="form-control" id="tipoAtaque_vetorAtaque" 
+                                   name="tipoAtaque[vetorAtaque]"
+                                   placeholder="Ex: Email malicioso, vulnerabilidade em aplicação web">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Impactos -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-circle me-2"></i>Impactos</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Dados Pessoais -->
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2">Dados Pessoais</h6>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" value="true" 
+                                       id="impactos_dadosPessoais_afetado" name="impactos[dadosPessoais][afetado]">
+                                <label class="form-check-label" for="impactos_dadosPessoais_afetado">
+                                    <strong>Houve impacto a dados pessoais</strong>
+                                </label>
+                            </div>
+                            <div id="dadosPessoaisDetalhes" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="impactos_dadosPessoais_quantidade" class="form-label">Quantidade de Registros</label>
+                                        <input type="number" class="form-control" id="impactos_dadosPessoais_quantidade" 
+                                               name="impactos[dadosPessoais][quantidade]" min="0">
+                                    </div>
+                                    <div class="col-md-8 mb-3">
+                                        <label for="impactos_dadosPessoais_descricao" class="form-label">Descrição do Impacto</label>
+                                        <input type="text" class="form-control" id="impactos_dadosPessoais_descricao" 
+                                               name="impactos[dadosPessoais][descricao]"
+                                               placeholder="Descreva o impacto aos dados pessoais">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dados Pessoais Sensíveis -->
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2">Dados Pessoais Sensíveis</h6>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" value="true" 
+                                       id="impactos_dadosPessoaisSensiveis_afetado" name="impactos[dadosPessoaisSensiveis][afetado]">
+                                <label class="form-check-label" for="impactos_dadosPessoaisSensiveis_afetado">
+                                    <strong>Houve impacto a dados pessoais sensíveis</strong>
+                                </label>
+                            </div>
+                            <div id="dadosPessoaisSensiveisDetalhes" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="impactos_dadosPessoaisSensiveis_quantidade" class="form-label">Quantidade de Registros</label>
+                                        <input type="number" class="form-control" id="impactos_dadosPessoaisSensiveis_quantidade" 
+                                               name="impactos[dadosPessoaisSensiveis][quantidade]" min="0">
+                                    </div>
+                                    <div class="col-md-8 mb-3">
+                                        <label for="impactos_dadosPessoaisSensiveis_descricao" class="form-label">Descrição do Impacto</label>
+                                        <input type="text" class="form-control" id="impactos_dadosPessoaisSensiveis_descricao" 
+                                               name="impactos[dadosPessoaisSensiveis][descricao]"
+                                               placeholder="Descreva o impacto aos dados pessoais sensíveis">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Outros Impactos -->
+                        <div class="mb-3">
+                            <h6 class="border-bottom pb-2">Outros Impactos</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="impactos_outrosImpactos_financeiro_estimativa" class="form-label">Impacto Financeiro (R$)</label>
+                                    <input type="number" class="form-control" id="impactos_outrosImpactos_financeiro_estimativa" 
+                                           name="impactos[outrosImpactos][financeiro][estimativa]" min="0" step="0.01">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="impactos_outrosImpactos_reputacional" class="form-label">Impacto Reputacional</label>
+                                    <input type="text" class="form-control" id="impactos_outrosImpactos_reputacional" 
+                                           name="impactos[outrosImpactos][reputacional]">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="impactos_outrosImpactos_operacional" class="form-label">Impacto Operacional</label>
+                                    <input type="text" class="form-control" id="impactos_outrosImpactos_operacional" 
+                                           name="impactos[outrosImpactos][operacional]">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="impactos_outrosImpactos_legal" class="form-label">Impacto Legal</label>
+                                    <input type="text" class="form-control" id="impactos_outrosImpactos_legal" 
+                                           name="impactos[outrosImpactos][legal]">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Etapa 1: Identificação -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-search me-2"></i>Etapa 1: Identificação e Triagem</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="etapa1_fonteDeteccao" class="form-label">Fonte de Detecção</label>
+                                <select class="form-select" id="etapa1_fonteDeteccao" name="etapa1[fonteDeteccao]">
+                                    <option value="">Selecione...</option>
+                                    <option value="SIEM">SIEM</option>
+                                    <option value="IDS/IPS">IDS/IPS</option>
+                                    <option value="Firewall">Firewall</option>
+                                    <option value="Antivírus">Antivírus</option>
+                                    <option value="Usuário">Relatado por Usuário</option>
+                                    <option value="Monitoramento">Monitoramento</option>
+                                    <option value="Auditoria">Auditoria</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="etapa1_prioridade" class="form-label">Prioridade</label>
+                                <select class="form-select" id="etapa1_prioridade" name="etapa1[prioridade]">
+                                    <option value="critica">Crítica</option>
+                                    <option value="alta">Alta</option>
+                                    <option value="media" selected>Média</option>
+                                    <option value="baixa">Baixa</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="etapa1_atividadesAnomala" class="form-label">Atividades Anômalas Observadas</label>
+                            <textarea class="form-control" id="etapa1_atividadesAnomala" 
+                                      name="etapa1[atividadesAnomala]" rows="3"
+                                      placeholder="Descreva as atividades anômalas identificadas..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comunicação -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-comments me-2"></i>Fluxo de Comunicação</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="comunicacao_autoridade" class="form-label">Autoridade para Retirada de Serviço do Ar</label>
+                            <input type="text" class="form-control" id="comunicacao_autoridade" 
+                                   name="comunicacao[fluxoComunicacao][autoridade_retirada_servico]"
+                                   placeholder="Nome e cargo da autoridade">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Áreas que Devem Ser Envolvidas</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Assessoria de Comunicação" 
+                                       id="area_comunicacao" name="comunicacao[fluxoComunicacao][areas_envolvidas][]">
+                                <label class="form-check-label" for="area_comunicacao">Assessoria de Comunicação</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Procuradoria Federal" 
+                                       id="area_procuradoria" name="comunicacao[fluxoComunicacao][areas_envolvidas][]">
+                                <label class="form-check-label" for="area_procuradoria">Procuradoria Federal</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Gestor do Sistema" 
+                                       id="area_gestor" name="comunicacao[fluxoComunicacao][areas_envolvidas][]">
+                                <label class="form-check-label" for="area_gestor">Gestor do Sistema</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Equipe Técnica" 
+                                       id="area_tecnica" name="comunicacao[fluxoComunicacao][areas_envolvidas][]">
+                                <label class="form-check-label" for="area_tecnica">Equipe Técnica</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="d-flex justify-content-between mb-4">
+                    <a href="/incidentes" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Registrar Incidente
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mostrar/ocultar detalhes de dados pessoais
+document.getElementById('impactos_dadosPessoais_afetado').addEventListener('change', function() {
+    document.getElementById('dadosPessoaisDetalhes').style.display = this.checked ? 'block' : 'none';
+});
+
+// Mostrar/ocultar detalhes de dados pessoais sensíveis
+document.getElementById('impactos_dadosPessoaisSensiveis_afetado').addEventListener('change', function() {
+    document.getElementById('dadosPessoaisSensiveisDetalhes').style.display = this.checked ? 'block' : 'none';
+});
+
+// Definir data/hora atual como padrão
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60000;
+    const localISOTime = (new Date(now - offset)).toISOString().slice(0, 16);
+    document.getElementById('dataIncidente').value = localISOTime;
+});
+</script>
+
+</div>
+</div>
+
+<%- include("partials/footer") %>
+

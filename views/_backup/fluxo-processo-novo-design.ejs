@@ -1,0 +1,678 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-3 fw-normal">Fluxo de Processo de Correção de Vulnerabilidades</h1>
+        </div>
+    </div>
+
+    <!-- Dashboard Superior -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-0" id="total-workflows-dash">0</h5>
+                            <p class="card-text mb-0">Workflows Totais</p>
+                        </div>
+                        <i class="fas fa-project-diagram fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-0" id="workflows-ativos-dash">0</h5>
+                            <p class="card-text mb-0">Workflows Ativos</p>
+                        </div>
+                        <i class="fas fa-tasks fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-0" id="workflows-pendentes-dash">0</h5>
+                            <p class="card-text mb-0">Aguardando Ação</p>
+                        </div>
+                        <i class="fas fa-hourglass-half fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-0" id="workflows-concluidos-dash">0</h5>
+                            <p class="card-text mb-0">Workflows Concluídos</p>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <ul class="nav nav-tabs mb-3" id="fluxoTabsNovo" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="visao-fluxo-tab-novo" data-bs-toggle="tab" data-bs-target="#visao-fluxo-novo" type="button" role="tab" aria-controls="visao-fluxo-novo" aria-selected="true">Visão do Fluxo</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="workflows-ativos-tab-novo" data-bs-toggle="tab" data-bs-target="#workflows-ativos-novo" type="button" role="tab" aria-controls="workflows-ativos-novo" aria-selected="false">Workflows Ativos</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="fluxoTabsContentNovo">
+        <!-- Aba: Visão do Fluxo -->
+        <div class="tab-pane fade show active" id="visao-fluxo-novo" role="tabpanel" aria-labelledby="visao-fluxo-tab-novo">
+            <div class="row">
+                <!-- Ciclo 1: Detecção -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm mb-4 ciclo-card-visual" style="border-left: 5px solid #0d6efd;">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0 ciclo-titulo"><i class="fas fa-search me-2"></i>Ciclo 1: Detecção</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="1.1">
+                                    <h6 class="mb-1 fw-bold">1.1 Escopo</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span></small>
+                                    <p class="mb-1 mt-1 small">Definir o escopo das varreduras e testes de vulnerabilidade.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-1-1-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="1.2">
+                                    <h6 class="mb-1 fw-bold">1.2 Otimizar Ferramentas</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-info text-dark">Equipe de TI</span></small>
+                                    <p class="mb-1 mt-1 small">Configurar e otimizar ferramentas de varredura.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-ti-1-2-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="1.3">
+                                    <h6 class="mb-1 fw-bold">1.3 Realizar Testes</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span></small>
+                                    <p class="mb-1 mt-1 small">Executar varreduras e testes de penetração.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-1-3-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="1.4">
+                                    <h6 class="mb-1 fw-bold">1.4 Verificar Resultados</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span></small>
+                                    <p class="mb-1 mt-1 small">Analisar e validar os resultados das varreduras.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-1-4-visual"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ciclo 2: Relatórios -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm mb-4 ciclo-card-visual" style="border-left: 5px solid #198754;">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0 ciclo-titulo"><i class="fas fa-file-alt me-2"></i>Ciclo 2: Relatórios</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="2.1">
+                                    <h6 class="mb-1 fw-bold">2.1 Criar Grupos de Ativos</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-info text-dark">Equipe de TI</span></small>
+                                    <p class="mb-1 mt-1 small">Agrupar ativos para relatórios e priorização.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-ti-2-1-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="2.2">
+                                    <h6 class="mb-1 fw-bold">2.2 Definir Métricas</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span> / <span class="badge bg-dark">Gestão</span></small>
+                                    <p class="mb-1 mt-1 small">Estabelecer métricas de risco e SLAs.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-gestao-2-2-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="2.3">
+                                    <h6 class="mb-1 fw-bold">2.3 Gerar Relatórios</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span></small>
+                                    <p class="mb-1 mt-1 small">Compilar e gerar relatórios de vulnerabilidades.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-2-3-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="2.4">
+                                    <h6 class="mb-1 fw-bold">2.4 Apresentar Relatórios</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span> / <span class="badge bg-dark">Gestão</span></small>
+                                    <p class="mb-1 mt-1 small">Comunicar resultados às partes interessadas.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-gestao-2-4-visual"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ciclo 3: Remediação -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm mb-4 ciclo-card-visual" style="border-left: 5px solid #ffc107;">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0 ciclo-titulo"><i class="fas fa-shield-alt me-2"></i>Ciclo 3: Remediação</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="3.1">
+                                    <h6 class="mb-1 fw-bold">3.1 Priorizar</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span> / <span class="badge bg-danger">Riscos</span></small>
+                                    <p class="mb-1 mt-1 small">Priorizar vulnerabilidades para correção.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-riscos-3-1-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="3.2">
+                                    <h6 class="mb-1 fw-bold">3.2 Planejar</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-success">Desenvolvimento</span> / <span class="badge bg-info text-dark">Equipe de TI</span></small>
+                                    <p class="mb-1 mt-1 small">Planejar a implementação das correções.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-dev-ti-3-2-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="3.3">
+                                    <h6 class="mb-1 fw-bold">3.3 Implementar</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-info text-dark">Equipe de TI</span></small>
+                                    <p class="mb-1 mt-1 small">Aplicar correções e patches.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-ti-3-3-visual"></div>
+                                </div>
+                                <div class="list-group-item etapa-fluxo-visual" data-etapa="3.4">
+                                    <h6 class="mb-1 fw-bold">3.4 Controlar Exceções</h6>
+                                    <small class="text-muted">Responsável: <span class="badge bg-primary">ETIR</span> / <span class="badge bg-dark">Gestão</span></small>
+                                    <p class="mb-1 mt-1 small">Gerenciar exceções e aceitação de riscos.</p>
+                                    <div class="usuarios-grupo-visual mt-1" id="usuarios-etir-gestao-3-4-visual"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba: Workflows Ativos -->
+        <div class="tab-pane fade" id="workflows-ativos-novo" role="tabpanel" aria-labelledby="workflows-ativos-tab-novo">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control form-control-sm" id="filtro-busca-workflows-novo" placeholder="Buscar por host, vulnerabilidade...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm" id="filtro-status-workflows-novo">
+                        <option value="">Todos os Status</option>
+                        <option value="ativo">Ativo</option>
+                        <option value="pendente">Pendente Aprovação</option>
+                        <option value="concluido">Concluído</option>
+                        <option value="cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm" id="filtro-etapa-workflows-novo">
+                        <option value="">Todas as Etapas</option>
+                        <!-- Opções de etapas serão preenchidas dinamicamente -->
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary btn-sm w-100" id="btn-limpar-filtros-workflows-novo">Limpar</button>
+                </div>
+            </div>
+
+            <div id="lista-workflows-ativos-novo" class="row">
+                <!-- Cards de workflows serão inseridos aqui -->
+                <div class="col-12 text-center p-5" id="loading-workflows-novo">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                    <p class="mt-2">Carregando workflows...</p>
+                </div>
+                <div class="col-12 text-center p-5 d-none" id="no-workflows-message-novo">
+                    <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                    <p>Nenhum workflow encontrado com os filtros aplicados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detalhes do Workflow -->
+<div class="modal fade" id="modalDetalhesWorkflowNovo" tabindex="-1" aria-labelledby="modalDetalhesWorkflowNovoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="modalDetalhesWorkflowNovoLabel">Detalhes do Workflow</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="conteudo-detalhes-workflow-novo">
+                <!-- Conteúdo dinâmico do workflow -->
+            </div>
+            <div class="modal-footer">
+                 <button type="button" class="btn btn-outline-secondary me-auto" id="btn-cancelar-workflow-modal" style="display: none;">Cancelar Workflow</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" id="btn-avancar-workflow-modal-novo" style="display: none;">Avançar Etapa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+
+<script>
+    // Namespace para evitar conflitos
+    const ManusWorkflowNovo = {
+        workflowsData: [],
+        workflowAtualModal: null,
+        usuarioLogado: null, // Será preenchido com dados do usuário logado
+        gruposComUsuarios: {},
+
+        etapasInfo: {
+            "1.1": { nome: "Escopo", grupo: "ETIR" },
+            "1.2": { nome: "Otimizar Ferramentas", grupo: "Equipe de TI" },
+            "1.3": { nome: "Realizar Testes", grupo: "ETIR" },
+            "1.4": { nome: "Verificar Resultados", grupo: "ETIR", requerAprovacao: true },
+            "2.1": { nome: "Criar Grupos de Ativos", grupo: "Equipe de TI" },
+            "2.2": { nome: "Definir Métricas", grupo: "ETIR", grupoSecundario: "Gestão" },
+            "2.3": { nome: "Gerar Relatórios", grupo: "ETIR" },
+            "2.4": { nome: "Apresentar Relatórios", grupo: "ETIR", grupoSecundario: "Gestão", requerAprovacao: true },
+            "3.1": { nome: "Priorizar", grupo: "ETIR", grupoSecundario: "Riscos", requerAprovacao: true },
+            "3.2": { nome: "Planejar", grupo: "Desenvolvimento", grupoSecundario: "Equipe de TI" },
+            "3.3": { nome: "Implementar", grupo: "Equipe de TI" },
+            "3.4": { nome: "Controlar Exceções", grupo: "ETIR", grupoSecundario: "Gestão", requerAprovacao: true },
+            "concluido": { nome: "Concluído", grupo: null }
+        },
+
+        async init() {
+            console.log("Iniciando novo fluxo de processo...");
+            await this.fetchUsuarioLogado();
+            await this.fetchGruposComUsuarios();
+            this.popularVisaoFluxoComUsuarios();
+            this.carregarResumoDashboard();
+            this.carregarWorkflowsAtivos();
+            this.configurarFiltros();
+            this.configurarModal();
+        },
+
+        async fetchUsuarioLogado() {
+            try {
+                const response = await fetch("/usuarios/api/me");
+                if (!response.ok) throw new Error("Falha ao buscar usuário logado");
+                const data = await response.json();
+                this.usuarioLogado = data.usuario;
+                console.log("Usuário logado:", this.usuarioLogado);
+            } catch (error) {
+                console.error("Erro ao buscar usuário logado:", error);
+                // Tratar erro, talvez redirecionar para login se não autenticado
+            }
+        },
+        
+        async fetchGruposComUsuarios() {
+            try {
+                const response = await fetch("/api/grupos/com-usuarios"); // Endpoint novo a ser criado
+                if (!response.ok) throw new Error("Falha ao buscar grupos com usuários");
+                const data = await response.json();
+                if(data.sucesso) {
+                    this.gruposComUsuarios = data.grupos;
+                    console.log("Grupos com usuários:", this.gruposComUsuarios);
+                }
+            } catch (error) {
+                console.error("Erro ao buscar grupos com usuários:", error);
+            }
+        },
+
+        popularVisaoFluxoComUsuarios() {
+            for (const etapaId in this.etapasInfo) {
+                const etapa = this.etapasInfo[etapaId];
+                const divUsuarios = document.getElementById(`usuarios-${etapa.grupo.toLowerCase().replace(/ /g, \'\')}-${etapaId.replace('.',\'-')}-visual`);
+                if (divUsuarios && this.gruposComUsuarios[etapa.grupo]) {
+                    const usuariosHtml = this.gruposComUsuarios[etapa.grupo].map(u => `<span class="badge bg-light text-dark me-1">${u.nome}</span>`).join(\'\');
+                    divUsuarios.innerHTML = usuariosHtml || 
+'<span class="badge bg-light text-muted">Nenhum usuário no grupo</span>';
+                }
+                if(etapa.grupoSecundario) {
+                     const divUsuariosSec = document.getElementById(`usuarios-${etapa.grupoSecundario.toLowerCase().replace(/ /g, \'\')}-${etapaId.replace('.',\'-')}-visual`); // Precisa de ID único
+                     if (divUsuariosSec && this.gruposComUsuarios[etapa.grupoSecundario]) {
+                        const usuariosHtmlSec = this.gruposComUsuarios[etapa.grupoSecundario].map(u => `<span class="badge bg-light text-dark me-1">${u.nome}</span>`).join(\'\');
+                        divUsuariosSec.innerHTML = usuariosHtmlSec || 
+'<span class="badge bg-light text-muted">Nenhum usuário no grupo</span>';
+                    }
+                }
+            }
+        },
+
+        async carregarResumoDashboard() {
+            try {
+                const response = await fetch("/api/workflows/resumo");
+                const data = await response.json();
+                if (data.sucesso && data.resumo) {
+                    document.getElementById("total-workflows-dash").textContent = data.resumo.totalWorkflows || 0;
+                    document.getElementById("workflows-ativos-dash").textContent = data.resumo.workflowsAtivos || 0;
+                    document.getElementById("workflows-pendentes-dash").textContent = data.resumo.workflowsPendentes || 0;
+                    document.getElementById("workflows-concluidos-dash").textContent = data.resumo.workflowsConcluidos || 0; // Adicionar ao backend
+                }
+            } catch (error) {
+                console.error("Erro ao carregar resumo do dashboard:", error);
+            }
+        },
+
+        async carregarWorkflowsAtivos(filtros = {}) {
+            document.getElementById("loading-workflows-novo").classList.remove("d-none");
+            document.getElementById("no-workflows-message-novo").classList.add("d-none");
+            document.getElementById("lista-workflows-ativos-novo").innerHTML = \'\';
+
+            try {
+                const params = new URLSearchParams(filtros);
+                const response = await fetch(`/api/workflows?${params.toString()}`);
+                const data = await response.json();
+                
+                document.getElementById("loading-workflows-novo").classList.add("d-none");
+                if (data.sucesso && data.workflows) {
+                    this.workflowsData = data.workflows;
+                    if (data.workflows.length === 0) {
+                        document.getElementById("no-workflows-message-novo").classList.remove("d-none");
+                    } else {
+                        this.renderWorkflows(data.workflows);
+                        this.popularFiltroEtapas(); 
+                    }
+                } else {
+                    document.getElementById("no-workflows-message-novo").classList.remove("d-none");
+                    console.error("Erro ao carregar workflows:", data.erro);
+                }
+            } catch (error) {
+                document.getElementById("loading-workflows-novo").classList.add("d-none");
+                document.getElementById("no-workflows-message-novo").classList.remove("d-none");
+                console.error("Erro na requisição de workflows:", error);
+            }
+        },
+        
+        renderWorkflows(workflows) {
+            const container = document.getElementById("lista-workflows-ativos-novo");
+            container.innerHTML = \'\'; // Limpa workflows anteriores
+            workflows.forEach(wf => {
+                const etapaInfo = this.etapasInfo[wf.estadoAtual] || { nome: wf.estadoAtual, grupo: \'Desconhecido\' };
+                const card = `
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm workflow-card" data-id="${wf._id}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title mb-0 text-primary" style="font-size: 1.1rem;">${wf.vulnerabilidadeNome}</h5>
+                                    <span class="badge bg-${this.getSeveridadeColor(wf.severidade)}">${wf.severidade}</span>
+                                </div>
+                                <p class="card-text mb-1 small text-muted">
+                                    <i class="fas fa-server me-1"></i> Host: ${wf.hostName}
+                                </p>
+                                <p class="card-text mb-1 small">
+                                    <i class="fas fa-tasks me-1"></i> Etapa Atual: <strong>${etapaInfo.nome}</strong>
+                                </p>
+                                <p class="card-text mb-2 small">
+                                    <i class="fas fa-users me-1"></i> Grupo: <strong>${etapaInfo.grupo} ${etapaInfo.grupoSecundario ? '/ ' + etapaInfo.grupoSecundario : ''}</strong>
+                                </p>
+                                <div class="progress mb-2" style="height: 10px;">
+                                    <div class="progress-bar" role="progressbar" style="width: ${this.calcularProgresso(wf.estadoAtual)}%;" aria-valuenow="${this.calcularProgresso(wf.estadoAtual)}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <p class="card-text small text-muted">
+                                    Última atualização: ${new Date(wf.dataUltimaAtualizacao).toLocaleString()}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-light border-top-0">
+                                <button class="btn btn-sm btn-outline-primary w-100 btn-ver-detalhes-novo">Ver Detalhes</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+
+            document.querySelectorAll(".btn-ver-detalhes-novo").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const card = e.target.closest(".workflow-card");
+                    const workflowId = card.dataset.id;
+                    this.abrirModalDetalhes(workflowId);
+                });
+            });
+        },
+        
+        popularFiltroEtapas() {
+            const filtroEtapaSelect = document.getElementById("filtro-etapa-workflows-novo");
+            // Limpar opções existentes, exceto a primeira ("Todas as Etapas")
+            while (filtroEtapaSelect.options.length > 1) {
+                filtroEtapaSelect.remove(1);
+            }
+
+            const etapasUnicas = new Set();
+            this.workflowsData.forEach(wf => {
+                if(this.etapasInfo[wf.estadoAtual]) {
+                    etapasUnicas.add(JSON.stringify({id: wf.estadoAtual, nome: this.etapasInfo[wf.estadoAtual].nome}));
+                }
+            });
+
+            etapasUnicas.forEach(etapaStr => {
+                const etapa = JSON.parse(etapaStr);
+                const option = new Option(etapa.nome, etapa.id);
+                filtroEtapaSelect.add(option);
+            });
+        },
+
+        configurarFiltros() {
+            document.getElementById("filtro-busca-workflows-novo").addEventListener("input", () => this.aplicarFiltros());
+            document.getElementById("filtro-status-workflows-novo").addEventListener("change", () => this.aplicarFiltros());
+            document.getElementById("filtro-etapa-workflows-novo").addEventListener("change", () => this.aplicarFiltros());
+            document.getElementById("btn-limpar-filtros-workflows-novo").addEventListener("click", () => {
+                document.getElementById("filtro-busca-workflows-novo").value = \'\';
+                document.getElementById("filtro-status-workflows-novo").value = \'\';
+                document.getElementById("filtro-etapa-workflows-novo").value = \'\';
+                this.aplicarFiltros();
+            });
+        },
+
+        aplicarFiltros() {
+            const busca = document.getElementById("filtro-busca-workflows-novo").value.toLowerCase();
+            const status = document.getElementById("filtro-status-workflows-novo").value;
+            const etapa = document.getElementById("filtro-etapa-workflows-novo").value;
+
+            const workflowsFiltrados = this.workflowsData.filter(wf => {
+                const matchBusca = (!busca || 
+                                    wf.vulnerabilidadeNome.toLowerCase().includes(busca) || 
+                                    wf.hostName.toLowerCase().includes(busca) ||
+                                    (this.etapasInfo[wf.estadoAtual]?.nome.toLowerCase().includes(busca)) ||
+                                    (this.etapasInfo[wf.estadoAtual]?.grupo.toLowerCase().includes(busca)));
+                const matchStatus = (!status || wf.status === status || (status === 'pendente' && wf.aguardandoAprovacao));
+                const matchEtapa = (!etapa || wf.estadoAtual === etapa);
+                return matchBusca && matchStatus && matchEtapa;
+            });
+            this.renderWorkflows(workflowsFiltrados);
+            if(workflowsFiltrados.length === 0){
+                 document.getElementById("no-workflows-message-novo").classList.remove("d-none");
+            } else {
+                 document.getElementById("no-workflows-message-novo").classList.add("d-none");
+            }
+        },
+
+        async abrirModalDetalhes(workflowId) {
+            this.workflowAtualModal = this.workflowsData.find(wf => wf._id === workflowId);
+            if (!this.workflowAtualModal) return;
+
+            const modalBody = document.getElementById("conteudo-detalhes-workflow-novo");
+            modalBody.innerHTML = 
+'<div class="text-center p-5"><div class="spinner-border text-primary"></div><p class="mt-2">Carregando detalhes...</p></div>';
+            
+            const modal = new bootstrap.Modal(document.getElementById("modalDetalhesWorkflowNovo"));
+            modal.show();
+
+            // Simular busca de detalhes completos (idealmente, fazer fetch se necessário)
+            // Para este exemplo, usaremos os dados já carregados, mas enriquecendo.
+            const wf = this.workflowAtualModal;
+            const etapaInfo = this.etapasInfo[wf.estadoAtual] || { nome: wf.estadoAtual, grupo: \'Desconhecido\' };
+            
+            // Adicionar busca por detalhes da vulnerabilidade se não estiverem completos no workflow
+            let detalhesVulnerabilidade = wf.dadosVulnerabilidade || {};
+            if (!detalhesVulnerabilidade.descricao && wf.vulnerabilidadeId) { // Exemplo de condição
+                 try {
+                    const respVuln = await fetch(`/api/vulnerabilidades/${wf.vulnerabilidadeId}`); // Supondo que existe essa API
+                    if(respVuln.ok) {
+                        const dataVuln = await respVuln.json();
+                        if(dataVuln.sucesso) detalhesVulnerabilidade = dataVuln.vulnerabilidade; // Ajustar conforme estrutura da API
+                    }
+                 } catch(e) { console.error("Erro ao buscar detalhes da vulnerabilidade", e); }
+            }
+
+            let historicoHtml = 
+'<ul class="list-group list-group-flush">';
+            wf.historico.forEach(h => {
+                const etapaHistInfo = this.etapasInfo[h.estadoNovo] || { nome: h.estadoNovo };
+                historicoHtml += `
+                    <li class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">${etapaHistInfo.nome}</h6>
+                            <small>${new Date(h.dataTransicao).toLocaleString()}</small>
+                        </div>
+                        <p class="mb-1 small">Responsável: ${h.usuarioResponsavel} (Grupo: ${h.grupoResponsavel})</p>
+                        ${h.observacoes ? `<p class="mb-0 small text-muted">Observações: ${h.observacoes}</p>` : \'\'}
+                    </li>`;
+            });
+            historicoHtml += 
+'</ul>';
+
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-7">
+                        <h4>${wf.vulnerabilidadeNome}</h4>
+                        <p><span class="badge bg-${this.getSeveridadeColor(wf.severidade)} me-2">${wf.severidade}</span> Host: <strong>${wf.hostName}</strong></p>
+                        <hr>
+                        <p><strong>Descrição:</strong> ${detalhesVulnerabilidade.descricao || 'N/A'}</p>
+                        <p><strong>Solução Recomendada:</strong> ${detalhesVulnerabilidade.solucao || 'N/A'}</p>
+                        <p><strong>CVE:</strong> ${detalhesVulnerabilidade.cve || 'N/A'} | <strong>CVSS:</strong> ${detalhesVulnerabilidade.cvss || 'N/A'}</p>
+                        <p><strong>Referências:</strong></p>
+                        <ul>
+                            ${(detalhesVulnerabilidade.referencias || []).map(ref => `<li><a href="${ref}" target="_blank">${ref}</a></li>`).join(\'\') || '<li>N/A</li>'}
+                        </ul>
+                    </div>
+                    <div class="col-md-5">
+                        <h5>Status do Workflow</h5>
+                        <p>
+                            Etapa Atual: <strong>${etapaInfo.nome}</strong><br>
+                            Grupo Responsável: <strong>${etapaInfo.grupo} ${etapaInfo.grupoSecundario ? '/ ' + etapaInfo.grupoSecundario : ''}</strong><br>
+                            Status: <span class="badge bg-${wf.status === 'ativo' ? 'success' : 'secondary'}">${wf.status}</span>
+                            ${wf.aguardandoAprovacao ? 
+'<span class="badge bg-warning text-dark ms-1">Aguardando Aprovação</span>' : \'\'}
+                        </p>
+                        <div class="progress mb-3" style="height: 15px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: ${this.calcularProgresso(wf.estadoAtual)}%;" aria-valuenow="${this.calcularProgresso(wf.estadoAtual)}" aria-valuemin="0" aria-valuemax="100">${this.calcularProgresso(wf.estadoAtual)}%</div>
+                        </div>
+                        <h5>Histórico de Etapas</h5>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            ${historicoHtml}
+                        </div>
+                        ${wf.status === 'ativo' ? `
+                        <hr>
+                        <h5>Ações</h5>
+                        <div class="mb-3">
+                            <label for="observacoes-workflow-novo" class="form-label">Observações (opcional):</label>
+                            <textarea class="form-control form-control-sm" id="observacoes-workflow-novo" rows="2"></textarea>
+                        </div>
+                        ` : \'\'}
+                    </div>
+                </div>
+            `;
+            
+            this.configurarBotoesModal(wf, etapaInfo);
+        },
+        
+        configurarBotoesModal(workflow, etapaInfo) {
+            const btnAvancar = document.getElementById("btn-avancar-workflow-modal-novo");
+            const btnCancelar = document.getElementById("btn-cancelar-workflow-modal"); // Adicionar lógica de cancelamento
+
+            if (workflow.status !== 'ativo' || workflow.estadoAtual === 'concluido') {
+                btnAvancar.style.display = 'none';
+                btnCancelar.style.display = 'none';
+                return;
+            }
+
+            // Lógica de permissão para avançar
+            let podeAvancar = false;
+            if (this.usuarioLogado && this.usuarioLogado.grupos) {
+                if (this.usuarioLogado.grupos.includes(etapaInfo.grupo)) {
+                    podeAvancar = true;
+                }
+                if (etapaInfo.grupoSecundario && this.usuarioLogado.grupos.includes(etapaInfo.grupoSecundario)) {
+                    podeAvancar = true; // Ou lógica de OU/E dependendo da regra
+                }
+                // Adicionar verificação de admin/master se necessário
+                if (this.usuarioLogado.role === 'admin' || this.usuarioLogado.role === 'master') {
+                    podeAvancar = true;
+                }
+            }
+            
+            btnAvancar.style.display = podeAvancar ? 'block' : 'none';
+            btnAvancar.disabled = false;
+            // btnCancelar.style.display = 'block'; // Mostrar sempre se ativo, ou com permissão
+
+            // Remover event listener antigo para evitar múltiplas chamadas
+            const novoBtnAvancar = btnAvancar.cloneNode(true);
+            btnAvancar.parentNode.replaceChild(novoBtnAvancar, btnAvancar);
+            novoBtnAvancar.addEventListener("click", () => this.avancarWorkflow());
+        },
+
+        async avancarWorkflow() {
+            if (!this.workflowAtualModal) return;
+
+            const observacoes = document.getElementById("observacoes-workflow-novo").value;
+            const btnAvancar = document.getElementById("btn-avancar-workflow-modal-novo");
+            btnAvancar.disabled = true;
+            btnAvancar.innerHTML = 
+'<span class="spinner-border spinner-border-sm"></span> Avançando...';
+
+            try {
+                const response = await fetch(`/api/workflows/${this.workflowAtualModal._id}/avancar`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ observacoes: observacoes, usuarioResponsavel: this.usuarioLogado._id }) // Passar ID do usuário
+                });
+                const data = await response.json();
+                if (data.sucesso) {
+                    // alert("Workflow avançado com sucesso!"); // Usar toasts/notificações melhores
+                    this.carregarWorkflowsAtivos(); // Recarrega a lista
+                    const modal = bootstrap.Modal.getInstance(document.getElementById("modalDetalhesWorkflowNovo"));
+                    modal.hide();
+                } else {
+                    alert("Erro ao avançar workflow: " + data.erro);
+                    btnAvancar.disabled = false;
+                    btnAvancar.innerHTML = "Avançar Etapa";
+                }
+            } catch (error) {
+                console.error("Erro na requisição para avançar workflow:", error);
+                alert("Erro de comunicação ao avançar workflow.");
+                btnAvancar.disabled = false;
+                btnAvancar.innerHTML = "Avançar Etapa";
+            }
+        },
+
+        configurarModal() {
+            const modalElement = document.getElementById('modalDetalhesWorkflowNovo');
+            modalElement.addEventListener('hidden.bs.modal', () => {
+                document.getElementById("conteudo-detalhes-workflow-novo").innerHTML = ''; // Limpa conteúdo ao fechar
+                this.workflowAtualModal = null;
+            });
+        },
+
+        getSeveridadeColor(severidade) {
+            switch (severidade) {
+                case "Critical": return "danger";
+                case "High": return "warning";
+                case "Medium": return "info";
+                case "Low": return "secondary";
+                default: return "light";
+            }
+        },
+
+        calcularProgresso(estadoAtual) {
+            const ordemEtapas = ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "concluido"];
+            const indiceAtual = ordemEtapas.indexOf(estadoAtual);
+            if (indiceAtual === -1) return 0;
+            return Math.round(((indiceAtual + 1) / ordemEtapas.length) * 100);
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        ManusWorkflowNovo.init();
+    });
+
+</script>
+

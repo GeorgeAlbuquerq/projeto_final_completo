@@ -1,0 +1,121 @@
+<%- include('../partials/header'); %>
+
+<div class="container mt-4">
+    <h1 class="mb-4"><i class="fas fa-upload"></i> Importar Scan Manualmente</h1>
+
+    <%- include('../partials/messages'); %>
+
+    <form action="/import/manual" method="POST" enctype="multipart/form-data">
+        <div class="card mb-4">
+            <div class="card-header">Detalhes da Importação</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="engagementId" class="form-label">Engajamento <span class="text-danger">*</span></label>
+                    <select class="form-select" id="engagementId" name="engagementId" required>
+                        <option value="" disabled selected>Selecione um Engajamento...</option>
+                        <% engagements.forEach(function(engagement) { %>
+                            <option value="<%= engagement.id %>"><%= engagement.product_name %> - <%= engagement.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="scanType" class="form-label">Tipo de Scan (Parser DefectDojo) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="scanType" name="scanType" list="scanTypesList" placeholder="Ex: ZAP Scan, Nessus Scan, Burp Scan" required>
+                    <datalist id="scanTypesList">
+                        <!-- Lista de tipos comuns - pode ser expandida ou carregada dinamicamente -->
+                        <option value="Acunetix Scan">
+                        <option value="Anchore Enterprise Policy Check">
+                        <option value="Anchore Scan">
+                        <option value="AppSpider Scan">
+                        <option value="Arachni Scan">
+                        <option value="Bandit Scan">
+                        <option value="Brakeman Scan">
+                        <option value="Bugcrowd Scan">
+                        <option value="Burp Enterprise Scan">
+                        <option value="Burp REST API">
+                        <option value="Burp Scan">
+                        <option value="Checkmarx Scan">
+                        <option value="Checkmarx Scan detailed">
+                        <option value="Clair Scan">
+                        <option value="Cobalt.io Scan">
+                        <option value="Contrast Scan">
+                        <option value="Crashtest Security Scan">
+                        <option value="Dependency Check Scan">
+                        <option value="Dependency Track Finding Packaging Format (FPF)">
+                        <option value="ESLint Scan">
+                        <option value="Generic Findings Import">
+                        <option value="Github Vulnerability Scan">
+                        <option value="GitLab SAST Scan">
+                        <option value="Gosec Scan">
+                        <option value="HackerOne Cases">
+                        <option value="Immuniweb Scan">
+                        <option value="IntSights Scan">
+                        <option value="JFrog Xray Scan">
+                        <option value="Kiuwan Scan">
+                        <option value="Microfocus Webinspect Scan">
+                        <option value="MobSF Scan">
+                        <option value="Nessus Scan">
+                        <option value="Netsparker Scan">
+                        <option value="Nexpose Scan">
+                        <option value="Nikto Scan">
+                        <option value="Nmap Scan">
+                        <option value="Node Security Platform Scan">
+                        <option value="OpenVAS CSV">
+                        <option value="OpenVAS Scan">
+                        <option value="Qualys Scan">
+                        <option value="Retire.js Scan">
+                        <option value="SARIF">
+                        <option value="Semgrep JSON Report">
+                        <option value="Snyk Scan">
+                        <option value="SonarQube Scan">
+                        <option value="SonarQube Scan detailed">
+                        <option value="SpotBugs Scan">
+                        <option value="SSL Labs Scan">
+                        <option value="SSLyze Scan (JSON)">
+                        <option value="Trivy Scan">
+                        <option value="Veracode Scan">
+                        <option value="Wazuh">
+                        <option value="WFuzz Scan">
+                        <option value="WhiteSource Scan">
+                        <option value="ZAP Scan">
+                    </datalist>
+                    <div class="form-text">O nome exato do parser no DefectDojo. Veja a documentação do DefectDojo para a lista completa.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="scanFile" class="form-label">Arquivo do Scan <span class="text-danger">*</span></label>
+                    <input class="form-control" type="file" id="scanFile" name="scanFile" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="scanDate" class="form-label">Data do Scan (Opcional)</label>
+                        <input type="date" class="form-control" id="scanDate" name="scanDate" value="<%= new Date().toISOString().split('T')[0] %>">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="tags" class="form-label">Tags (Opcional, separado por vírgula)</label>
+                        <input type="text" class="form-control" id="tags" name="tags" placeholder="manual, web, infra">
+                    </div>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="active" name="active" checked>
+                    <label class="form-check-label" for="active">Ativo</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="verified" name="verified" checked>
+                    <label class="form-check-label" for="verified">Verificado</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a href="/dashboard" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Voltar</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> Importar Arquivo</button>
+        </div>
+    </form>
+
+</div>
+
+<%- include('../partials/footer'); %>
+

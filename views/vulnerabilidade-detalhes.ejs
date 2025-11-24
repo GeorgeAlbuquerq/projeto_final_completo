@@ -1,0 +1,585 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <% if (erro) { %>
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2 text-danger">Erro ao Carregar Vulnerabilidade</h1>
+        </div>
+        <div class="alert alert-danger"><%= erro %></div>
+        <a href="/vulnerabilidades" class="btn btn-secondary mt-3">Voltar para Lista</a>
+    <% } else if (vulnerabilidade) { %>
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Detalhes: <%= vulnerabilidade.title %></h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+                <a href="/vulnerabilidades" class="btn btn-sm btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-left me-1"></i> Voltar para Lista
+                </a>
+                <% if (process.env.DEFECTDOJO_URL) { %>
+                    <a href="<%= process.env.DEFECTDOJO_URL %>/finding/<%= vulnerabilidade.id %>" target="_blank" class="btn btn-sm btn-outline-info" title="Ver no DefectDojo">
+                        <i class="fas fa-external-link-alt me-1"></i> Ver no DefectDojo
+                    </a>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Alertas de Sucesso/Erro -->
+        <% if (locals.mensagemSucessoNota) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i><%= locals.mensagemSucessoNota %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (locals.mensagemSucessoUpload) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i><%= locals.mensagemSucessoUpload %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (locals.erroUpload) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i><%= locals.erroUpload %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <!-- Fim Alertas -->
+
+        <!-- Endpoints e Hosts Afetados - Destaque -->
+        <% if (vulnerabilidade.endpoints && vulnerabilidade.endpoints.length > 0) { %>
+            <div class="card mb-4 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Endpoints e Hosts Afetados
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-server me-2"></i>Hosts Afetados</h5>
+                            <ul class="list-group">
+                                <% 
+                                    // Extrair hosts únicos
+                                    const hosts = [...new Set(vulnerabilidade.endpoints.map(ep => ep.host))];
+                                    hosts.forEach(host => { 
+                                %>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <%= host %>
+                                        <a href="/vulnerabilidades/por-host?search=<%= host %>" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-search me-1"></i>Ver todas vulnerabilidades
+                                        </a>
+                                    </li>
+                                <% }); %>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-link me-2"></i>Endpoints Completos</h5>
+                            <ul class="list-group">
+                                <% vulnerabilidade.endpoints.forEach(endpoint => { %>
+                                    <li class="list-group-item">
+                                        <code><%= endpoint.protocol %>://<%= endpoint.host %><%= endpoint.path || '' %></code>
+                                        <a href="/vulnerabilidades/por-endpoint?search=<%= endpoint.path %>&host=<%= endpoint.host %>" class="btn btn-sm btn-outline-primary float-end">
+                                            <i class="fas fa-search me-1"></i>Ver vulnerabilidades
+                                        </a>
+                                    </li>
+                                <% }); %>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Informações Gerais -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-info-circle me-2"></i>Informações Gerais</span>
+                        <span class="badge bg-<%= vulnerabilidade.severity === "Critical" ? "danger" : 
+                                                vulnerabilidade.severity === "High" ? "warning" : 
+                                                vulnerabilidade.severity === "Medium" ? "info" : 
+                                                vulnerabilidade.severity === "Low" ? "success" : "secondary" %>">
+                            <%= vulnerabilidade.severity %>
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-3">ID:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.id %></dd>
+
+                            <dt class="col-sm-3">Título:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.title %></dd>
+
+                            <dt class="col-sm-3">Severidade:</dt>
+                            <dd class="col-sm-9">
+                                <% 
+                                let severityClass = "secondary";
+                                if (vulnerabilidade.severity === "Critical") severityClass = "danger";
+                                else if (vulnerabilidade.severity === "High") severityClass = "warning";
+                                else if (vulnerabilidade.severity === "Medium") severityClass = "info";
+                                else if (vulnerabilidade.severity === "Low") severityClass = "success";
+                                %>
+                                <span class="badge bg-<%= severityClass %>"><%= vulnerabilidade.severity %></span>
+                                <% if (vulnerabilidade.cvssv3_score) { %>
+                                    <span class="ms-2">CVSS v3: <%= vulnerabilidade.cvssv3_score %></span>
+                                <% } %>
+                            </dd>
+
+                            <dt class="col-sm-3">Status:</dt>
+                            <dd class="col-sm-9">
+                                <% 
+                                let statusText = "Desconhecido";
+                                let statusClass = "secondary";
+                                if (!vulnerabilidade.active) { statusText = "Inativa"; statusClass = "secondary"; }
+                                else if (vulnerabilidade.is_mitigated) { statusText = "Mitigada"; statusClass = "info"; }
+                                else if (vulnerabilidade.risk_accepted) { statusText = "Risco Aceito"; statusClass = "warning"; }
+                                else if (vulnerabilidade.active) { statusText = "Ativa"; statusClass = "danger"; }
+                                if (vulnerabilidade.verified) { statusText += " (Verificada)"; }
+                                else { statusText += " (Não Verificada)"; }
+                                if (vulnerabilidade.false_p) { statusText += " / Falso Positivo"; statusClass = "light text-dark border"; }
+                                if (vulnerabilidade.duplicate) { statusText += " / Duplicada"; statusClass = "light text-dark border"; }
+                                if (vulnerabilidade.out_of_scope) { statusText += " / Fora de Escopo"; statusClass = "light text-dark border"; }
+                                %>
+                                <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+                            </dd>
+
+                            <dt class="col-sm-3">Data Identificação:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.date ? new Date(vulnerabilidade.date).toLocaleDateString("pt-BR") : "N/A" %></dd>
+
+                            <% if (vulnerabilidade.mitigated) { %>
+                                <dt class="col-sm-3">Data Mitigação:</dt>
+                                <dd class="col-sm-9"><%= new Date(vulnerabilidade.mitigated).toLocaleDateString("pt-BR") %></dd>
+                            <% } %>
+
+                            <dt class="col-sm-3">CWE:</dt>
+                            <dd class="col-sm-9">
+                                <% if (vulnerabilidade.cwe) { %>
+                                    <a href="https://cwe.mitre.org/data/definitions/<%= vulnerabilidade.cwe.replace("CWE-", "") %>.html" target="_blank">
+                                        <%= vulnerabilidade.cwe %> <i class="fas fa-external-link-alt fa-xs"></i>
+                                    </a>
+                                <% } else { %>
+                                    N/A
+                                <% } %>
+                            </dd>
+
+                            <dt class="col-sm-3">Reportado por:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.reporter?.username || "N/A" %></dd>
+
+                            <% if (vulnerabilidade.found_by && vulnerabilidade.found_by.length > 0) { %>
+                                <dt class="col-sm-3">Encontrado por:</dt>
+                                <dd class="col-sm-9">
+                                    <% vulnerabilidade.found_by.forEach((method, index) => { %>
+                                        <%= method.name || method %><%= index < vulnerabilidade.found_by.length - 1 ? ", " : "" %>
+                                    <% }) %>
+                                </dd>
+                            <% } %>
+
+                            <% if (vulnerabilidade.last_reviewed_by) { %>
+                                <dt class="col-sm-3">Última revisão:</dt>
+                                <dd class="col-sm-9"><%= vulnerabilidade.last_reviewed_by.username || vulnerabilidade.last_reviewed_by %></dd>
+                            <% } %>
+
+                            <% if (vulnerabilidade.mitigated_by) { %>
+                                <dt class="col-sm-3">Mitigado por:</dt>
+                                <dd class="col-sm-9"><%= vulnerabilidade.mitigated_by.username || vulnerabilidade.mitigated_by %></dd>
+                            <% } %>
+
+                            <% if (vulnerabilidade.tags && vulnerabilidade.tags.length > 0) { %>
+                                <dt class="col-sm-3">Tags:</dt>
+                                <dd class="col-sm-9">
+                                    <% vulnerabilidade.tags.forEach(tag => { %>
+                                        <span class="badge bg-secondary me-1"><%= tag %></span>
+                                    <% }) %>
+                                </dd>
+                            <% } %>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Detalhes Técnicos -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-code me-2"></i>Detalhes Técnicos
+                    </div>
+                    <div class="card-body">
+                        <h5>Descrição</h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.description ? vulnerabilidade.description.replace(/\n/g, "\n") : "Nenhuma descrição fornecida." %></pre>
+                        
+                        <h5>Mitigação</h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.mitigation ? vulnerabilidade.mitigation.replace(/\n/g, "\n") : "Nenhuma informação de mitigação fornecida." %></pre>
+
+                        <h5>Impacto <button type="button" class="btn btn-sm btn-outline-primary float-end" data-bs-toggle="modal" data-bs-target="#editarImpactoModal"><i class="fas fa-edit"></i> Editar</button></h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.impact ? vulnerabilidade.impact.replace(/\n/g, "\n") : "Nenhuma informação de impacto fornecida." %></pre>
+
+                        <h5>Passos para Reprodução <button type="button" class="btn btn-sm btn-outline-primary float-end" data-bs-toggle="modal" data-bs-target="#editarPassosModal"><i class="fas fa-edit"></i> Editar</button></h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.steps_to_reproduce ? vulnerabilidade.steps_to_reproduce.replace(/\n/g, "\n") : "Nenhum passo fornecido." %></pre>
+
+                        <h5>Justificativa da Severidade <button type="button" class="btn btn-sm btn-outline-primary float-end" data-bs-toggle="modal" data-bs-target="#editarJustificativaModal"><i class="fas fa-edit"></i> Editar</button></h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.severity_justification ? vulnerabilidade.severity_justification.replace(/\n/g, "\n") : "Nenhuma justificativa fornecida." %></pre>
+
+                        <h5>Referências</h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.references ? vulnerabilidade.references.replace(/\n/g, "\n") : "Nenhuma referência fornecida." %></pre>
+
+                        <% if (notas && notas.length > 0) { %>
+                            <h5>Notas do Usuário</h5>
+                            <div class="bg-light p-2 rounded">
+                                <% notas.forEach(note => { %>
+                                    <div class="note-item mb-3 p-3 border-start border-4 <%= note.private ? "border-warning" : "border-info" %> bg-white">
+                                        <div class="d-flex w-100 justify-content-between mb-1">
+                                            <div>
+                                                <strong class="mb-1"><%= note.author?.username || "Usuário" %></strong>
+                                                <small class="text-muted ms-2"><%= new Date(note.date).toLocaleString("pt-BR") %></small>
+                                                <% if (note.private) { %><span class="badge bg-warning text-dark ms-2">Privada</span><% } %>
+
+                                            </div>
+                                            <!-- Botões de Editar/Excluir Nota - Visíveis para admin ou autor -->
+                                            <% if (user && (user.role === 'admin' || (note.author && user.id === note.author.id))) { %>
+                                                <div class="mt-2">
+                                                    <!-- <button type="button" class="btn btn-sm btn-outline-secondary edit-note-btn" data-note-id="<%= note.id %>" data-note-entry="<%= note.entry %>" data-note-private="<%= note.private %>"><i class="fas fa-edit"></i> Editar</button> --> <!-- Botão Editar (desativado por enquanto) -->
+                                                    <button type="button" class="btn btn-sm btn-outline-danger delete-note-btn" 
+                                                            data-note-id="<%= note.id %>" 
+                                                            data-vuln-id="<%= vulnerabilidade.id %>"
+                                                            data-bs-toggle="modal" data-bs-target="#excluirNotaModal">
+                                                        <i class="fas fa-trash"></i> Excluir Nota
+                                                    </button>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                        <p class="mb-0 note-entry"><%- note.entry.replace(/\n/g, "<br>") %></p>
+                                        <% if (note.private) { %>
+                                            <div class="mt-2">
+                                                <span class="badge bg-warning text-dark">Nota Privada</span>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        <% } %>
+
+                        <% if (vulnerabilidade.component_name || vulnerabilidade.component_version) { %>
+                            <h5>Componente Afetado</h5>
+                            <div class="bg-light p-2 rounded">
+                                <% if (vulnerabilidade.component_name) { %>
+                                    <strong>Nome:</strong> <%= vulnerabilidade.component_name %><br>
+                                <% } %>
+                                <% if (vulnerabilidade.component_version) { %>
+                                    <strong>Versão:</strong> <%= vulnerabilidade.component_version %>
+                                <% } %>
+                            </div>
+                        <% } %>
+
+                        <% if (vulnerabilidade.static_finding || vulnerabilidade.dynamic_finding) { %>
+                            <h5>Tipo de Análise</h5>
+                            <div class="bg-light p-2 rounded">
+                                <% if (vulnerabilidade.static_finding) { %>
+                                    <span class="badge bg-info me-1">Estática (SAST)</span>
+                                <% } %>
+                                <% if (vulnerabilidade.dynamic_finding) { %>
+                                    <span class="badge bg-primary me-1">Dinâmica (DAST)</span>
+                                <% } %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Arquivos de Evidência -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-paperclip me-2"></i>Arquivos de Evidência
+                    </div>
+                    <div class="card-body">
+                        <% if (vulnerabilidade.files && vulnerabilidade.files.length > 0) { %>
+                            <ul class="list-group">
+                                <% vulnerabilidade.files.forEach(file => { %>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <% 
+                                            let fileName = "Nome Indisponível";
+                                            let fileUrl = "#";
+                                            let isImage = false;
+                                            // Garante que file.file existe e é string antes de processar
+                                            if (file.file && typeof file.file === 'string') {
+                                                fileUrl = file.file; // URL direta do DefectDojo
+                                                try {
+                                                    const parts = file.file.split('/');
+                                                    fileName = decodeURIComponent(parts[parts.length - 1]) || "Nome Indisponível";
+                                                    isImage = /\.(jpe?g|png|gif|bmp|webp)$/i.test(fileName);
+                                                } catch (e) { fileName = "Erro ao decodificar nome"; }
+                                            } else {
+                                                // Se file.file não existe ou não é string, tenta usar o título
+                                                fileName = file.title || "Nome Indisponível";
+                                            }
+                                            // Sobrescreve com o título se ele existir (preferência)
+                                            if (file.title) {
+                                                fileName = file.title;
+                                            }
+                                            %>
+                                            <% if (isImage && fileUrl !== '#') { %>
+                                                <a href="<%= fileUrl %>" target="_blank" title="Clique para ver a imagem completa: <%= fileName %>">
+                                                    <img src="<%= fileUrl %>" alt="Evidência: <%= fileName %>" style="max-height: 40px; max-width: 80px; object-fit: cover; border: 1px solid #ddd; margin-right: 10px; vertical-align: middle;">
+                                                </a>
+                                                <a href="<%= fileUrl %>" target="_blank"><%= fileName %></a>
+                                            <% } else { %>
+                                                <i class="fas fa-file-alt me-2"></i>
+                                                <% if (fileUrl !== '#') { %>
+                                                    <a href="<%= fileUrl %>" target="_blank"><%= fileName %></a>
+                                                <% } else { %>
+                                                    <%= fileName %>
+                                                <% } %>
+                                            <% } %>
+                                        </span>
+                                        <!-- Botão de exclusão de ARQUIVO - Visível APENAS para admin -->
+                                        <% if (user && user.role === 'admin') { %>
+                                            <button type="button" class="btn btn-sm btn-outline-danger delete-file-btn" 
+                                                    data-file-name="<%= fileName %>" <!-- Usando fileName como identificador -->
+                                                    data-vuln-id="<%= vulnerabilidade.id %>"
+                                                    data-bs-toggle="modal" data-bs-target="#excluirArquivoModal"> <!-- Modal correto -->
+                                                <i class="fas fa-trash"></i> Excluir
+                                            </button>
+                                        <% } %>
+                                    </li>
+                                <% }); %> <!-- Fechamento do forEach -->
+                            </ul>
+                        <% } else { %>
+                            <p class="text-muted">Nenhum arquivo de evidência anexado.</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Ações -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-cogs me-2"></i>Ações
+                    </div>
+                    <div class="card-body">
+                        <!-- Formulário corrigido para usar a rota correta -->
+                        <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade.id %>">
+                            <div class="mb-3">
+                                <label for="severity" class="form-label">Severidade:</label>
+                                <select class="form-select form-select-sm" id="severity" name="severity">
+                                    <option value="Critical" <%= vulnerabilidade.severity === "Critical" ? "selected" : "" %>>Crítica</option>
+                                    <option value="High" <%= vulnerabilidade.severity === "High" ? "selected" : "" %>>Alta</option>
+                                    <option value="Medium" <%= vulnerabilidade.severity === "Medium" ? "selected" : "" %>>Média</option>
+                                    <option value="Low" <%= vulnerabilidade.severity === "Low" ? "selected" : "" %>>Baixa</option>
+                                    <option value="Info" <%= vulnerabilidade.severity === "Info" ? "selected" : "" %>>Informativa</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Status:</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="verified" name="verified" value="true" <%= vulnerabilidade.verified ? "checked" : "" %>>
+                                    <label class="form-check-label" for="verified">Verificada</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_mitigated" name="is_mitigated" value="true" <%= vulnerabilidade.is_mitigated ? "checked" : "" %>>
+                                    <label class="form-check-label" for="is_mitigated">Mitigada</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="risk_accepted" name="risk_accepted" value="true" <%= vulnerabilidade.risk_accepted ? "checked" : "" %>>
+                                    <label class="form-check-label" for="risk_accepted">Risco Aceito</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="false_p" name="false_p" value="true" <%= vulnerabilidade.false_p ? "checked" : "" %>>
+                                    <label class="form-check-label" for="false_p">Falso Positivo</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="out_of_scope" name="out_of_scope" value="true" <%= vulnerabilidade.out_of_scope ? "checked" : "" %>>
+                                    <label class="form-check-label" for="out_of_scope">Fora de Escopo</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="duplicate" name="duplicate" value="true" <%= vulnerabilidade.duplicate ? "checked" : "" %>>
+                                    <label class="form-check-label" for="duplicate">Duplicada</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="active" name="active" value="true" <%= vulnerabilidade.active ? "checked" : "" %>>
+                                    <label class="form-check-label" for="active">Ativa</label>
+                                    <small class="form-text text-muted">(Desmarcar para tornar Inativa)</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="nota" class="form-label">Adicionar Nota:</label>
+                                <textarea class="form-control form-control-sm" id="nota" name="nota" rows="3"></textarea>
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" id="private_note" name="private_note" value="true">
+                                    <label class="form-check-label" for="private_note">Nota privada</label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-sm">Salvar Alterações</button>
+                        </form>
+
+                        <hr>
+
+                        <div class="d-grid gap-2">
+                            <a href="/vulnerabilidades/<%= vulnerabilidade.id %>/fechar" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-check-circle me-1"></i> Fechar Vulnerabilidade
+                            </a>
+                            <% if (vulnerabilidade.duplicate) { %>
+                                <a href="/vulnerabilidades/<%= vulnerabilidade.id %>/resetar-duplicacao" class="btn btn-outline-warning btn-sm">
+                                    <i class="fas fa-undo me-1"></i> Resetar Duplicação
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload de Evidências -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-file-upload me-2"></i>Upload de Evidências
+                    </div>
+                    <div class="card-body">
+                        <form id="uploadForm" method="POST" action="/vulnerabilidades/<%= vulnerabilidade.id %>/arquivos" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="arquivo" class="form-label">Selecionar Arquivo:</label>
+                                <input type="file" class="form-control form-control-sm" id="arquivo" name="arquivo" required>
+                                <div id="fileInfo" class="mt-2 small text-muted" style="display: none;">
+                                    <strong>Nome:</strong> <span id="fileName"></span><br>
+                                    <strong>Tipo:</strong> <span id="fileType"></span><br>
+                                    <strong>Tamanho:</strong> <span id="fileSize"></span>
+                                </div>
+                                <div id="imagePreview" class="mt-2" style="display: none;">
+                                    <strong>Preview da Imagem:</strong><br>
+                                    <img id="previewImage" src="#" alt="Preview" style="max-width: 100%; max-height: 200px; margin-top: 5px;">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Título do Arquivo:</label>
+                                <input type="text" class="form-control form-control-sm" id="title" name="title" placeholder="Opcional">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Enviar Arquivo</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- EJS Comment Removed -->
+        <%- include("partials/modais-edicao-vulnerabilidade", { vulnerabilidade: vulnerabilidade }) %>
+
+    <% } else { %>
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Vulnerabilidade Não Encontrada</h1>
+        </div>
+        <div class="alert alert-warning">A vulnerabilidade solicitada não foi encontrada.</div>
+        <a href="/vulnerabilidades" class="btn btn-secondary mt-3">Voltar para Lista</a>
+    <% } %>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const fileInput = document.getElementById("arquivo");
+        const fileInfoDiv = document.getElementById("fileInfo");
+        const fileNameSpan = document.getElementById("fileName");
+        const fileTypeSpan = document.getElementById("fileType");
+        const fileSizeSpan = document.getElementById("fileSize");
+        const imagePreviewDiv = document.getElementById("imagePreview");
+        const previewImage = document.getElementById("previewImage");
+
+        if (fileInput) {
+            fileInput.addEventListener("change", function() {
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    fileNameSpan.textContent = file.name;
+                    fileTypeSpan.textContent = file.type || "N/A";
+                    fileSizeSpan.textContent = (file.size / 1024).toFixed(2) + " KB";
+                    fileInfoDiv.style.display = "block";
+
+                    // Mostrar preview se for imagem
+                    if (file.type.startsWith("image/")) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewImage.src = e.target.result;
+                            imagePreviewDiv.style.display = "block";
+                        }
+                        reader.readAsDataURL(file);
+                    } else {
+                        imagePreviewDiv.style.display = "none";
+                        previewImage.src = "#";
+                    }
+                } else {
+                    fileInfoDiv.style.display = "none";
+                    imagePreviewDiv.style.display = "none";
+                    previewImage.src = "#";
+                }
+            });
+        }
+    });
+</script>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Script para preview de upload (já existente, manter)
+    const fileInput = document.getElementById("arquivo");
+    const fileInfoDiv = document.getElementById("fileInfo");
+    const fileNameSpan = document.getElementById("fileName");
+    const fileTypeSpan = document.getElementById("fileType");
+    const fileSizeSpan = document.getElementById("fileSize");
+    const imagePreviewDiv = document.getElementById("imagePreview");
+    const previewImage = document.getElementById("previewImage");
+
+    if (fileInput) {
+        fileInput.addEventListener("change", function() {
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                fileNameSpan.textContent = file.name;
+                fileTypeSpan.textContent = file.type || "N/A";
+                fileSizeSpan.textContent = (file.size / 1024).toFixed(2) + " KB";
+                fileInfoDiv.style.display = "block";
+
+                // Mostrar preview se for imagem
+                if (file.type.startsWith("image/")) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        imagePreviewDiv.style.display = "block";
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    imagePreviewDiv.style.display = "none";
+                }
+            } else {
+                fileInfoDiv.style.display = "none";
+                imagePreviewDiv.style.display = "none";
+            }
+        });
+    }
+
+    // Script para preencher o modal de edição de nota
+    const editarNotaModal = document.getElementById("editarNotaModal");
+    if (editarNotaModal) {
+        editarNotaModal.addEventListener("show.bs.modal", function (event) {
+            const button = event.relatedTarget; // Botão que acionou o modal
+            const noteId = button.getAttribute("data-note-id");
+            const noteEntry = button.getAttribute("data-note-entry");
+            const notePrivate = button.getAttribute("data-note-private") === "true";
+
+            const modalTitle = editarNotaModal.querySelector(".modal-title");
+            const modalBodyInputId = editarNotaModal.querySelector("#editNoteId");
+            const modalBodyInputEntry = editarNotaModal.querySelector("#editNoteEntry");
+            const modalBodyInputPrivate = editarNotaModal.querySelector("#editNotePrivate");
+            const form = editarNotaModal.querySelector("#editNoteForm");
+
+            modalTitle.textContent = "Editar Nota #" + noteId;
+            modalBodyInputId.value = noteId;
+            modalBodyInputEntry.value = noteEntry; // Usar value para textarea
+            modalBodyInputPrivate.checked = notePrivate;
+            
+            // Define a action do formulário dinamicamente
+            // Assumindo que a rota será /vulnerabilidades/:vulnId/notas/:noteId
+            const vulnId = window.location.pathname.split("/")[2]; // Pega o ID da vulnerabilidade da URL atual
+            form.action = `/vulnerabilidades/${vulnId}/notas/${noteId}`;
+        });
+    }
+});
+</script>
+

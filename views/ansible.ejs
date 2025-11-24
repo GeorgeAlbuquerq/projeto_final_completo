@@ -1,0 +1,590 @@
+<%- include("partials/header") %>
+            
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Ansible - Correção Automatizada de Vulnerabilidades</h1>
+    </div>
+    
+    <% if (erro) { %>
+    <div class="alert alert-danger" role="alert">
+        <%= erro %>
+    </div>
+    <% } %>
+    
+    <div class="row">
+        <div class="col-12">
+            <ul class="nav nav-tabs mb-4" id="ansibleTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="playbooks-tab" data-bs-toggle="tab" data-bs-target="#playbooks" type="button" role="tab" aria-controls="playbooks" aria-selected="true">Playbooks</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="correcao-tab" data-bs-toggle="tab" data-bs-target="#correcao" type="button" role="tab" aria-controls="correcao" aria-selected="false">Correção Automatizada</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="historico-tab" data-bs-toggle="tab" data-bs-target="#historico" type="button" role="tab" aria-controls="historico" aria-selected="false">Histórico de Execuções</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="templates-tab" data-bs-toggle="tab" data-bs-target="#templates" type="button" role="tab" aria-controls="templates" aria-selected="false">Templates</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="configuracoes-tab" data-bs-toggle="tab" data-bs-target="#configuracoes" type="button" role="tab" aria-controls="configuracoes" aria-selected="false">Configurações</button>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="tab-content" id="ansibleTabsContent">
+        <!-- Tab Playbooks -->
+        <div class="tab-pane fade show active" id="playbooks" role="tabpanel" aria-labelledby="playbooks-tab">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h3>Playbooks Disponíveis</h3>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novoPlaybookModal">
+                        <i class="fas fa-plus"></i> Novo Playbook
+                    </button>
+                </div>
+            </div>
+            
+            <div class="row">
+                <% if (playbooks && playbooks.length > 0) { %>
+                    <% playbooks.forEach(function(playbook) { %>
+                        <div class="col-12 col-md-6 col-lg-4 mb-4">
+                            <div class="card ansible-playbook-card h-100 shadow-sm">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 text-truncate"><%= playbook.nome %></h5>
+                                    <div>
+                                        <button class="btn btn-sm btn-success executar-playbook" data-id="<%= playbook.id %>">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-primary editar-playbook" data-id="<%= playbook.id %>">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger excluir-playbook" data-id="<%= playbook.id %>">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Descrição:</strong> <%= playbook.descricao %></p>
+                                    <p><strong>Sistemas:</strong> <%= playbook.sistemas.join(', ') %></p>
+                                    <p><strong>Última Execução:</strong> <%= playbook.ultimaExecucao %></p>
+                                    <p class="mb-0"><strong>Status:</strong> 
+                                        <span class="badge bg-<%= playbook.status === 'Sucesso' ? 'success' : 'danger' %>">
+                                            <%= playbook.status %>
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            Nenhum playbook disponível. Clique em "Novo Playbook" para adicionar.
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+        
+        <!-- Tab Correção Automatizada -->
+        <div class="tab-pane fade" id="correcao" role="tabpanel" aria-labelledby="correcao-tab">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h3>Vulnerabilidades para Correção Automatizada</h3>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-success" id="corrigirTodasBtn">
+                        <i class="fas fa-wrench"></i> Corrigir Todas
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="selecionarTodas">
+                                </div>
+                            </th>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Severidade</th>
+                            <th>Sistema</th>
+                            <th>Status</th>
+                            <th>Data</th>
+                            <th>Playbook</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof vulnerabilidades !== 'undefined' && vulnerabilidades.length > 0) { %>
+                            <% vulnerabilidades.forEach(function(vuln) { %>
+                                <tr>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input vuln-checkbox" type="checkbox" value="<%= vuln.id %>">
+                                        </div>
+                                    </td>
+                                    <td><%= vuln.id %></td>
+                                    <td><%= vuln.titulo %></td>
+                                    <td>
+                                        <span class="badge bg-<%= vuln.severidade === 'Alta' ? 'danger' : (vuln.severidade === 'Média' ? 'warning' : 'info') %>">
+                                            <%= vuln.severidade %>
+                                        </span>
+                                    </td>
+                                    <td><%= vuln.sistema %></td>
+                                    <td><%= vuln.status %></td>
+                                    <td><%= vuln.dataDescoberta %></td>
+                                    <td><%= vuln.playbook %></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success corrigir-vuln" data-id="<%= vuln.id %>">
+                                            <i class="fas fa-wrench"></i> Corrigir
+                                        </button>
+                                        <a href="/vulnerabilidades/<%= vuln.id %>" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> Detalhes
+                                        </a>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="9" class="text-center">Nenhuma vulnerabilidade encontrada para correção automatizada.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Tab Histórico de Execuções -->
+        <div class="tab-pane fade" id="historico" role="tabpanel" aria-labelledby="historico-tab">
+            <h3 class="mb-3">Histórico de Execuções</h3>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Playbook</th>
+                            <th>Data Início</th>
+                            <th>Data Fim</th>
+                            <th>Status</th>
+                            <th>Servidores</th>
+                            <th>Sucessos</th>
+                            <th>Falhas</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof historico !== 'undefined' && historico.length > 0) { %>
+                            <% historico.forEach(function(exec) { %>
+                                <tr>
+                                    <td><%= exec.id %></td>
+                                    <td><%= exec.playbook %></td>
+                                    <td><%= new Date(exec.dataInicio).toLocaleString() %></td>
+                                    <td><%= new Date(exec.dataFim).toLocaleString() %></td>
+                                    <td>
+                                        <span class="badge bg-<%= exec.status === 'Sucesso' ? 'success' : 'danger' %>">
+                                            <%= exec.status %>
+                                        </span>
+                                    </td>
+                                    <td><%= exec.servidores %></td>
+                                    <td><%= exec.sucessos %></td>
+                                    <td><%= exec.falhas %></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info ver-detalhes" data-id="<%= exec.id %>">
+                                            <i class="fas fa-eye"></i> Detalhes
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="9" class="text-center">Nenhuma execução encontrada no histórico.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Tab Templates -->
+        <div class="tab-pane fade" id="templates" role="tabpanel" aria-labelledby="templates-tab">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h3>Templates de Playbooks</h3>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novoTemplateModal">
+                        <i class="fas fa-plus"></i> Novo Template
+                    </button>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card ansible-playbook-card h-100 shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-truncate">Corrigir SQL Injection</h5>
+                            <div>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-success">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Descrição:</strong> Template para corrigir vulnerabilidades de SQL Injection em aplicações web</p>
+                            <p><strong>Sistemas:</strong> Linux, Windows</p>
+                            <p class="mb-0"><strong>Aplicável para:</strong> Aplicações Web, Bancos de Dados</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card ansible-playbook-card h-100 shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-truncate">Atualizar Pacotes</h5>
+                            <div>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-success">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Descrição:</strong> Template para atualizar pacotes do sistema operacional</p>
+                            <p><strong>Sistemas:</strong> Linux, Windows</p>
+                            <p class="mb-0"><strong>Aplicável para:</strong> Servidores, Estações de Trabalho</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card ansible-playbook-card h-100 shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-truncate">Configurar Firewall</h5>
+                            <div>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-success">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Descrição:</strong> Template para configurar regras de firewall</p>
+                            <p><strong>Sistemas:</strong> Linux, Windows</p>
+                            <p class="mb-0"><strong>Aplicável para:</strong> Servidores, Firewalls</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab Configurações -->
+        <div class="tab-pane fade" id="configuracoes" role="tabpanel" aria-labelledby="configuracoes-tab">
+            <div class="row">
+                <div class="col-12 col-lg-8 mx-auto">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">Configurações do Ansible</h5>
+                        </div>
+                        <div class="card-body">
+                            <form>
+                                <div class="mb-3">
+                                    <label for="ansiblePath" class="form-label">Caminho do Ansible</label>
+                                    <input type="text" class="form-control" id="ansiblePath" value="/usr/bin/ansible">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="playbooksDir" class="form-label">Diretório de Playbooks</label>
+                                    <input type="text" class="form-control" id="playbooksDir" value="/etc/ansible/playbooks">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="inventoryFile" class="form-label">Arquivo de Inventário</label>
+                                    <input type="text" class="form-control" id="inventoryFile" value="/etc/ansible/hosts">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="sshKey" class="form-label">Chave SSH</label>
+                                    <input type="text" class="form-control" id="sshKey" value="/home/ansible/.ssh/id_rsa">
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="enableLogging" checked>
+                                        <label class="form-check-label" for="enableLogging">Habilitar Logging</label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="enableNotifications" checked>
+                                        <label class="form-check-label" for="enableNotifications">Habilitar Notificações</label>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Novo Playbook -->
+<div class="modal fade" id="novoPlaybookModal" tabindex="-1" aria-labelledby="novoPlaybookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="novoPlaybookModalLabel">Novo Playbook</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="novoPlaybookForm">
+                    <div class="mb-3">
+                        <label for="playbookNome" class="form-label">Nome</label>
+                        <input type="text" class="form-control" id="playbookNome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="playbookDescricao" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="playbookDescricao" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="playbookSistemas" class="form-label">Sistemas</label>
+                        <select class="form-select" id="playbookSistemas" multiple required>
+                            <option value="linux">Linux</option>
+                            <option value="windows">Windows</option>
+                            <option value="macos">macOS</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="playbookConteudo" class="form-label">Conteúdo do Playbook (YAML)</label>
+                        <textarea class="form-control" id="playbookConteudo" rows="10" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="salvarPlaybookBtn">Salvar Playbook</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Novo Template -->
+<div class="modal fade" id="novoTemplateModal" tabindex="-1" aria-labelledby="novoTemplateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="novoTemplateModalLabel">Novo Template</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="novoTemplateForm">
+                    <div class="mb-3">
+                        <label for="templateNome" class="form-label">Nome</label>
+                        <input type="text" class="form-control" id="templateNome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="templateDescricao" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="templateDescricao" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="templateSistemas" class="form-label">Sistemas</label>
+                        <select class="form-select" id="templateSistemas" multiple required>
+                            <option value="linux">Linux</option>
+                            <option value="windows">Windows</option>
+                            <option value="macos">macOS</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="templateAplicavel" class="form-label">Aplicável para</label>
+                        <select class="form-select" id="templateAplicavel" multiple required>
+                            <option value="servidores">Servidores</option>
+                            <option value="estacoes">Estações de Trabalho</option>
+                            <option value="aplicacoes">Aplicações Web</option>
+                            <option value="bancos">Bancos de Dados</option>
+                            <option value="firewalls">Firewalls</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="templateConteudo" class="form-label">Conteúdo do Template (YAML)</label>
+                        <textarea class="form-control" id="templateConteudo" rows="10" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="salvarTemplateBtn">Salvar Template</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos específicos para a página Ansible */
+.ansible-playbook-card {
+    transition: all 0.3s ease;
+}
+
+.ansible-playbook-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+}
+
+.card-header {
+    padding: 0.75rem 1rem;
+}
+
+.nav-tabs .nav-link {
+    color: #495057;
+    border: 1px solid transparent;
+    border-top-left-radius: .25rem;
+    border-top-right-radius: .25rem;
+    padding: 0.5rem 1rem;
+}
+
+.nav-tabs .nav-link.active {
+    color: #495057;
+    background-color: #fff;
+    border-color: #dee2e6 #dee2e6 #fff;
+}
+
+/* Ajustes para tema escuro */
+body.dark-theme .nav-tabs .nav-link {
+    color: #adb5bd;
+}
+
+body.dark-theme .nav-tabs .nav-link.active {
+    color: #e0e0e0;
+    background-color: #2b3035;
+    border-color: #444 #444 #2b3035;
+}
+
+body.dark-theme .table {
+    color: #e0e0e0;
+}
+
+body.dark-theme .table-light {
+    background-color: #343a40;
+    color: #e0e0e0;
+}
+
+body.dark-theme .modal-content {
+    background-color: #2b3035;
+    color: #e0e0e0;
+}
+
+body.dark-theme .modal-header {
+    border-bottom: 1px solid #444;
+}
+
+body.dark-theme .modal-footer {
+    border-top: 1px solid #444;
+}
+
+body.dark-theme .form-control,
+body.dark-theme .form-select {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #e0e0e0;
+}
+
+/* Responsividade adicional */
+@media (max-width: 767.98px) {
+    .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .nav-tabs .nav-link {
+        white-space: nowrap;
+    }
+    
+    .card-header {
+        padding: 0.5rem;
+    }
+    
+    .btn-sm {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.75rem;
+    }
+}
+</style>
+
+<script>
+// Script para gerenciar os playbooks e templates
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Gerenciar altura dos cards para alinhamento uniforme
+    function equalizeCardHeights() {
+        const cards = document.querySelectorAll('.ansible-playbook-card');
+        let maxHeight = 0;
+        
+        // Resetar alturas
+        cards.forEach(card => {
+            card.style.height = 'auto';
+        });
+        
+        // Encontrar altura máxima
+        cards.forEach(card => {
+            if (card.offsetHeight > maxHeight) {
+                maxHeight = card.offsetHeight;
+            }
+        });
+        
+        // Aplicar altura máxima
+        cards.forEach(card => {
+            card.style.height = maxHeight + 'px';
+        });
+    }
+    
+    // Executar equalização de altura após carregamento completo
+    window.addEventListener('load', equalizeCardHeights);
+    window.addEventListener('resize', equalizeCardHeights);
+    
+    // Manter a aba ativa após recarregar a página
+    const hash = window.location.hash;
+    if (hash) {
+        const tab = document.querySelector(`[data-bs-target="${hash}"]`);
+        if (tab) {
+            const bsTab = new bootstrap.Tab(tab);
+            bsTab.show();
+        }
+    }
+    
+    // Salvar a aba ativa no hash da URL
+    const tabEls = document.querySelectorAll('button[data-bs-toggle="tab"]');
+    tabEls.forEach(tabEl => {
+        tabEl.addEventListener('shown.bs.tab', function (event) {
+            const target = event.target.getAttribute('data-bs-target');
+            window.location.hash = target;
+        });
+    });
+});
+</script>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>

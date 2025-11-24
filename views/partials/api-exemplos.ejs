@@ -1,0 +1,255 @@
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0">
+            <i class="fas fa-code me-2"></i>
+            Exemplos de Uso
+        </h5>
+    </div>
+    <div class="card-body">
+        <p>Exemplos práticos de como usar a API da Central de Segurança em diferentes cenários.</p>
+
+        <!-- Accordion de Exemplos -->
+        <div class="accordion" id="accordionExemplos">
+            <!-- Exemplo 1: Listar Vulnerabilidades Críticas -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#exemplo1">
+                        <i class="fas fa-bug text-danger me-2"></i>
+                        Listar Vulnerabilidades Críticas
+                    </button>
+                </h2>
+                <div id="exemplo1" class="accordion-collapse collapse show" data-bs-parent="#accordionExemplos">
+                    <div class="accordion-body">
+                        <p class="text-muted">Obter todas as vulnerabilidades com severidade crítica.</p>
+                        
+                        <ul class="nav nav-tabs mb-3">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-bs-toggle="tab" href="#ex1-curl">cURL</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#ex1-python">Python</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#ex1-js">JavaScript</a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="ex1-curl">
+                                <pre class="bg-dark text-white p-3 rounded"><code>curl -X GET "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/vulnerabilidades?severidade=Critical" \
+  -H "Authorization: Bearer SEU_TOKEN_AQUI"</code></pre>
+                            </div>
+                            <div class="tab-pane fade" id="ex1-python">
+                                <pre class="bg-dark text-white p-3 rounded"><code>import requests
+
+url = "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/vulnerabilidades"
+headers = {"Authorization": "Bearer SEU_TOKEN_AQUI"}
+params = {"severidade": "Critical"}
+
+response = requests.get(url, headers=headers, params=params)
+vulnerabilidades = response.json()
+
+for vuln in vulnerabilidades['vulnerabilidades']:
+    print(f"{vuln['nome']} - {vuln['severidade']}")</code></pre>
+                            </div>
+                            <div class="tab-pane fade" id="ex1-js">
+                                <pre class="bg-dark text-white p-3 rounded"><code>const url = "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/vulnerabilidades?severidade=Critical";
+
+fetch(url, {
+    headers: {'Authorization': 'Bearer SEU_TOKEN_AQUI'}
+})
+.then(res => res.json())
+.then(data => {
+    data.vulnerabilidades.forEach(vuln => {
+        console.log(`${vuln.nome} - ${vuln.severidade}`);
+    });
+});</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exemplo 2: Criar Workflow -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#exemplo2">
+                        <i class="fas fa-tasks text-primary me-2"></i>
+                        Criar Workflow de Correção
+                    </button>
+                </h2>
+                <div id="exemplo2" class="accordion-collapse collapse" data-bs-parent="#accordionExemplos">
+                    <div class="accordion-body">
+                        <p class="text-muted">Criar um novo workflow para correção de vulnerabilidade.</p>
+                        
+                        <ul class="nav nav-tabs mb-3">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-bs-toggle="tab" href="#ex2-curl">cURL</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#ex2-python">Python</a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="ex2-curl">
+                                <pre class="bg-dark text-white p-3 rounded"><code>curl -X POST "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/workflows" \
+  -H "Authorization: Bearer SEU_TOKEN_AQUI" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "vulnerabilidadeId": "507f1f77bcf86cd799439011",
+    "prioridade": "critica",
+    "grupoResponsavel": "ETIR",
+    "prazoEstimado": "2025-11-01"
+  }'</code></pre>
+                            </div>
+                            <div class="tab-pane fade" id="ex2-python">
+                                <pre class="bg-dark text-white p-3 rounded"><code>import requests
+from datetime import datetime, timedelta
+
+url = "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/workflows"
+headers = {
+    "Authorization": "Bearer SEU_TOKEN_AQUI",
+    "Content-Type": "application/json"
+}
+
+prazo = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+
+data = {
+    "vulnerabilidadeId": "507f1f77bcf86cd799439011",
+    "prioridade": "critica",
+    "grupoResponsavel": "ETIR",
+    "prazoEstimado": prazo
+}
+
+response = requests.post(url, headers=headers, json=data)
+workflow = response.json()
+print(f"Workflow criado: {workflow['_id']}")</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exemplo 3: Registrar Incidente -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#exemplo3">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        Registrar Incidente de Segurança
+                    </button>
+                </h2>
+                <div id="exemplo3" class="accordion-collapse collapse" data-bs-parent="#accordionExemplos">
+                    <div class="accordion-body">
+                        <p class="text-muted">Registrar um novo incidente de segurança cibernética.</p>
+                        
+                        <pre class="bg-dark text-white p-3 rounded"><code>curl -X POST "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/incidentes" \
+  -H "Authorization: Bearer SEU_TOKEN_AQUI" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "titulo": "Tentativa de acesso não autorizado",
+    "dataIncidente": "2025-10-20T10:30:00",
+    "sistemaAfetado": "Portal Web",
+    "criticidade": "alta",
+    "tipoAtaque": "Brute Force",
+    "pilaresAfetados": ["confidencialidade"],
+    "descricao": "Múltiplas tentativas de login detectadas"
+  }'</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exemplo 4: Obter Estatísticas -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#exemplo4">
+                        <i class="fas fa-chart-bar text-info me-2"></i>
+                        Obter Estatísticas Gerais
+                    </button>
+                </h2>
+                <div id="exemplo4" class="accordion-collapse collapse" data-bs-parent="#accordionExemplos">
+                    <div class="accordion-body">
+                        <p class="text-muted">Obter estatísticas consolidadas de vulnerabilidades, workflows e incidentes.</p>
+                        
+                        <pre class="bg-dark text-white p-3 rounded"><code>import requests
+
+base_url = "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api"
+headers = {"Authorization": "Bearer SEU_TOKEN_AQUI"}
+
+# Estatísticas de vulnerabilidades
+vuln_stats = requests.get(f"{base_url}/vulnerabilidades/estatisticas", headers=headers).json()
+
+# Estatísticas de workflows
+workflow_stats = requests.get(f"{base_url}/workflows/estatisticas", headers=headers).json()
+
+# Estatísticas de incidentes
+incident_stats = requests.get(f"{base_url}/incidentes/estatisticas", headers=headers).json()
+
+print("=== Dashboard de Segurança ===")
+print(f"Vulnerabilidades Críticas: {vuln_stats['criticas']}")
+print(f"Workflows Ativos: {workflow_stats['ativos']}")
+print(f"Incidentes Abertos: {incident_stats['abertos']}")</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exemplo 5: Integração com SIEM -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#exemplo5">
+                        <i class="fas fa-project-diagram text-success me-2"></i>
+                        Integração com SIEM
+                    </button>
+                </h2>
+                <div id="exemplo5" class="accordion-collapse collapse" data-bs-parent="#accordionExemplos">
+                    <div class="accordion-body">
+                        <p class="text-muted">Exemplo de script para integração com SIEM (Splunk, ELK, etc.).</p>
+                        
+                        <pre class="bg-dark text-white p-3 rounded"><code>#!/usr/bin/env python3
+import requests
+import json
+from datetime import datetime
+
+# Configuração
+API_URL = "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api"
+API_TOKEN = "SEU_TOKEN_AQUI"
+SIEM_URL = "http://siem.exemplo.com/api/events"
+
+headers = {"Authorization": f"Bearer {API_TOKEN}"}
+
+# Buscar incidentes recentes
+response = requests.get(
+    f"{API_URL}/incidentes?status=aberto",
+    headers=headers
+)
+
+incidentes = response.json()['incidentes']
+
+# Enviar para SIEM
+for incidente in incidentes:
+    event = {
+        "timestamp": incidente['dataIncidente'],
+        "source": "Central de Segurança",
+        "severity": incidente['criticidade'],
+        "type": incidente['tipoAtaque'],
+        "description": incidente['titulo'],
+        "system": incidente['sistemaAfetado']
+    }
+    
+    # Enviar para SIEM
+    requests.post(SIEM_URL, json=event)
+    print(f"Incidente {incidente['numeroIncidente']} enviado para SIEM")
+
+print(f"Total de {len(incidentes)} incidentes processados")</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-4">
+            <i class="fas fa-lightbulb me-2"></i>
+            <strong>Dica:</strong> Todos os exemplos podem ser testados diretamente substituindo <code>SEU_TOKEN_AQUI</code> por um token válido gerado na aba "Meus Tokens".
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,38 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <h1>Nova Vulnerabilidade</h1>
+    <% if (erro) { %>
+        <div class="alert alert-danger"><%= erro %></div>
+    <% } %>
+    <form action="/vulnerabilidades/nova" method="POST">
+        <div class="mb-3">
+            <label for="title" class="form-label">Título</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Descrição</label>
+            <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="severity" class="form-label">Severidade</label>
+            <select class="form-select" id="severity" name="severity">
+                <option value="Info">Info</option>
+                <option value="Baixa">Baixa</option>
+                <option value="Média">Média</option>
+                <option value="Alta">Alta</option>
+                <option value="Crítica">Crítica</option>
+            </select>
+        </div>
+        <!-- Adicionar mais campos conforme necessário -->
+        <button type="submit" class="btn btn-primary">Criar Vulnerabilidade</button>
+        <a href="/vulnerabilidades" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>

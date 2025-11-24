@@ -1,0 +1,804 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <% if (erro) { %>
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2 text-danger">Erro ao Carregar Vulnerabilidade</h1>
+        </div>
+        <div class="alert alert-danger"><%= erro %></div>
+        <a href="/vulnerabilidades" class="btn btn-secondary mt-3">Voltar para Lista</a>
+    <% } else if (vulnerabilidade) { %>
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Detalhes: <%= vulnerabilidade.title %></h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+                <a href="/vulnerabilidades" class="btn btn-sm btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-left me-1"></i> Voltar para Lista
+                </a>
+                <% if (process.env.DEFECTDOJO_URL) { %>
+                    <a href="<%= process.env.DEFECTDOJO_URL %>/finding/<%= vulnerabilidade.id %>" target="_blank" class="btn btn-sm btn-outline-info" title="Ver no DefectDojo">
+                        <i class="fas fa-external-link-alt me-1"></i> Ver no DefectDojo
+                    </a>
+                <% } %>
+            </div>
+        </div>
+
+<!-- EJS Comment Removed -->
+        <% if (locals.successMessage) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= locals.successMessage %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (locals.errorMessage) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= locals.errorMessage %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <div class="row">
+            <div class="col-md-8">
+<!-- EJS Comment Removed -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-info-circle me-2"></i>Informações Gerais</span>
+                        <span class="badge bg-<%= vulnerabilidade.severity === "Critical" ? "danger" : 
+                                                vulnerabilidade.severity === "High" ? "warning" : 
+                                                vulnerabilidade.severity === "Medium" ? "info" : 
+                                                vulnerabilidade.severity === "Low" ? "success" : "secondary" %>">
+                            <%= vulnerabilidade.severity %>
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-3">ID:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.id %></dd>
+
+                            <dt class="col-sm-3">Título:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.title %></dd>
+
+                            <dt class="col-sm-3">Severidade:</dt>
+                            <dd class="col-sm-9">
+                                <% 
+                                let severityClass = "secondary";
+                                if (vulnerabilidade.severity === "Critical") severityClass = "danger";
+                                else if (vulnerabilidade.severity === "High") severityClass = "warning";
+                                else if (vulnerabilidade.severity === "Medium") severityClass = "info";
+                                else if (vulnerabilidade.severity === "Low") severityClass = "success";
+                                %>
+                                <span class="badge bg-<%= severityClass %>"><%= vulnerabilidade.severity %></span>
+                                <% if (vulnerabilidade.cvssv3_score) { %>
+                                    <span class="ms-2">CVSS v3: <%= vulnerabilidade.cvssv3_score %></span>
+                                <% } %>
+                            </dd>
+
+                            <dt class="col-sm-3">Status:</dt>
+                            <dd class="col-sm-9">
+                                <% 
+                                let statusText = "Desconhecido";
+                                let statusClass = "secondary";
+                                if (!vulnerabilidade.active) { statusText = "Inativa"; statusClass = "secondary"; }
+                                else if (vulnerabilidade.is_mitigated) { statusText = "Mitigada"; statusClass = "info"; }
+                                else if (vulnerabilidade.risk_accepted) { statusText = "Risco Aceito"; statusClass = "warning"; }
+                                else if (vulnerabilidade.active) { statusText = "Ativa"; statusClass = "danger"; }
+                                if (vulnerabilidade.verified) { statusText += " (Verificada)"; }
+                                else { statusText += " (Não Verificada)"; }
+                                if (vulnerabilidade.false_p) { statusText += " / Falso Positivo"; statusClass = "light text-dark border"; }
+                                if (vulnerabilidade.duplicate) { statusText += " / Duplicada"; statusClass = "light text-dark border"; }
+                                if (vulnerabilidade.out_of_scope) { statusText += " / Fora de Escopo"; statusClass = "light text-dark border"; }
+                                %>
+                                <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+                            </dd>
+
+                            <dt class="col-sm-3">Data Identificação:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.date ? new Date(vulnerabilidade.date).toLocaleDateString("pt-BR") : "N/A" %></dd>
+
+                            <% if (vulnerabilidade.mitigated) { %>
+                                <dt class="col-sm-3">Data Mitigação:</dt>
+                                <dd class="col-sm-9"><%= new Date(vulnerabilidade.mitigated).toLocaleDateString("pt-BR") %></dd>
+                            <% } %>
+
+                            <dt class="col-sm-3">CWE:</dt>
+                            <dd class="col-sm-9">
+                                <% if (vulnerabilidade.cwe) { %>
+                                    <a href="https://cwe.mitre.org/data/definitions/<%= vulnerabilidade.cwe.replace('CWE-', '') %>.html" target="_blank">
+                                        <%= vulnerabilidade.cwe %> <i class="fas fa-external-link-alt fa-xs"></i>
+                                    </a>
+                                <% } else { %>
+                                    N/A
+                                <% } %>
+                            </dd>
+
+                            <dt class="col-sm-3">Reportado por:</dt>
+                            <dd class="col-sm-9"><%= vulnerabilidade.reporter?.username || "N/A" %></dd>
+
+                            <% if (vulnerabilidade.found_by && vulnerabilidade.found_by.length > 0) { %>
+                                <dt class="col-sm-3">Encontrado por:</dt>
+                                <dd class="col-sm-9">
+                                    <% vulnerabilidade.found_by.forEach((method, index) => { %>
+                                        <%= method.name || method %><%= index < vulnerabilidade.found_by.length - 1 ? ', ' : '' %>
+                                    <% }) %>
+                                </dd>
+                            <% } %>
+
+                            <% if (vulnerabilidade.last_reviewed_by) { %>
+                                <dt class="col-sm-3">Última revisão:</dt>
+                                <dd class="col-sm-9"><%= vulnerabilidade.last_reviewed_by.username || vulnerabilidade.last_reviewed_by %></dd>
+                            <% } %>
+
+                            <% if (vulnerabilidade.mitigated_by) { %>
+                                <dt class="col-sm-3">Mitigado por:</dt>
+                                <dd class="col-sm-9"><%= vulnerabilidade.mitigated_by.username || vulnerabilidade.mitigated_by %></dd>
+                            <% } %>
+
+                            <% if (vulnerabilidade.tags && vulnerabilidade.tags.length > 0) { %>
+                                <dt class="col-sm-3">Tags:</dt>
+                                <dd class="col-sm-9">
+                                    <% vulnerabilidade.tags.forEach(tag => { %>
+                                        <span class="badge bg-secondary me-1"><%= tag %></span>
+                                    <% }) %>
+                                </dd>
+                            <% } %>
+                        </dl>
+                    </div>
+                </div>
+
+<!-- EJS Comment Removed -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-code me-2"></i>Detalhes Técnicos
+                    </div>
+                    <div class="card-body">
+                        <h5>Descrição</h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.description ? vulnerabilidade.description.replace(/\n/g, 
+) : "Nenhuma descrição fornecida." %></pre>
+                        
+                        <h5>Mitigação</h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.mitigation ? vulnerabilidade.mitigation.replace(/\n/g, 
+) : "Nenhuma informação de mitigação fornecida." %></pre>
+
+                        <h5>Impacto <button type="button" class="btn btn-sm btn-outline-primary float-end" data-bs-toggle="modal" data-bs-target="#editarImpactoModal"><i class="fas fa-edit"></i> Editar</button></h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.impact ? vulnerabilidade.impact.replace(/\n/g, 
+) : "Nenhuma informação de impacto fornecida." %></pre>
+
+                        <h5>Passos para Reprodução <button type="button" class="btn btn-sm btn-outline-primary float-end" data-bs-toggle="modal" data-bs-target="#editarPassosModal"><i class="fas fa-edit"></i> Editar</button></h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.steps_to_reproduce ? vulnerabilidade.steps_to_reproduce.replace(/\n/g, 
+) : "Nenhum passo fornecido." %></pre>
+
+                        <h5>Justificativa da Severidade <button type="button" class="btn btn-sm btn-outline-primary float-end" data-bs-toggle="modal" data-bs-target="#editarJustificativaModal"><i class="fas fa-edit"></i> Editar</button></h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.severity_justification ? vulnerabilidade.severity_justification.replace(/\n/g, 
+) : "Nenhuma justificativa fornecida." %></pre>
+
+                        <h5>Referências</h5>
+                        <pre class="bg-light p-2 rounded"><%- vulnerabilidade.references ? vulnerabilidade.references.replace(/\n/g, 
+) : "Nenhuma referência fornecida." %></pre>
+
+                        <% if (vulnerabilidade.notes && vulnerabilidade.notes.length > 0) { %>
+                            <h5>Notas do Usuário</h5>
+                            <div class="bg-light p-2 rounded">
+                                <% vulnerabilidade.notes.forEach(note => { %>
+                                    <div class="note-item mb-3 p-3 border-start border-4 <%= note.private ? 'border-warning' : 'border-info' %> bg-white">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <strong><%= note.author?.username || 'Usuário' %></strong>
+                                            <small class="text-muted"><%= new Date(note.date).toLocaleString("pt-BR") %></small>
+                                        </div>
+                                        <p class="mb-0"><%- note.entry.replace(/\n/g, '<br>') %></p>
+                                        <% if (note.private) { %>
+                                            <div class="mt-2">
+                                                <span class="badge bg-warning text-dark">Nota Privada</span>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        <% } %>
+
+                        <% if (vulnerabilidade.component_name || vulnerabilidade.component_version) { %>
+                            <h5>Componente Afetado</h5>
+                            <div class="bg-light p-2 rounded">
+                                <% if (vulnerabilidade.component_name) { %>
+                                    <strong>Nome:</strong> <%= vulnerabilidade.component_name %><br>
+                                <% } %>
+                                <% if (vulnerabilidade.component_version) { %>
+                                    <strong>Versão:</strong> <%= vulnerabilidade.component_version %>
+                                <% } %>
+                            </div>
+                        <% } %>
+
+                        <% if (vulnerabilidade.static_finding || vulnerabilidade.dynamic_finding) { %>
+                            <h5>Tipo de Descoberta</h5>
+                            <div class="bg-light p-2 rounded">
+                                <% if (vulnerabilidade.static_finding) { %>
+                                    <span class="badge bg-info me-2">Análise Estática</span>
+                                <% } %>
+                                <% if (vulnerabilidade.dynamic_finding) { %>
+                                    <span class="badge bg-info me-2">Análise Dinâmica</span>
+                                <% } %>
+                            </div>
+                        <% } %>
+
+                        <% if (vulnerabilidade.sast_source_file_path || vulnerabilidade.sast_source_line) { %>
+                            <h5>Localização no Código</h5>
+                            <div class="bg-light p-2 rounded">
+                                <% if (vulnerabilidade.sast_source_file_path) { %>
+                                    <strong>Arquivo:</strong> <%= vulnerabilidade.sast_source_file_path %><br>
+                                <% } %>
+                                <% if (vulnerabilidade.sast_source_line) { %>
+                                    <strong>Linha:</strong> <%= vulnerabilidade.sast_source_line %><br>
+                                <% } %>
+                                <% if (vulnerabilidade.sast_source_object) { %>
+                                    <strong>Objeto Fonte:</strong> <%= vulnerabilidade.sast_source_object %><br>
+                                <% } %>
+                                <% if (vulnerabilidade.sast_sink_object) { %>
+                                    <strong>Objeto Destino:</strong> <%= vulnerabilidade.sast_sink_object %>
+                                <% } %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <% if (vulnerabilidade.files && vulnerabilidade.files.length > 0) { %>
+<!-- EJS Comment Removed -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-file-alt me-2"></i>Arquivos e Evidências
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Tipo</th>
+                                            <th>Data</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% vulnerabilidade.files.forEach(file => { %>
+                                            <tr>
+                                                <td><%= file.title || file.file_name || 'Arquivo' %></td>
+                                                <td><%= file.type_display || file.content_type || 'Desconhecido' %></td>
+                                                <td><%= file.created ? new Date(file.created).toLocaleDateString("pt-BR") : 'N/A' %></td>
+                                                <td>
+                                                    <% if (process.env.DEFECTDOJO_URL && file.file) { %>
+                                                        <a href="<%= process.env.DEFECTDOJO_URL %><%= file.file %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                            <i class="fas fa-download"></i>
+                                                        </a>
+                                                    <% } %>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <div class="col-md-4">
+<!-- EJS Comment Removed -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-sitemap me-2"></i>Contexto
+                    </div>
+                    <div class="card-body">
+                        <dl>
+                            <dt>Produto:</dt>
+                            <dd>
+                                <% if (vulnerabilidade.test?.engagement?.product?.name) { %>
+                                    <a href="<%= process.env.DEFECTDOJO_URL %>/product/<%= vulnerabilidade.test.engagement.product.id %>" target="_blank" class="text-decoration-none">
+                                        <%= vulnerabilidade.test.engagement.product.name %>
+                                        <i class="fas fa-external-link-alt fa-xs"></i>
+                                    </a>
+                                <% } else { %>
+                                    N/A
+                                <% } %>
+                            </dd>
+
+                            <dt>Engajamento:</dt>
+                            <dd>
+                                <% if (vulnerabilidade.test?.engagement?.name) { %>
+                                    <a href="<%= process.env.DEFECTDOJO_URL %>/engagement/<%= vulnerabilidade.test.engagement.id %>" target="_blank" class="text-decoration-none">
+                                        <%= vulnerabilidade.test.engagement.name %>
+                                        <i class="fas fa-external-link-alt fa-xs"></i>
+                                    </a>
+                                <% } else { %>
+                                    N/A
+                                <% } %>
+                            </dd>
+
+                            <dt>Teste:</dt>
+                            <dd>
+                                <% if (vulnerabilidade.test?.id) { %>
+                                    <a href="<%= process.env.DEFECTDOJO_URL %>/test/<%= vulnerabilidade.test.id %>" target="_blank" class="text-decoration-none">
+                                        <%= vulnerabilidade.test.title || vulnerabilidade.test.test_type?.name || `Teste #${vulnerabilidade.test.id}` %>
+                                        <i class="fas fa-external-link-alt fa-xs"></i>
+                                    </a>
+                                <% } else { %>
+                                    N/A
+                                <% } %>
+                            </dd>
+
+                            <dt>Tipo de Teste:</dt>
+                            <dd><%= vulnerabilidade.test?.test_type?.name || "N/A" %></dd>
+                        </dl>
+
+                        <% if (vulnerabilidade.endpoints && vulnerabilidade.endpoints.length > 0) { %>
+                            <h6 class="mt-3">Endpoints Afetados:</h6>
+                            <ul class="list-group list-group-flush">
+                                <% vulnerabilidade.endpoints.forEach(endpoint => { %>
+                                    <li class="list-group-item px-0">
+                                        <i class="fas fa-link me-2"></i>
+                                        <% if (endpoint.protocol && endpoint.host) { %>
+                                            <code><%= endpoint.protocol %>://<%= endpoint.host %><%= endpoint.path || '' %></code>
+                                        <% } else { %>
+                                            <code><%= endpoint.host || 'Endpoint sem host' %></code>
+                                        <% } %>
+                                    </li>
+                                <% }) %>
+                            </ul>
+                        <% } %>
+                    </div>
+                </div>
+
+<!-- EJS Comment Removed -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-cogs me-2"></i>Ações
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade.id %>/atualizar">
+                            <div class="mb-3">
+                                <label for="severity" class="form-label">Severidade:</label>
+                                <select class="form-select form-select-sm" id="severity" name="severity">
+                                    <option value="Critical" <%= vulnerabilidade.severity === "Critical" ? "selected" : "" %>>Crítica</option>
+                                    <option value="High" <%= vulnerabilidade.severity === "High" ? "selected" : "" %>>Alta</option>
+                                    <option value="Medium" <%= vulnerabilidade.severity === "Medium" ? "selected" : "" %>>Média</option>
+                                    <option value="Low" <%= vulnerabilidade.severity === "Low" ? "selected" : "" %>>Baixa</option>
+                                    <option value="Info" <%= vulnerabilidade.severity === "Info" ? "selected" : "" %>>Informativa</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Status:</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="verified" name="verified" value="true" <%= vulnerabilidade.verified ? "checked" : "" %>>
+                                    <label class="form-check-label" for="verified">Verificada</label> <span id="verified-warning" class="text-danger small ms-2"></span>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_mitigated" name="is_mitigated" value="true" <%= vulnerabilidade.is_mitigated ? "checked" : "" %>>
+                                    <label class="form-check-label" for="is_mitigated">Mitigada</label> <span id="mitigated-warning" class="text-danger small ms-2"></span>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="risk_accepted" name="risk_accepted" value="true" <%= vulnerabilidade.risk_accepted ? "checked" : "" %>>
+                                    <label class="form-check-label" for="risk_accepted">Risco Aceito</label> <span id="risk_accepted-warning" class="text-danger small ms-2"></span>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="false_p" name="false_p" value="true" <%= vulnerabilidade.false_p ? "checked" : "" %>>
+                                    <label class="form-check-label" for="false_p">Falso Positivo</label> <span id="false_p-warning" class="text-danger small ms-2"></span>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="out_of_scope" name="out_of_scope" value="true" <%= vulnerabilidade.out_of_scope ? "checked" : "" %>>
+                                    <label class="form-check-label" for="out_of_scope">Fora de Escopo</label> <span id="out_of_scope-warning" class="text-danger small ms-2"></span>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="duplicate" name="duplicate" value="true" <%= vulnerabilidade.duplicate ? "checked" : "" %>>
+                                    <label class="form-check-label" for="duplicate">Duplicada</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="active" name="active" value="true" <%= vulnerabilidade.active ? "checked" : "" %>>
+                                    <label class="form-check-label" for="active">Ativa</label> <span id="active-warning" class="text-danger small ms-2"></span>
+                                    <small class="form-text text-muted">(Desmarcar para tornar Inativa)</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Adicionar Nota:</label>
+                                <textarea class="form-control form-control-sm" id="notes" name="notes" rows="3"></textarea>
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" id="private_note" name="private_note" value="true">
+                                    <label class="form-check-label" for="private_note">Nota privada</label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-sm">Salvar Alterações</button>
+                        </form>
+
+                        <hr>
+
+                        <div class="d-grid gap-2">
+                            <a href="/vulnerabilidades/<%= vulnerabilidade.id %>/fechar" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-check-circle me-1"></i> Fechar Vulnerabilidade
+                            </a>
+                            <% if (vulnerabilidade.duplicate) { %>
+                                <a href="/vulnerabilidades/<%= vulnerabilidade.id %>/resetar-duplicacao" class="btn btn-outline-warning btn-sm">
+                                    <i class="fas fa-undo me-1"></i> Resetar Duplicação
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+<!-- EJS Comment Removed -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-file-upload me-2"></i>Upload de Evidências
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade.id %>/arquivos" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="file" class="form-label">Selecionar Arquivo:</label>
+                                <input type="file" class="form-control form-control-sm" id="file" name="file" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Título do Arquivo:</label>
+                                <input type="text" class="form-control form-control-sm" id="title" name="title" placeholder="Opcional">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Enviar Arquivo</button>
+                        </form>
+                    </div>
+                </div>
+
+                <% if (vulnerabilidade.duplicate_finding) { %>
+<!-- EJS Comment Removed -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <i class="fas fa-copy me-2"></i>Informações de Duplicação
+                        </div>
+                        <div class="card-body">
+                            <p>Esta vulnerabilidade foi marcada como duplicada de:</p>
+                            <a href="/vulnerabilidades/<%= vulnerabilidade.duplicate_finding %>" class="btn btn-outline-secondary btn-sm">
+                                Ver Vulnerabilidade Original #<%= vulnerabilidade.duplicate_finding %>
+                            </a>
+                        </div>
+                    </div>
+                <% } %>
+
+                <% if (vulnerabilidade.planned_remediation_date || vulnerabilidade.planned_remediation_version) { %>
+<!-- EJS Comment Removed -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-calendar-check me-2"></i>Plano de Remediação
+                        </div>
+                        <div class="card-body">
+                            <% if (vulnerabilidade.planned_remediation_date) { %>
+                                <p><strong>Data Planejada:</strong> <%= new Date(vulnerabilidade.planned_remediation_date).toLocaleDateString("pt-BR") %></p>
+                            <% } %>
+                            <% if (vulnerabilidade.planned_remediation_version) { %>
+                                <p><strong>Versão Planejada:</strong> <%= vulnerabilidade.planned_remediation_version %></p>
+                            <% } %>
+                            <% if (vulnerabilidade.effort_for_fixing) { %>
+                                <p><strong>Esforço Estimado:</strong> <%= vulnerabilidade.effort_for_fixing %></p>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+    <% } else { %>
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Vulnerabilidade Não Encontrada</h1>
+        </div>
+        <p>A vulnerabilidade solicitada não foi encontrada.</p>
+        <a href="/vulnerabilidades" class="btn btn-secondary mt-3">Voltar para Lista</a>
+    <% } %>
+</div>
+
+<!-- Modal para Editar Impacto -->
+<div class="modal fade" id="editarImpactoModal" tabindex="-1" aria-labelledby="editarImpactoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editarImpactoModalLabel">Editar Impacto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade?.id %>/atualizar">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="impact" class="form-label">Impacto:</label>
+            <textarea class="form-control" id="impact" name="impact" rows="10"><%= vulnerabilidade?.impact || '' %></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para Editar Passos para Reprodução -->
+<div class="modal fade" id="editarPassosModal" tabindex="-1" aria-labelledby="editarPassosModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editarPassosModalLabel">Editar Passos para Reprodução</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade?.id %>/atualizar">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="steps_to_reproduce" class="form-label">Passos para Reprodução:</label>
+            <textarea class="form-control" id="steps_to_reproduce" name="steps_to_reproduce" rows="10"><%= vulnerabilidade?.steps_to_reproduce || '' %></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para Editar Justificativa de Severidade -->
+<div class="modal fade" id="editarJustificativaModal" tabindex="-1" aria-labelledby="editarJustificativaModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editarJustificativaModalLabel">Editar Justificativa de Severidade</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade?.id %>/atualizar">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="severity_justification" class="form-label">Justificativa de Severidade:</label>
+            <textarea class="form-control" id="severity_justification" name="severity_justification" rows="10"><%= vulnerabilidade?.severity_justification || '' %></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/footer") %>
+
+
+
+
+
+<script>
+// Initialize Bootstrap tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+  return new bootstrap.Tooltip(tooltipTriggerEl)
+})
+
+document.addEventListener("DOMContentLoaded", function() {
+    const verifiedCheckbox = document.getElementById("verified");
+    const mitigatedCheckbox = document.getElementById("is_mitigated");
+    const riskAcceptedCheckbox = document.getElementById("risk_accepted");
+    const falsePositiveCheckbox = document.getElementById("false_p");
+    const outOfScopeCheckbox = document.getElementById("out_of_scope");
+    const activeCheckbox = document.getElementById("active");
+    // const duplicateCheckbox = document.getElementById("duplicate"); // Duplicate doesn't seem to have direct conflicts with others in the same way
+
+    const statusCheckboxes = {
+        verified: verifiedCheckbox,
+        mitigated: mitigatedCheckbox,
+        riskAccepted: riskAcceptedCheckbox,
+        falsePositive: falsePositiveCheckbox,
+        outOfScope: outOfScopeCheckbox,
+        active: activeCheckbox
+    };
+
+    // Helper to add/remove disabled visual style
+    function updateDisabledStyle(checkbox, isDisabled) {
+        const label = document.querySelector(`label[for='${checkbox.id}']`);
+        if (isDisabled) {
+            checkbox.disabled = true;
+            if (label) label.classList.add('text-muted'); // Add muted style to label
+        } else {
+            checkbox.disabled = false;
+            if (label) label.classList.remove('text-muted'); // Remove muted style
+        }
+    }
+
+    function updateStatusLogic() {
+        const isVerified = verifiedCheckbox.checked;
+        const isMitigated = mitigatedCheckbox.checked;
+        const isRiskAccepted = riskAcceptedCheckbox.checked;
+        const isFalsePositive = falsePositiveCheckbox.checked;
+        const isOutOfScope = outOfScopeCheckbox.checked;
+        const isActive = activeCheckbox.checked;
+
+        // Reset disabled states and styles initially
+        Object.values(statusCheckboxes).forEach(cb => updateDisabledStyle(cb, false));
+
+        // --- Apply Conflict Rules ---
+
+        // Rule: False Positive conflicts
+        if (isFalsePositive) {
+            updateDisabledStyle(verifiedCheckbox, true); verifiedCheckbox.checked = false;
+            updateDisabledStyle(mitigatedCheckbox, true); mitigatedCheckbox.checked = false;
+            updateDisabledStyle(riskAcceptedCheckbox, true); riskAcceptedCheckbox.checked = false;
+            updateDisabledStyle(outOfScopeCheckbox, true); outOfScopeCheckbox.checked = false;
+            updateDisabledStyle(activeCheckbox, true); activeCheckbox.checked = false; // FP implies Inactive
+        }
+
+        // Rule: Risk Accepted conflicts
+        if (isRiskAccepted) {
+            updateDisabledStyle(verifiedCheckbox, true); verifiedCheckbox.checked = false;
+            updateDisabledStyle(mitigatedCheckbox, true); mitigatedCheckbox.checked = false;
+            updateDisabledStyle(falsePositiveCheckbox, true); falsePositiveCheckbox.checked = false;
+            updateDisabledStyle(outOfScopeCheckbox, true); outOfScopeCheckbox.checked = false;
+            updateDisabledStyle(activeCheckbox, true); activeCheckbox.checked = false; // Risk Accepted implies Inactive
+        }
+
+        // Rule: Out of Scope conflicts
+        if (isOutOfScope) {
+            updateDisabledStyle(verifiedCheckbox, true); verifiedCheckbox.checked = false;
+            updateDisabledStyle(mitigatedCheckbox, true); mitigatedCheckbox.checked = false;
+            updateDisabledStyle(falsePositiveCheckbox, true); falsePositiveCheckbox.checked = false;
+            updateDisabledStyle(riskAcceptedCheckbox, true); riskAcceptedCheckbox.checked = false;
+            updateDisabledStyle(activeCheckbox, true); activeCheckbox.checked = false; // Out of Scope implies Inactive
+        }
+
+        // Rule: Mitigated conflicts
+        if (isMitigated) {
+            // Mitigated can be Verified, but conflicts with others
+            updateDisabledStyle(riskAcceptedCheckbox, true); riskAcceptedCheckbox.checked = false;
+            updateDisabledStyle(falsePositiveCheckbox, true); falsePositiveCheckbox.checked = false;
+            updateDisabledStyle(outOfScopeCheckbox, true); outOfScopeCheckbox.checked = false;
+            updateDisabledStyle(activeCheckbox, true); activeCheckbox.checked = false; // Mitigated implies Inactive
+        }
+
+        // Rule: Verified conflicts (if not already disabled by FP/RA/OOS/Mitigated)
+        if (isVerified && !verifiedCheckbox.disabled) {
+            updateDisabledStyle(falsePositiveCheckbox, true); falsePositiveCheckbox.checked = false;
+            updateDisabledStyle(riskAcceptedCheckbox, true); riskAcceptedCheckbox.checked = false;
+            updateDisabledStyle(outOfScopeCheckbox, true); outOfScopeCheckbox.checked = false;
+            // Verified implies Active
+            if (!isActive && !activeCheckbox.disabled) {
+                activeCheckbox.checked = true;
+            }
+            // Cannot be inactive if verified
+            updateDisabledStyle(activeCheckbox, true); // Force active if verified
+        }
+
+        // Rule: Active conflicts (if not already disabled)
+        if (!activeCheckbox.disabled) {
+             if (!isActive) {
+                 // If manually set to inactive, it cannot be Verified
+                 if (isVerified) {
+                    verifiedCheckbox.checked = false;
+                 }
+                 // Cannot be verified if inactive
+                 updateDisabledStyle(verifiedCheckbox, true);
+             } else {
+                 // If active, cannot be RA, FP, OOS, Mitigated (these rules take precedence above)
+             }
+        }
+
+    }
+
+    // Add event listeners to all status checkboxes
+    Object.values(statusCheckboxes).forEach(checkbox => {
+        if (checkbox) { // Ensure checkbox exists
+            checkbox.addEventListener("change", updateStatusLogic);
+        }
+    });
+
+    // Initial check when the page loads
+    updateStatusLogic();
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const verifiedCheckbox = document.getElementById("verified");
+    const mitigatedCheckbox = document.getElementById("is_mitigated");
+    const riskAcceptedCheckbox = document.getElementById("risk_accepted");
+    const falsePositiveCheckbox = document.getElementById("false_p");
+    const outOfScopeCheckbox = document.getElementById("out_of_scope");
+    const activeCheckbox = document.getElementById("active");
+    // const duplicateCheckbox = document.getElementById("duplicate"); // Duplicate is generally independent
+
+    const verifiedWarning = document.getElementById("verified-warning");
+    const mitigatedWarning = document.getElementById("mitigated-warning");
+    const riskAcceptedWarning = document.getElementById("risk_accepted-warning");
+    const falsePositiveWarning = document.getElementById("false_p-warning");
+    const outOfScopeWarning = document.getElementById("out_of_scope-warning");
+    const activeWarning = document.getElementById("active-warning");
+
+    const statusCheckboxes = [
+        verifiedCheckbox,
+        mitigatedCheckbox,
+        riskAcceptedCheckbox,
+        falsePositiveCheckbox,
+        outOfScopeCheckbox,
+        activeCheckbox
+    ];
+
+    const warningSpans = {
+        verified: verifiedWarning,
+        mitigated: mitigatedWarning,
+        riskAccepted: riskAcceptedWarning,
+        falsePositive: falsePositiveWarning,
+        outOfScope: outOfScopeWarning,
+        active: activeWarning
+    };
+
+    function updateStatusLogic() {
+        // Clear previous warnings
+        Object.values(warningSpans).forEach(span => span.textContent = "");
+
+        const isVerified = verifiedCheckbox.checked;
+        const isMitigated = mitigatedCheckbox.checked;
+        const isRiskAccepted = riskAcceptedCheckbox.checked;
+        const isFalsePositive = falsePositiveCheckbox.checked;
+        const isOutOfScope = outOfScopeCheckbox.checked;
+        const isActive = activeCheckbox.checked;
+
+        // --- Apply Conflict Rules and Display Warnings ---
+
+        // Rule: False Positive conflicts
+        if (isFalsePositive) {
+            if (isVerified) verifiedWarning.textContent = "Incompatível com Falso Positivo";
+            if (isMitigated) mitigatedWarning.textContent = "Incompatível com Falso Positivo";
+            if (isRiskAccepted) riskAcceptedWarning.textContent = "Incompatível com Falso Positivo";
+            if (isOutOfScope) outOfScopeWarning.textContent = "Incompatível com Falso Positivo";
+            if (isActive) activeWarning.textContent = "Falso Positivo deve ser Inativo";
+        }
+
+        // Rule: Risk Accepted conflicts
+        if (isRiskAccepted) {
+            if (isVerified) verifiedWarning.textContent = "Incompatível com Risco Aceito";
+            if (isMitigated) mitigatedWarning.textContent = "Incompatível com Risco Aceito";
+            if (isFalsePositive) falsePositiveWarning.textContent = "Incompatível com Risco Aceito";
+            if (isOutOfScope) outOfScopeWarning.textContent = "Incompatível com Risco Aceito";
+            if (isActive) activeWarning.textContent = "Risco Aceito deve ser Inativo";
+        }
+
+        // Rule: Out of Scope conflicts
+        if (isOutOfScope) {
+            if (isVerified) verifiedWarning.textContent = "Incompatível com Fora de Escopo";
+            if (isMitigated) mitigatedWarning.textContent = "Incompatível com Fora de Escopo";
+            if (isFalsePositive) falsePositiveWarning.textContent = "Incompatível com Fora de Escopo";
+            if (isRiskAccepted) riskAcceptedWarning.textContent = "Incompatível com Fora de Escopo";
+            if (isActive) activeWarning.textContent = "Fora de Escopo deve ser Inativo";
+        }
+
+        // Rule: Mitigated conflicts
+        if (isMitigated) {
+            if (isRiskAccepted) riskAcceptedWarning.textContent = "Incompatível com Mitigada";
+            if (isFalsePositive) falsePositiveWarning.textContent = "Incompatível com Mitigada";
+            if (isOutOfScope) outOfScopeWarning.textContent = "Incompatível com Mitigada";
+            if (isActive) activeWarning.textContent = "Mitigada deve ser Inativa";
+        }
+
+        // Rule: Verified conflicts
+        if (isVerified) {
+            if (isFalsePositive) falsePositiveWarning.textContent = "Incompatível com Verificada";
+            if (isRiskAccepted) riskAcceptedWarning.textContent = "Incompatível com Verificada";
+            if (isOutOfScope) outOfScopeWarning.textContent = "Incompatível com Verificada";
+            if (!isActive) activeWarning.textContent = "Verificada deve ser Ativa";
+        }
+
+        // Rule: Active conflicts
+        if (!isActive) {
+             if (isVerified) verifiedWarning.textContent = "Inativa é incompatível com Verificada";
+             // Inactive conflicts with Mitigated, RA, FP, OOS are handled by their rules forcing inactive
+        }
+    }
+
+    // Add event listeners to all status checkboxes
+    statusCheckboxes.forEach(checkbox => {
+        if (checkbox) { // Ensure checkbox exists
+            checkbox.addEventListener("change", updateStatusLogic);
+        }
+    });
+
+    // Initial check when the page loads
+    updateStatusLogic();
+});
+</script>

@@ -1,0 +1,352 @@
+<%- include("partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fas fa-code me-2 text-primary"></i>
+                Central de APIs
+            </h2>
+            <p class="text-muted mb-0">Documentação e acesso às APIs da Central de Segurança</p>
+        </div>
+        <div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalGerarToken">
+                <i class="fas fa-key me-2"></i>
+                Gerar Token de Acesso
+            </button>
+        </div>
+    </div>
+
+    <!-- Cards de Informação Rápida -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                                <i class="fas fa-plug fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Endpoints Disponíveis</h6>
+                            <h3 class="mb-0" id="total-endpoints">24</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                                <i class="fas fa-check-circle fa-2x text-success"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Versão da API</h6>
+                            <h3 class="mb-0">v1.0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-info bg-opacity-10 p-3">
+                                <i class="fas fa-key fa-2x text-info"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Tokens Ativos</h6>
+                            <h3 class="mb-0" id="total-tokens">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+                                <i class="fas fa-chart-line fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Requisições (hoje)</h6>
+                            <h3 class="mb-0" id="total-requests">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs de Navegação -->
+    <ul class="nav nav-tabs mb-3" id="apiTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="visao-geral-tab" data-bs-toggle="tab" data-bs-target="#visao-geral" type="button">
+                <i class="fas fa-home me-2"></i>Visão Geral
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="endpoints-tab" data-bs-toggle="tab" data-bs-target="#endpoints" type="button">
+                <i class="fas fa-list me-2"></i>Endpoints
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="autenticacao-tab" data-bs-toggle="tab" data-bs-target="#autenticacao" type="button">
+                <i class="fas fa-lock me-2"></i>Autenticação
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="exemplos-tab" data-bs-toggle="tab" data-bs-target="#exemplos" type="button">
+                <i class="fas fa-code me-2"></i>Exemplos
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tokens-tab" data-bs-toggle="tab" data-bs-target="#tokens" type="button">
+                <i class="fas fa-key me-2"></i>Meus Tokens
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="apiTabsContent">
+        <!-- Tab: Visão Geral -->
+        <div class="tab-pane fade show active" id="visao-geral" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Sobre a API
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p>A <strong>Central de Segurança API</strong> permite integração programática com todos os recursos do sistema, incluindo:</p>
+                            
+                            <div class="row g-3 mt-3">
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-start">
+                                        <i class="fas fa-bug text-danger fa-2x me-3"></i>
+                                        <div>
+                                            <h6 class="mb-1">Vulnerabilidades</h6>
+                                            <small class="text-muted">Consulte, crie e gerencie vulnerabilidades</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-start">
+                                        <i class="fas fa-tasks text-primary fa-2x me-3"></i>
+                                        <div>
+                                            <h6 class="mb-1">Workflows</h6>
+                                            <small class="text-muted">Gerencie workflows de correção</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-start">
+                                        <i class="fas fa-exclamation-triangle text-warning fa-2x me-3"></i>
+                                        <div>
+                                            <h6 class="mb-1">Incidentes</h6>
+                                            <small class="text-muted">Registre e consulte incidentes de segurança</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-start">
+                                        <i class="fas fa-users text-success fa-2x me-3"></i>
+                                        <div>
+                                            <h6 class="mb-1">Grupos</h6>
+                                            <small class="text-muted">Gerencie grupos e atribuições</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h6 class="mb-3">Características</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> API REST com JSON</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Autenticação via Token Bearer</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Versionamento de API</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Rate limiting</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Documentação completa</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header bg-white border-bottom">
+                            <h6 class="mb-0">Início Rápido</h6>
+                        </div>
+                        <div class="card-body">
+                            <ol class="ps-3">
+                                <li class="mb-2">Gere um token de acesso</li>
+                                <li class="mb-2">Configure o header de autenticação</li>
+                                <li class="mb-2">Faça sua primeira requisição</li>
+                                <li class="mb-2">Consulte a documentação dos endpoints</li>
+                            </ol>
+                            <a href="#" class="btn btn-sm btn-primary w-100" data-bs-toggle="tab" data-bs-target="#autenticacao">
+                                Ver Guia de Autenticação
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom">
+                            <h6 class="mb-0">Base URL</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="base-url" value="<%= process.env.BASE_URL || 'http://localhost:4000' %>/api" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copiarBaseURL()">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted">URL base para todas as requisições</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Endpoints -->
+        <div class="tab-pane fade" id="endpoints" role="tabpanel">
+            <%- include("partials/api-endpoints") %>
+        </div>
+
+        <!-- Tab: Autenticação -->
+        <div class="tab-pane fade" id="autenticacao" role="tabpanel">
+            <%- include("partials/api-autenticacao") %>
+        </div>
+
+        <!-- Tab: Exemplos -->
+        <div class="tab-pane fade" id="exemplos" role="tabpanel">
+            <%- include("partials/api-exemplos") %>
+        </div>
+
+        <!-- Tab: Meus Tokens -->
+        <div class="tab-pane fade" id="tokens" role="tabpanel">
+            <%- include("partials/api-tokens") %>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Gerar Token -->
+<div class="modal fade" id="modalGerarToken" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-key me-2"></i>
+                    Gerar Token de Acesso
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-gerar-token">
+                    <div class="mb-3">
+                        <label for="token-nome" class="form-label">Nome do Token</label>
+                        <input type="text" class="form-control" id="token-nome" required
+                               placeholder="Ex: Integração com SIEM">
+                        <small class="text-muted">Identifique o propósito deste token</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="token-expiracao" class="form-label">Expiração</label>
+                        <select class="form-select" id="token-expiracao">
+                            <option value="30">30 dias</option>
+                            <option value="60">60 dias</option>
+                            <option value="90" selected>90 dias</option>
+                            <option value="180">180 dias</option>
+                            <option value="365">1 ano</option>
+                            <option value="0">Sem expiração</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Permissões</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="perm-read" checked>
+                            <label class="form-check-label" for="perm-read">
+                                Leitura (GET)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="perm-write">
+                            <label class="form-check-label" for="perm-write">
+                                Escrita (POST, PUT, PATCH)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="perm-delete">
+                            <label class="form-check-label" for="perm-delete">
+                                Exclusão (DELETE)
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="gerarToken()">
+                    <i class="fas fa-key me-2"></i>
+                    Gerar Token
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Exibir Token Gerado -->
+<div class="modal fade" id="modalTokenGerado" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Token Gerado com Sucesso
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Atenção:</strong> Copie este token agora. Ele não será exibido novamente!
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Seu Token de Acesso</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="token-gerado" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copiarToken()">
+                            <i class="fas fa-copy"></i> Copiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/api-central.js"></script>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+

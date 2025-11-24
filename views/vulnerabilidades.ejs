@@ -1,0 +1,460 @@
+<%- include("partials/header") %>
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-shield-virus me-2 text-danger"></i>
+        Vulnerabilidades
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#modalAjudaVuln">
+            <i class="fas fa-question-circle me-2"></i>Como Usar Esta Página
+        </button>
+    </div>
+</div>
+
+<!-- Card Explicativo -->
+<div class="alert alert-info alert-dismissible fade show" role="alert">
+    <h5 class="alert-heading">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>1️⃣ Etapa: Abertura de Workflows</strong>
+    </h5>
+    <p class="mb-2">
+        Esta é a <strong>primeira etapa</strong> do fluxo de gestão de vulnerabilidades. 
+        Aqui você visualiza todas as vulnerabilidades detectadas pelo DefectDojo e pode <strong>criar workflows de correção</strong>.
+    </p>
+    <hr>
+    <p class="mb-0">
+        <i class="fas fa-arrow-right me-2 text-success"></i>
+        <strong>Próximo passo:</strong> Após criar um workflow, ele será enviado para <strong>triagem</strong> em 
+        <a href="/fluxo-processo" class="alert-link">Fluxo de Processo</a>
+    </p>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+<!-- Submenu de Visualizações -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <i class="fas fa-table me-2"></i>Visualizações Disponíveis
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <a href="/vulnerabilidades" class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center">
+                    <i class="fas fa-list me-2"></i> Lista Completa de Vulnerabilidades
+                </a>
+            </div>
+            <div class="col-md-4 mb-2">
+                <a href="/vulnerabilidades/por-host-direct" class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center">
+                    <i class="fas fa-server me-2"></i> Vulnerabilidades por Host
+                </a>
+            </div>
+            <div class="col-md-4 mb-2">
+                <a href="/vulnerabilidades/por-endpoint-direct" class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center">
+                    <i class="fas fa-link me-2"></i> Vulnerabilidades por Endpoint
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<% if (erro) { %>
+    <div class="alert alert-danger" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+    </div>
+<% } %>
+
+<!-- Formulário de Filtros -->
+<form method="GET" action="/vulnerabilidades" class="mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label for="search" class="form-label">Buscar por Título</label>
+            <input type="text" class="form-control form-control-sm" id="search" name="search" value="<%= filtros.search || '' %>">
+        </div>
+        <div class="col-md-3">
+            <label for="host_ip" class="form-label">Buscar por Host/IP</label>
+            <input type="text" class="form-control form-control-sm" id="host_ip" name="host_ip" value="<%= filtros.host_ip || '' %>">
+        </div>
+        <div class="col-md-2">
+            <label for="severity" class="form-label">Severidade</label>
+            <select class="form-select form-select-sm" id="severity" name="severity">
+                <option value="" <%= !filtros.severity ? 'selected' : '' %>>Todas</option>
+                <option value="Critical" <%= filtros.severity === 'Critical' ? 'selected' : '' %>>Crítica</option>
+                <option value="High" <%= filtros.severity === 'High' ? 'selected' : '' %>>Alta</option>
+                <option value="Medium" <%= filtros.severity === 'Medium' ? 'selected' : '' %>>Média</option>
+                <option value="Low" <%= filtros.severity === 'Low' ? 'selected' : '' %>>Baixa</option>
+                <option value="Info" <%= filtros.severity === 'Info' ? 'selected' : '' %>>Informativa</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="status" class="form-label">Status</label>
+            <select class="form-select form-select-sm" id="status" name="status">
+                <option value="" <%= !filtros.status ? 'selected' : '' %>>Todos</option>
+                <option value="active=true&is_mitigated=false&risk_accepted=false" <%= filtros.status === 'active=true&is_mitigated=false&risk_accepted=false' ? 'selected' : '' %>>Aberta</option>
+                <option value="is_mitigated=true" <%= filtros.status === 'is_mitigated=true' ? 'selected' : '' %>>Mitigada</option>
+                <option value="risk_accepted=true" <%= filtros.status === 'risk_accepted=true' ? 'selected' : '' %>>Aceita</option>
+                <option value="active=false" <%= filtros.status === 'active=false' ? 'selected' : '' %>>Fechada</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="limit" class="form-label">Itens por página</label>
+            <select class="form-select form-select-sm" id="limit" name="limit">
+                <option value="25" <%= filtros.limit == 25 ? 'selected' : '' %>>25</option>
+                <option value="50" <%= filtros.limit == 50 ? 'selected' : '' %>>50</option>
+                <option value="100" <%= (!filtros.limit || filtros.limit == 100) ? 'selected' : '' %>>100</option>
+                <option value="250" <%= filtros.limit == 250 ? 'selected' : '' %>>250</option>
+            </select>
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+            <a href="/vulnerabilidades" class="btn btn-secondary btn-sm">Limpar</a>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-sm table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Severidade</th>
+                <th>Status</th>
+                <th>Produto</th>
+                <th>Data Identificação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (vulnerabilidades && vulnerabilidades.length > 0) { %>
+                <% vulnerabilidades.forEach(vuln => { %>
+                    <tr>
+                        <td><%= vuln.id %></td>
+                        <td><%= vuln.title %></td>
+                        <td>
+                            <% 
+                            let severityClass = 'secondary';
+                            if (vuln.severity === 'Critical') severityClass = 'danger';
+                            else if (vuln.severity === 'High') severityClass = 'warning';
+                            else if (vuln.severity === 'Medium') severityClass = 'info';
+                            else if (vuln.severity === 'Low') severityClass = 'success';
+                            %>
+                            <span class="badge bg-<%= severityClass %>"><%= vuln.severity %></span>
+                        </td>
+                        <td>
+                            <% 
+                            let statusText = 'Desconhecido';
+                            let statusClass = 'secondary';
+                            if (!vuln.active) { statusText = 'Fechada'; statusClass = 'success'; }
+                            else if (vuln.is_mitigated) { statusText = 'Mitigada'; statusClass = 'info'; }
+                            else if (vuln.risk_accepted) { statusText = 'Aceita'; statusClass = 'warning'; }
+                            else if (vuln.active) { statusText = 'Aberta'; statusClass = 'danger'; }
+                            %>
+                            <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+                        </td>
+                        <td><%= vuln.test?.engagement?.product?.name || 'N/A' %></td>
+                        <td><%= vuln.date ? new Date(vuln.date).toLocaleDateString("pt-BR") : 'N/A' %></td>
+                        <td>
+                            <a href="/vulnerabilidades/<%= vuln.id %>" class="btn btn-sm btn-outline-primary" title="Detalhes">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <% if (vuln.active && !vuln.is_mitigated && !vuln.risk_accepted) { %>
+                            <button class="btn btn-sm btn-success" onclick="criarWorkflow(<%= vuln.id %>, '<%= vuln.title.replace(/'/g, "\\'") %>', '<%= vuln.severity %>')" title="Criar Workflow de Correção">
+                                <i class="fas fa-rocket"></i> Criar Workflow
+                            </button>
+                            <% } %>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } else { %>
+                <tr>
+                    <td colspan="7" class="text-center">Nenhuma vulnerabilidade encontrada com os filtros aplicados.</td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Paginação -->
+<% if (total && total > 0 && filtros.limit) { %>
+    <% const totalPages = Math.ceil(total / filtros.limit); %>
+    <% const currentPage = Math.floor((filtros.offset || 0) / filtros.limit) + 1; %>
+    <nav aria-label="Paginação de vulnerabilidades">
+        <ul class="pagination pagination-sm justify-content-center">
+            <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+                <a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: (currentPage - 2) * filtros.limit}).toString() %>">Anterior</a>
+            </li>
+            <% 
+            const maxPagesToShow = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+            if (endPage - startPage + 1 < maxPagesToShow) {
+                startPage = Math.max(1, endPage - maxPagesToShow + 1);
+            }
+            %>
+            <% if (startPage > 1) { %>
+                <li class="page-item"><a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: 0}).toString() %>">1</a></li>
+                <% if (startPage > 2) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+            <% } %>
+            <% for (let i = startPage; i <= endPage; i++) { %>
+                <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                    <a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: (i - 1) * filtros.limit}).toString() %>"><%= i %></a>
+                </li>
+            <% } %>
+            <% if (endPage < totalPages) { %>
+                <% if (endPage < totalPages - 1) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                <li class="page-item"><a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: (totalPages - 1) * filtros.limit}).toString() %>"><%= totalPages %></a></li>
+            <% } %>
+            <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+                <a class="page-link" href="?<%= new URLSearchParams({...filtros, offset: currentPage * filtros.limit}).toString() %>">Próxima</a>
+            </li>
+        </ul>
+    </nav>
+    <p class="text-center text-muted small">Exibindo <%= vulnerabilidades.length %> de <%= total %> vulnerabilidades.</p>
+<% } %>
+
+<script>
+// Função para iniciar workflow de correção de vulnerabilidade
+async function iniciarWorkflow(vulnerabilidadeId) {
+try {
+    console.log('[Frontend] Iniciando workflow para vulnerabilidade:', vulnerabilidadeId);
+    // Confirmar ação com o usuário
+    if (!confirm('Deseja iniciar o workflow de correção para esta vulnerabilidade?')) {
+        console.log('[Frontend] Usuário cancelou a ação');
+        return;
+    }
+    // Mostrar indicador de carregamento
+    const button = event.target.closest('button');
+    const originalHTML = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    button.disabled = true;
+    console.log('[Frontend] Enviando requisição para /api/workflows');
+    // Fazer requisição para iniciar workflow
+    const response = await fetch('/api/workflows', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            vulnerabilidadeId: vulnerabilidadeId,
+            hostId: vulnerabilidadeId,
+            hostName: 'Host não especificado',
+            vulnerabilidadeNome: `Vulnerabilidade ${vulnerabilidadeId}`,
+            severidade: 'Medium',
+            prioridade: 3
+        })
+    });
+    console.log('[Frontend] Resposta recebida:', response.status, response.statusText);
+    const data = await response.json();
+    console.log('[Frontend] Dados da resposta:', data);
+    if (data.sucesso) {
+        alert('Workflow iniciado com sucesso! ID: ' + data.workflowId);
+        location.reload();
+    } else {
+        alert('Erro ao iniciar workflow: ' + data.erro);
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+    }
+} catch (error) {
+    console.error('[Frontend] Erro ao iniciar workflow:', error);
+    alert('Erro ao conectar com o servidor');
+    const button = event.target.closest('button');
+    button.innerHTML = '<i class="fas fa-play"></i>';
+    button.disabled = false;
+}
+}
+</script>
+
+<!-- Modal: Criar Workflow -->
+<div class="modal fade" id="modalCriarWorkflow" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-rocket me-2"></i>
+                    Criar Workflow de Correção
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Ao criar o workflow, a vulnerabilidade será enviada para <strong>triagem</strong> e poderá ser atribuída a uma equipe.
+                </div>
+                
+                <h6 class="mb-3">Dados da Vulnerabilidade:</h6>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>ID DefectDojo:</strong></label>
+                        <p id="modal-vuln-id" class="form-control-plaintext">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Severidade:</strong></label>
+                        <p id="modal-vuln-severity" class="form-control-plaintext">-</p>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label"><strong>Título:</strong></label>
+                    <p id="modal-vuln-title" class="form-control-plaintext">-</p>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="workflow-observacao" class="form-label">Observações Iniciais (Opcional):</label>
+                    <textarea class="form-control" id="workflow-observacao" rows="3" placeholder="Adicione observações sobre esta vulnerabilidade..."></textarea>
+                </div>
+                
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="workflow-notificar" checked>
+                    <label class="form-check-label" for="workflow-notificar">
+                        Notificar equipe ETIR sobre novo workflow
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-success" onclick="confirmarCriacaoWorkflow()">
+                    <i class="fas fa-check me-2"></i>Criar Workflow
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Ajuda -->
+<div class="modal fade" id="modalAjudaVuln" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Como Usar Esta Página
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6><i class="fas fa-bullseye me-2 text-primary"></i>Objetivo</h6>
+                <p>
+                    Esta página lista todas as <strong>vulnerabilidades detectadas pelo DefectDojo</strong>. 
+                    É aqui que você <strong>inicia o processo de correção</strong> criando workflows.
+                </p>
+                
+                <hr>
+                
+                <h6><i class="fas fa-tasks me-2 text-success"></i>O que você pode fazer aqui:</h6>
+                <ul>
+                    <li><strong>Visualizar vulnerabilidades:</strong> Veja todas as vulnerabilidades com seus detalhes</li>
+                    <li><strong>Filtrar:</strong> Use os filtros para encontrar vulnerabilidades específicas</li>
+                    <li><strong>Criar Workflow:</strong> Clique no botão <span class="badge bg-success"><i class="fas fa-rocket"></i> Criar Workflow</span> para iniciar o processo de correção</li>
+                    <li><strong>Ver Detalhes:</strong> Clique no ícone <i class="fas fa-eye"></i> para ver informações completas</li>
+                </ul>
+                
+                <hr>
+                
+                <h6><i class="fas fa-route me-2 text-warning"></i>Fluxo do Processo:</h6>
+                <ol>
+                    <li><strong>1️⃣ Vulnerabilidades (você está aqui)</strong> → Criar workflow</li>
+                    <li><strong>2️⃣ Fluxo de Processo</strong> → Atribuir para equipe</li>
+                    <li><strong>3️⃣ Gestão de Vulnerabilidades</strong> → Acompanhar progress</li>
+                </ol>
+                
+                <hr>
+                
+                <h6><i class="fas fa-lightbulb me-2 text-warning"></i>Dicas:</h6>
+                <ul>
+                    <li>Priorize vulnerabilidades <span class="badge bg-danger">Críticas</span> e <span class="badge bg-warning">Altas</span></li>
+                    <li>Crie workflows apenas para vulnerabilidades <span class="badge bg-danger">Abertas</span></li>
+                    <li>Use os filtros para trabalhar por severidade ou host</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+                    <i class="fas fa-check me-2"></i>Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let workflowVulnId = null;
+
+function criarWorkflow(vulnId, vulnTitle, vulnSeverity) {
+    workflowVulnId = vulnId;
+    
+    // Preencher modal
+    document.getElementById('modal-vuln-id').textContent = vulnId;
+    document.getElementById('modal-vuln-title').textContent = vulnTitle;
+    
+    // Badge de severidade
+    let severityClass = 'secondary';
+    if (vulnSeverity === 'Critical') severityClass = 'danger';
+    else if (vulnSeverity === 'High') severityClass = 'warning';
+    else if (vulnSeverity === 'Medium') severityClass = 'info';
+    else if (vulnSeverity === 'Low') severityClass = 'success';
+    
+    document.getElementById('modal-vuln-severity').innerHTML = 
+        `<span class="badge bg-${severityClass}">${vulnSeverity}</span>`;
+    
+    // Abrir modal
+    const modal = new bootstrap.Modal(document.getElementById('modalCriarWorkflow'));
+    modal.show();
+}
+
+async function confirmarCriacaoWorkflow() {
+    const observacao = document.getElementById('workflow-observacao').value;
+    const notificar = document.getElementById('workflow-notificar').checked;
+    
+    console.log('[CRIAR WORKFLOW] Vulnerabilidade ID:', workflowVulnId);
+    console.log('[CRIAR WORKFLOW] Observação:', observacao);
+    console.log('[CRIAR WORKFLOW] Notificar:', notificar);
+    
+    try {
+        const response = await fetch('/api/workflows/criar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                tipo: 'vulnerabilidade',
+                vulnerabilidadeId: workflowVulnId,
+                observacoes: observacao,
+                prioridade: 3
+            })
+        });
+        
+        console.log('[CRIAR WORKFLOW] Status da resposta:', response.status);
+        
+        const data = await response.json();
+        
+        console.log('[CRIAR WORKFLOW] Resposta:', data);
+        
+        if (data.sucesso) {
+            const mensagem = data.mensagem || 'Workflow criado com sucesso!';
+            alert('✅ ' + mensagem + '\n\nO workflow foi enviado para triagem.');
+            
+            // Fechar modal
+            bootstrap.Modal.getInstance(document.getElementById('modalCriarWorkflow')).hide();
+            
+            // Redirecionar para fluxo-processo
+            if (confirm('Deseja ir para a página de Fluxo de Processo para atribuir o workflow?')) {
+                window.location.href = '/fluxo-processo';
+            } else {
+                // Recarregar página
+                location.reload();
+            }
+        } else {
+            const erro = data.erro || data.mensagem || 'Erro desconhecido';
+            alert('❌ Erro ao criar workflow: ' + erro);
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        alert('❌ Erro ao criar workflow: ' + error.message);
+    }
+}
+</script>
+
+<%- include("partials/footer") %>
+

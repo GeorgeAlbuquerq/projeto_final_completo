@@ -1,0 +1,78 @@
+<%- include("partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Gerador de Relatórios</h1>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+
+    <p class="lead">Selecione o tipo de relatório que deseja gerar:</p>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-file-alt me-2"></i> Relatório de Vulnerabilidades por Produto</h5>
+                    <p class="card-text">Gera uma lista detalhada de vulnerabilidades para um produto específico, com opções de filtro por severidade, status e período.</p>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="/relatorios/vulnerabilidades-produto" class="btn btn-primary">Gerar Relatório</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-pie me-2"></i> Resumo de Engajamento</h5>
+                    <p class="card-text">Mostra um resumo das vulnerabilidades (contagem por severidade e status) para um engajamento específico.</p>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="/relatorios/resumo-engajamento" class="btn btn-primary">Gerar Relatório</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line me-2"></i> Vulnerabilidades Abertas por Severidade</h5>
+                    <p class="card-text">Exibe um gráfico e uma tabela mostrando a contagem de vulnerabilidades ativas (não mitigadas, não aceitas) agrupadas por severidade.</p>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="/relatorios/abertas-severidade" class="btn btn-primary">Gerar Relatório</a>
+                </div>
+            </div>
+        </div>
+
+<!-- EJS Comment Removed -->
+        <!-- 
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-calendar-alt me-2"></i> Relatório Temporal</h5>
+                    <p class="card-text">Mostra a evolução das vulnerabilidades (criadas vs fechadas) ao longo do tempo.</p>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="#" class="btn btn-secondary disabled">Em Breve</a>
+                </div>
+            </div>
+        </div>
+        -->
+
+    </div>
+
+</div>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+

@@ -1,0 +1,131 @@
+/**
+ * CSS para Hero Section na Tela de Login
+ * Positivo S+ Cybersecurity
+ */
+
+/* Container da página de login */
+.login-page {
+    display: flex;
+    min-height: 100vh;
+    background: #f5f5f5;
+}
+
+/* Seção Hero (lado esquerdo) */
+.login-hero-section {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: none; /* Oculto em mobile */
+}
+
+.login-hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.login-hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(139, 44, 139, 0.9) 0%, rgba(199, 44, 139, 0.85) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem;
+    text-align: center;
+}
+
+.login-hero-title {
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.login-hero-text {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 1.25rem;
+    line-height: 1.6;
+    max-width: 500px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Container do formulário (lado direito) */
+.login-form-container {
+    flex: 0 0 450px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem;
+    background: white;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsividade */
+@media (min-width: 992px) {
+    .login-hero-section {
+        display: block;
+    }
+}
+
+@media (max-width: 991px) {
+    .login-page {
+        flex-direction: column;
+    }
+    
+    .login-form-container {
+        flex: 1;
+        max-width: 100%;
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .login-form-container {
+        padding: 1.5rem;
+    }
+    
+    .login-hero-title {
+        font-size: 1.75rem;
+    }
+    
+    .login-hero-text {
+        font-size: 1rem;
+    }
+}
+
+/* Animações */
+.login-hero-section {
+    animation: fadeIn 0.8s ease-in;
+}
+
+.login-form-container {
+    animation: slideInRight 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+

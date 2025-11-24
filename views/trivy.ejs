@@ -1,0 +1,85 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Trivy - Scan de Imagens de Contêiner</h1>
+    </div>
+
+    <% if (erro && erro.length > 0) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Erro:</strong> <%= erro %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (success && success.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Sucesso:</strong> <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <div class="card">
+        <div class="card-header">
+            Iniciar Novo Scan e Importar para DefectDojo
+        </div>
+        <div class="card-body">
+            <form action="/trivy/scan-image" method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="imageName" class="form-label">Nome da Imagem <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="imageName" name="imageName" placeholder="ex: alpine:latest, ubuntu:22.04" required>
+                        <small class="form-text text-muted">Nome completo da imagem (incluindo tag) a ser escaneada.</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="engagementId" class="form-label">Importar para Engagement <span class="text-danger">*</span></label>
+                        <select class="form-select" id="engagementId" name="engagementId" required>
+                            <option value="" disabled selected>Selecione um Engagement Ativo</option>
+                            <% if (engagements && engagements.length > 0) { %>
+                                <% engagements.forEach(eng => { %>
+                                    <option value="<%= eng.id %>"><%= eng.name %> (Produto: <%= eng.product_name || eng.product?.name || 'N/A' %>)</option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>Nenhum engagement ativo encontrado no DefectDojo</option>
+                            <% } %>
+                        </select>
+                        <small class="form-text text-muted">O relatório do scan será importado para este engagement no DefectDojo.</small>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="severity" class="form-label">Severidades a Reportar</label>
+                        <input type="text" class="form-control" id="severity" name="severity" placeholder="UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL">
+                        <small class="form-text text-muted">Opcional. Lista separada por vírgulas (ex: HIGH,CRITICAL). Padrão: todas.</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check form-switch mt-4 pt-2">
+                            <input class="form-check-input" type="checkbox" id="ignoreUnfixed" name="ignoreUnfixed">
+                            <label class="form-check-label" for="ignoreUnfixed">Ignorar Vulnerabilidades Sem Correção</label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-play me-2"></i>Iniciar Scan e Importar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<!-- EJS Comment Removed -->
+
+</div>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>

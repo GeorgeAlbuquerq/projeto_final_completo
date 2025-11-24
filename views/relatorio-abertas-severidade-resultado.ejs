@@ -1,0 +1,117 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Resultado: Vulnerabilidades Abertas por Severidade</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/relatorios" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="fas fa-arrow-left me-1"></i> Voltar para Tipos de Relatório
+            </a>
+<!-- EJS Comment Removed -->
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } else if (resumo) { %>
+        
+        <p class="lead">Este relatório mostra a contagem de vulnerabilidades atualmente ativas (não mitigadas, não aceitas como risco) agrupadas por severidade.</p>
+
+        <h3 class="h4">Resumo Geral</h3>
+        <p class="text-muted">Total de vulnerabilidades abertas encontradas: <%= resumo.total %></p>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">Contagem por Severidade</div>
+                    <div class="card-body">
+                        <% if (resumo.porSeveridade && Object.keys(resumo.porSeveridade).length > 0) { %>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Severidade</th>
+                                        <th>Contagem</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% 
+                                    const severitiesOrder = ["Critical", "High", "Medium", "Low", "Info"];
+                                    severitiesOrder.forEach(severity => {
+                                        const count = resumo.porSeveridade[severity] || 0;
+                                        if (count > 0 || resumo.porSeveridade.hasOwnProperty(severity)) { // Mostrar mesmo se for 0 se a chave existir
+                                            let severityClass = "secondary";
+                                            if (severity === "Critical") severityClass = "danger";
+                                            else if (severity === "High") severityClass = "warning";
+                                            else if (severity === "Medium") severityClass = "info";
+                                            else if (severity === "Low") severityClass = "success";
+                                    %>
+                                        <tr>
+                                            <td><span class="badge bg-<%= severityClass %>"><%= severity %></span></td>
+                                            <td><%= count %></td>
+                                        </tr>
+                                    <% 
+                                        }
+                                    })
+                                    %>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>Total</th>
+                                        <th><%= resumo.total %></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        <% } else { %>
+                            <p class="text-muted">Nenhuma vulnerabilidade aberta encontrada.</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+<!-- EJS Comment Removed -->
+                <div class="card mb-4">
+                    <div class="card-header">Gráfico (Visualização)</div>
+                    <div class="card-body text-center">
+                        <p class="text-muted">[Gráfico de barras pode ser implementado aqui usando Chart.js ou similar]</p>
+                        <% if (resumo.porSeveridade && resumo.total > 0) { %>
+                            <% 
+                            const maxCount = Math.max(...Object.values(resumo.porSeveridade));
+                            const severitiesOrder = ["Critical", "High", "Medium", "Low", "Info"];
+                            %>
+                            <div style="border: 1px solid #ccc; padding: 10px;">
+                            <% severitiesOrder.forEach(severity => { 
+                                const count = resumo.porSeveridade[severity] || 0;
+                                const percentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
+                                let severityClass = "secondary";
+                                if (severity === "Critical") severityClass = "danger";
+                                else if (severity === "High") severityClass = "warning";
+                                else if (severity === "Medium") severityClass = "info";
+                                else if (severity === "Low") severityClass = "success";
+                            %>
+                                <div class="d-flex align-items-center mb-1">
+                                    <div style="width: 80px;"><span class="badge bg-<%= severityClass %>"><%= severity %></span></div>
+                                    <div class="progress flex-grow-1" style="height: 20px;">
+                                        <div class="progress-bar bg-<%= severityClass %>" role="progressbar" style="width: <%= percentage %>%;" aria-valuenow="<%= count %>" aria-valuemin="0" aria-valuemax="<%= maxCount %>">
+                                            <%= count %>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                            </div>
+                        <% } else { %>
+                             <p class="text-muted">Sem dados para exibir gráfico.</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <% } else { %>
+        <p>Nenhum dado de resumo para exibir.</p>
+    <% } %>
+</div>
+
+<%- include("partials/footer") %>
+

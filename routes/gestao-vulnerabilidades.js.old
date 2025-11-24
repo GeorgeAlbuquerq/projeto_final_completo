@@ -1,0 +1,396 @@
+const express = require('express');
+const router = express.Router();
+const defectDojoAPI = require('../config/defectdojo');
+const relatorioService = require('../services/RelatorioExecutivoService');
+const emailService = require('../services/EmailService');
+
+// Middleware de autenticação
+const { isAuthenticated } = require('../middlewares/auth');
+
+/**
+ * View principal
+ */
+router.get('/', isAuthenticated, (req, res) => {
+    res.render('gestao-vulnerabilidades', {
+        title: 'Gestão de Vulnerabilidades',
+        activePage: 'gestao-vulnerabilidades',
+        user: req.session.user
+    });
+});
+
+/**
+ * API: Estatísticas de vulnerabilidades
+ * GET /gestao-vulnerabilidades/api/stats
+ */
+router.get('/api/stats', isAuthenticated, async (req, res) => {
+    const startTime = Date.now();
+    console.log('[GESTAO-VULN-API] Iniciando busca de estatísticas');
+    
+    try {
+        // Buscar vulnerabilidades do DefectDojo
+        console.log('[GESTAO-VULN-API] Chamando DefectDojo API');
+        const response = await defectDojoAPI.getVulnerabilidades({ 
+            active: true, 
+            limit: 5000 
+        });
+        
+        const vulnerabilidades = response.results || [];
+        
+        console.log(`[GESTAO-VULN-API] DefectDojo retornou ${vulnerabilidades.length} vulnerabilidades`);
+        
+        // Calcular estatísticas
+        const stats = {
+            total: vulnerabilidades.length,
+            critica: 0,
+            alta: 0,
+            media: 0,
+            baixa: 0,
+            info: 0,
+            ativas: 0,
+            mitigadas: 0,
+            falsoPositivo: 0,
+            sla_no_prazo: 0,
+            sla_proximo: 0,
+            sla_vencido: 0,
+            status_aberta: 0,
+            status_em_correcao: 0,
+            status_validada: 0,
+            status_fechada: 0
+        };
+        
+        vulnerabilidades.forEach(vuln => {
+            // Contar por severidade
+            const severity = (vuln.severity || '').toLowerCase();
+            if (severity === 'critical') stats.critica++;
+            else if (severity === 'high') stats.alta++;
+            else if (severity === 'medium') stats.media++;
+            else if (severity === 'low') stats.baixa++;
+            else if (severity === 'info' || severity === 'informational') stats.info++;
+            
+            // Contar por status
+            if (vuln.active) stats.ativas++;
+            if (vuln.mitigated) stats.mitigadas++;
+            if (vuln.false_p) stats.falsoPositivo++;
+            
+            // Calcular SLA (simplificado - baseado na data de criação)
+            const dataEncontrada = new Date(vuln.date || vuln.created);
+            const hoje = new Date();
+            const diasDecorridos = Math.floor((hoje - dataEncontrada) / (1000 * 60 * 60 * 24));
+            
+            let slaLimite = 180; // Padrão: baixa
+            if (severity === 'critical') slaLimite = 7;
+            else if (severity === 'high') slaLimite = 30;
+            else if (severity === 'medium') slaLimite = 90;
+            
+            const diasRestantes = slaLimite - diasDecorridos;
+            
+            if (diasRestantes > 7) {
+                stats.sla_no_prazo++;
+            } else if (diasRestantes >= 0) {
+                stats.sla_proximo++;
+            } else {
+                stats.sla_vencido++;
+            }
+            
+            // Contar por status (simplificado)
+            if (vuln.mitigated) {
+                stats.status_fechada++;
+            } else if (vuln.under_review) {
+                stats.status_validada++;
+            } else if (vuln.active && !vuln.verified) {
+                stats.status_aberta++;
+            } else if (vuln.active) {
+                stats.status_em_correcao++;
+            }
+        });
+        
+        const duration = Date.now() - startTime;
+        console.log(`[GESTAO-VULN-API] Estatísticas calculadas em ${duration}ms:`, stats);
+        
+        res.json(stats);
+        
+    } catch (error) {
+        console.error('[GESTAO-VULN-API] ERRO ao buscar estatísticas:', error.message);
+        console.error('[GESTAO-VULN-API] Stack:', error.stack);
+        
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao buscar estatísticas de vulnerabilidades',
+            erro: error.message
+        });
+    }
+});
+
+/**
+ * API: Lista de vulnerabilidades com filtros e paginação
+ * GET /gestao-vulnerabilidades/api/list
+ */
+router.get('/api/list', isAuthenticated, async (req, res) => {
+    const startTime = Date.now();
+    console.log('[GESTAO-VULN-API] Iniciando listagem de vulnerabilidades');
+    console.log('[GESTAO-VULN-API] Query params:', req.query);
+    
+    try {
+        // Parâmetros de paginação
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 20;
+        const offset = (page - 1) * limit;
+        
+        // Parâmetros de filtro
+        const filtros = {};
+        if (req.query.severidade) filtros.severity = req.query.severidade;
+        if (req.query.ativo !== undefined) filtros.active = req.query.ativo === 'true';
+        if (req.query.mitigado !== undefined) filtros.mitigated = req.query.mitigado === 'true';
+        if (req.query.busca) filtros.title__icontains = req.query.busca;
+        if (req.query.servidor) filtros.endpoints__host__icontains = req.query.servidor;
+        if (req.query.ip) filtros.endpoints__host__icontains = req.query.ip;
+        
+        console.log('[GESTAO-VULN-API] Filtros aplicados:', filtros);
+        
+        // Buscar vulnerabilidades do DefectDojo
+        console.log('[GESTAO-VULN-API] Chamando DefectDojo API');
+        
+        // Preparar parâmetros - active: true por padrão, mas pode ser sobrescrito por filtros
+        const params = {
+            active: true,
+            limit: 5000,
+            ...filtros  // Filtros depois para sobrescrever defaults se necessário
+        };
+        
+        console.log('[GESTAO-VULN-API] Parâmetros finais:', params);
+        
+        const response = await defectDojoAPI.getVulnerabilidades(params);
+        
+        const allVulnerabilidades = response.results || [];
+        
+        console.log(`[GESTAO-VULN-API] DefectDojo retornou ${allVulnerabilidades.length} vulnerabilidades`);
+        
+        // Aplicar paginação
+        const total = allVulnerabilidades.length;
+        const vulnerabilidades = allVulnerabilidades.slice(offset, offset + limit);
+        
+        const resultado = {
+            vulnerabilidades: vulnerabilidades.map(v => {
+                // Calcular SLA
+                const severity = (v.severity || '').toLowerCase();
+                let slaLimite = 180;
+                if (severity === 'critical') slaLimite = 7;
+                else if (severity === 'high') slaLimite = 30;
+                else if (severity === 'medium') slaLimite = 90;
+                
+                const dataEncontrada = new Date(v.date || v.created);
+                const hoje = new Date();
+                const diasDecorridos = Math.floor((hoje - dataEncontrada) / (1000 * 60 * 60 * 24));
+                const diasRestantes = slaLimite - diasDecorridos;
+                
+                // Determinar status
+                let status = 'Aberta';
+                if (v.mitigated) status = 'Fechada';
+                else if (v.under_review) status = 'Em Validação';
+                else if (v.verified) status = 'Em Correção';
+                
+                return {
+                    id: v.id,
+                    titulo: v.title || 'Sem título',
+                    severidade: v.severity || 'Info',
+                    cvss: v.cvssv3_score || v.cvssv3 || 'N/A',
+                    cve: v.cve || '-',
+                    sistema: v.test?.engagement?.product?.name || 'N/A',
+                    status: status,
+                    mitigada: v.mitigated || false,
+                    data: v.date || v.created,
+                    descricao: v.description || '',
+                    diasRestantes: diasRestantes,
+                    slaLimite: slaLimite,
+                    responsavel: v.reporter?.username || '-'
+                };
+            }),
+            total: total,
+            pagina: page,
+            total_paginas: Math.ceil(total / limit),
+            limite: limit
+        };
+        
+        const duration = Date.now() - startTime;
+        console.log(`[GESTAO-VULN-API] Lista retornada em ${duration}ms: ${vulnerabilidades.length} de ${total} vulnerabilidades`);
+        
+        res.json(resultado);
+        
+    } catch (error) {
+        console.error('[GESTAO-VULN-API] ERRO ao listar vulnerabilidades:', error.message);
+        console.error('[GESTAO-VULN-API] Stack:', error.stack);
+        
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao listar vulnerabilidades',
+            erro: error.message
+        });
+    }
+});
+
+/**
+ * API: Detalhes de uma vulnerabilidade
+ * GET /gestao-vulnerabilidades/api/:id
+ */
+router.get('/api/:id', isAuthenticated, async (req, res) => {
+    const startTime = Date.now();
+    const id = req.params.id;
+    console.log(`[GESTAO-VULN-API] Buscando vulnerabilidade ${id}`);
+    
+    try {
+        const response = await defectDojoAPI.getVulnerabilidades({ id: id, limit: 1 });
+        const vulnerabilidade = response.results && response.results[0] ? response.results[0] : null;
+        
+        if (!vulnerabilidade) {
+            return res.status(404).json({
+                sucesso: false,
+                mensagem: 'Vulnerabilidade não encontrada'
+            });
+        }
+        
+        const duration = Date.now() - startTime;
+        console.log(`[GESTAO-VULN-API] Vulnerabilidade encontrada em ${duration}ms`);
+        
+        res.json(vulnerabilidade);
+        
+    } catch (error) {
+        console.error(`[GESTAO-VULN-API] ERRO ao buscar vulnerabilidade ${id}:`, error.message);
+        
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao buscar detalhes da vulnerabilidade',
+            erro: error.message
+        });
+    }
+});
+
+/**
+ * API: Sincronizar com DefectDojo
+ * POST /gestao-vulnerabilidades/api/sincronizar
+ */
+router.post('/api/sincronizar', isAuthenticated, async (req, res) => {
+    const startTime = Date.now();
+    console.log('[GESTAO-VULN-API] Iniciando sincronização com DefectDojo');
+    
+    try {
+        // Buscar todas as vulnerabilidades ativas
+        console.log('[GESTAO-VULN-API] Buscando vulnerabilidades ativas');
+        const response = await defectDojoAPI.getVulnerabilidades({ 
+            active: true, 
+            limit: 5000 
+        });
+        
+        const vulnerabilidades = response.results || [];
+        
+        const duration = Date.now() - startTime;
+        console.log(`[GESTAO-VULN-API] Sincronização concluída em ${duration}ms: ${vulnerabilidades.length} vulnerabilidades`);
+        
+        res.json({
+            sucesso: true,
+            total: vulnerabilidades.length,
+            mensagem: `${vulnerabilidades.length} vulnerabilidades sincronizadas com sucesso`,
+            duracao: `${duration}ms`
+        });
+        
+    } catch (error) {
+        console.error('[GESTAO-VULN-API] ERRO ao sincronizar:', error.message);
+        console.error('[GESTAO-VULN-API] Stack:', error.stack);
+        
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao sincronizar com DefectDojo',
+            erro: error.message
+        });
+    }
+});
+
+/**
+ * API: Gerar relatório executivo em PDF e enviar por email
+ * POST /gestao-vulnerabilidades/api/relatorio
+ */
+router.post('/api/relatorio', isAuthenticated, async (req, res) => {
+    console.log('[GESTAO-VULN-API] Iniciando geração de relatório');
+    console.log('[GESTAO-VULN-API] Usuário:', req.session.user.username);
+    console.log('[GESTAO-VULN-API] Body:', req.body);
+    
+    try {
+        const { email, enviarEmail } = req.body;
+        
+        // Gerar relatório PDF
+        console.log('[GESTAO-VULN-API] Gerando PDF...');
+        const pdfPath = await relatorioService.gerarRelatorio();
+        
+        console.log('[GESTAO-VULN-API] PDF gerado:', pdfPath);
+        
+        // Se solicitado envio por email
+        let emailResult = null;
+        if (enviarEmail && email) {
+            console.log('[GESTAO-VULN-API] Enviando email para:', email);
+            
+            emailResult = await emailService.enviarRelatorio({
+                para: email,
+                assunto: 'Relatório Executivo de Vulnerabilidades',
+                pdfPath: pdfPath
+            });
+            
+            console.log('[GESTAO-VULN-API] Resultado do envio:', emailResult);
+        }
+        
+        // Retornar resposta
+        res.json({
+            sucesso: true,
+            mensagem: enviarEmail && email 
+                ? (emailResult.sucesso ? 'Relatório gerado e enviado por email com sucesso' : 'Relatório gerado, mas houve erro ao enviar email')
+                : 'Relatório gerado com sucesso',
+            pdfPath: pdfPath,
+            emailEnviado: emailResult ? emailResult.sucesso : false,
+            emailDetalhes: emailResult
+        });
+        
+    } catch (error) {
+        console.error('[GESTAO-VULN-API] ERRO ao gerar relatório:', error.message);
+        console.error('[GESTAO-VULN-API] Stack:', error.stack);
+        
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao gerar relatório',
+            erro: error.message
+        });
+    }
+});
+
+/**
+ * API: Download de relatório PDF
+ * GET /gestao-vulnerabilidades/api/relatorio/download/:filename
+ */
+router.get('/api/relatorio/download/:filename', isAuthenticated, (req, res) => {
+    const path = require('path');
+    const fs = require('fs');
+    
+    const filename = req.params.filename;
+    const filepath = path.join(__dirname, '../reports', filename);
+    
+    console.log('[GESTAO-VULN-API] Download de relatório:', filepath);
+    
+    // Verificar se o arquivo existe
+    if (!fs.existsSync(filepath)) {
+        return res.status(404).json({
+            sucesso: false,
+            mensagem: 'Relatório não encontrado'
+        });
+    }
+    
+    // Enviar arquivo
+    res.download(filepath, filename, (err) => {
+        if (err) {
+            console.error('[GESTAO-VULN-API] Erro ao fazer download:', err);
+            res.status(500).json({
+                sucesso: false,
+                mensagem: 'Erro ao fazer download do relatório'
+            });
+        }
+    });
+});
+
+module.exports = router;
+

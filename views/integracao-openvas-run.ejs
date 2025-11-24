@@ -1,0 +1,87 @@
+<%- include("partials/header") %>
+
+<div class="container mt-4">
+    <h1 class="mb-4">Executar Scan OpenVAS/GVM</h1>
+
+    <%- include(\"../partials/messages\"); %>    <form action="/integracoes/openvas/run" method="POST">
+        <div class="mb-3">
+            <label for="taskName" class="form-label">Nome da Tarefa <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="taskName" name="taskName" placeholder="Scan semanal rede interna" required>
+            <div class="form-text">Um nome descritivo para esta tarefa de scan no GVM.</div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label for="targetId" class="form-label">UUID do Target <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="targetId" name="targetId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+                <div class="form-text">Obtenha o UUID do Target desejado no GVM.</div>
+                 <!-- TODO: Adicionar dropdown se a listagem for implementada -->
+            </div>
+            <div class="col-md-4">
+                <label for="configId" class="form-label">UUID da Configuração <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="configId" name="configId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+                <div class="form-text">UUID da Configuração de Scan (ex: Full and fast).</div>
+                 <!-- TODO: Adicionar dropdown se a listagem for implementada -->
+            </div>
+            <div class="col-md-4">
+                <label for="scannerId" class="form-label">UUID do Scanner <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="scannerId" name="scannerId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+                <div class="form-text">UUID do Scanner a ser usado (ex: OpenVAS Default).</div>
+                 <!-- TODO: Adicionar dropdown se a listagem for implementada -->
+            </div>
+        </div>
+
+        <hr>
+        <h5 class="mt-4 mb-3">Opções de Importação DefectDojo</h5>
+
+        <div class="mb-3">
+            <label for="engagementId" class="form-label">Engajamento DefectDojo <span class="text-danger">*</span></label>
+            <select class="form-select" id="engagementId" name="engagementId" required>
+                <option value="" disabled selected>Selecione um Engajamento</option>
+                <% if (typeof engagements !== "undefined" && engagements.length > 0) { %>
+                    <% engagements.forEach(engagement => { %>
+                        <option value="<%- engagement.id %>"><%- engagement.name %> (Produto: <%- engagement.product_name %>)</option>
+                    <% }) %>
+                <% } else { %>
+                    <option value="" disabled>Nenhum engajamento ativo encontrado</option>
+                <% } %>
+            </select>
+            <div class="form-text">Selecione o engajamento no DefectDojo onde o resultado do scan será importado.</div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="scanDate" class="form-label">Data do Scan (Opcional)</label>
+                <input type="date" class="form-control" id="scanDate" name="scanDate">
+                <div class="form-text">Data em que o scan foi realizado (padrão: data da importação).</div>
+            </div>
+            <div class="col-md-6">
+                <label for="tags" class="form-label">Tags (Opcional)</label>
+                <input type="text" class="form-control" id="tags" name="tags" placeholder="openvas, gvm, infra">
+                <div class="form-text">Tags separadas por vírgula a serem adicionadas ao teste no DefectDojo.</div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="active" name="active" checked>
+                    <label class="form-check-label" for="active">Marcar Findings como Ativos</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="verified" name="verified" checked>
+                    <label class="form-check-label" for="verified">Marcar Findings como Verificados</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Iniciar Scan e Importar</button>
+        <a href="/integracoes" class="btn btn-secondary">Cancelar</a>
+    </form>
+
+</div>
+
+<%- include("partials/footer") %>
+

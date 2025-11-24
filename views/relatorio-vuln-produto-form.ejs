@@ -1,0 +1,85 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Relatório de Vulnerabilidades por Produto</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/relatorios" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Voltar para Tipos de Relatório
+            </a>
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+    <% if (locals.errorMessage) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= locals.errorMessage %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <form method="POST" action="/relatorios/vulnerabilidades-produto">
+        <div class="card mb-4">
+            <div class="card-header">Selecione os Filtros</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="productId" class="form-label">Produto <span class="text-danger">*</span></label>
+                        <select class="form-select" id="productId" name="productId" required>
+                            <option value="" selected disabled>Selecione um produto...</option>
+                            <% if (produtos && produtos.length > 0) { %>
+                                <% produtos.forEach(produto => { %>
+                                    <option value="<%= produto.id %>" <%= (params && params.productId == produto.id) ? "selected" : "" %>><%= produto.name %></option>
+                                <% }) %>
+                            <% } else { %>
+                                <option value="" disabled>Nenhum produto encontrado no DefectDojo</option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="severity" class="form-label">Severidade Mínima</label>
+                        <select class="form-select" id="severity" name="severity">
+                            <option value="" <%= (!params || !params.severity) ? "selected" : "" %>>Todas</option>
+                            <option value="Info" <%= (params && params.severity === "Info") ? "selected" : "" %>>Informativa</option>
+                            <option value="Low" <%= (params && params.severity === "Low") ? "selected" : "" %>>Baixa</option>
+                            <option value="Medium" <%= (params && params.severity === "Medium") ? "selected" : "" %>>Média</option>
+                            <option value="High" <%= (params && params.severity === "High") ? "selected" : "" %>>Alta</option>
+                            <option value="Critical" <%= (params && params.severity === "Critical") ? "selected" : "" %>>Crítica</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="" <%= (!params || !params.status) ? "selected" : "" %>>Todos</option>
+                            <option value="active=true&is_mitigated=false&risk_accepted=false" <%= (params && params.status === "active=true&is_mitigated=false&risk_accepted=false") ? "selected" : "" %>>Aberta</option>
+                            <option value="is_mitigated=true" <%= (params && params.status === "is_mitigated=true") ? "selected" : "" %>>Mitigada</option>
+                            <option value="risk_accepted=true" <%= (params && params.status === "risk_accepted=true") ? "selected" : "" %>>Aceita</option>
+                            <option value="active=false" <%= (params && params.status === "active=false") ? "selected" : "" %>>Fechada</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="dataInicio" class="form-label">Data Início (Identificação)</label>
+                        <input type="date" class="form-control" id="dataInicio" name="dataInicio" value="<%= params?.dataInicio || "" %>">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="dataFim" class="form-label">Data Fim (Identificação)</label>
+                        <input type="date" class="form-control" id="dataFim" name="dataFim" value="<%= params?.dataFim || "" %>">
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <button type="submit" class="btn btn-primary">Gerar Relatório</button>
+            </div>
+        </div>
+    </form>
+
+<!-- EJS Comment Removed -->
+
+</div>
+
+<%- include("partials/footer") %>
+

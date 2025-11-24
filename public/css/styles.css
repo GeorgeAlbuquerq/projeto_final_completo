@@ -1,0 +1,342 @@
+/* Estilos Globais - Inspirado em Manus/Google */
+
+body {
+  font-family: var(--font-family-sans-serif);
+  font-size: var(--body-font-size);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--body-line-height);
+  color: var(--text-color);
+  background-color: var(--background-color);
+  margin: 0;
+  padding-top: 70px; /* Altura da navbar */
+  padding-bottom: 50px; /* Espaço para o footer flutuante */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container-fluid.page-wrapper {
+    padding-left: 0;
+    padding-right: 0;
+    display: flex;
+    flex-grow: 1;
+    width: 100%;
+    overflow-x: hidden; /* Prevenir scroll horizontal no wrapper principal */
+}
+
+/* Estilos da Página de Login */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--background-color);
+  padding-top: 0;
+  background-image: url('/images/logo_central_seguranca.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-blend-mode: overlay;
+}
+
+.login-form-container {
+  background-color: var(--card-background-color);
+  padding: 40px;
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--box-shadow);
+  max-width: 450px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  z-index: 10;
+  backdrop-filter: blur(5px);
+  background-color: rgba(var(--card-background-color-rgb, 255, 255, 255), 0.9);
+}
+
+/* Navbar */
+.navbar.fixed-top {
+  z-index: 1030;
+  background-color: var(--header-background-color);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--box-shadow-sm);
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  height: 70px;
+}
+
+.navbar-brand {
+    font-family: var(--heading-font-family);
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 1.25rem;
+}
+
+.navbar .nav-item .nav-link {
+    color: var(--text-color);
+}
+
+.navbar .nav-item .nav-link:hover {
+    color: var(--primary-color);
+}
+
+.navbar .dropdown-menu {
+    border-radius: var(--base-border-radius);
+    box-shadow: var(--box-shadow);
+    border: 1px solid var(--border-color);
+    background-color: var(--card-background-color);
+}
+
+.navbar .dropdown-item {
+    color: var(--text-color);
+}
+
+.navbar .dropdown-item:hover {
+    background-color: var(--primary-color);
+    color: var(--sidebar-active-link-text);
+}
+
+/* Sidebar (#sidebarMenu) - Modificada para sempre visível */
+:root {
+    --sidebar-width-lg: 250px;
+    --sidebar-width-md: 220px;
+    --sidebar-width-sm: 250px; /* Largura da sidebar quando aberta em mobile/tablet pequeno */
+}
+
+#sidebarMenu {
+  position: fixed;
+  top: 70px; 
+  bottom: 0;
+  left: 0;
+  z-index: 1020; 
+  padding: 0;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+  background-color: var(--sidebar-background-color);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#sidebarMenu .sidebar-sticky {
+    padding-top: 1rem;
+}
+
+/* Conteúdo Principal (main.main-content) - Ajustado para sidebar fixa */
+main.main-content {
+  flex-grow: 1;
+  padding: 1.5rem; /* Padding geral do conteúdo principal */
+  overflow-x: auto;
+  box-sizing: border-box;
+  width: calc(100% - var(--sidebar-width-lg)); /* Largura ajustada para considerar a sidebar */
+}
+
+/* Desktop (LG e acima - 992px e maior) */
+@media (min-width: 992px) {
+  #sidebarMenu {
+    width: var(--sidebar-width-lg);
+    transform: translateX(0);
+  }
+  main.main-content {
+    margin-left: var(--sidebar-width-lg);
+    width: calc(100% - var(--sidebar-width-lg));
+  }
+  /* Removido o comportamento de colapso */
+}
+
+/* Tablet (MD - 768px até 991.98px) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  #sidebarMenu {
+    width: var(--sidebar-width-md);
+    transform: translateX(0);
+  }
+  main.main-content {
+    margin-left: var(--sidebar-width-md);
+    width: calc(100% - var(--sidebar-width-md));
+  }
+  /* Removido o comportamento de colapso */
+}
+
+/* Mobile e Tablet Pequeno (Abaixo de 768px) */
+@media (max-width: 767.98px) {
+  #sidebarMenu {
+    width: var(--sidebar-width-sm);
+    transform: translateX(calc(-1 * var(--sidebar-width-sm))); 
+    z-index: 1040; 
+  }
+  body.sidebar-expanded #sidebarMenu {
+    transform: translateX(0);
+  }
+  main.main-content {
+    margin-left: 0; 
+    width: 100%; /* Garante que o conteúdo ocupe toda a largura em mobile */
+  }
+  body.sidebar-expanded::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 1039; 
+    display: block; 
+  }
+}
+
+/* Estilos para os itens da sidebar */
+#sidebarMenu .nav-link {
+  font-weight: 500;
+  color: var(--sidebar-text-color);
+  padding: .75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  white-space: nowrap; 
+  border-left: 3px solid transparent;
+}
+
+#sidebarMenu .nav-link .fas {
+  width: 20px;
+  margin-right: .75rem;
+  text-align: center;
+}
+
+#sidebarMenu .nav-link:hover,
+#sidebarMenu .nav-link.active {
+  color: var(--sidebar-active-link-text);
+  background-color: var(--sidebar-active-link-bg);
+  border-left-color: var(--primary-color); 
+}
+
+#sidebarMenu .nav-link.active {
+  font-weight: 700;
+}
+
+#sidebarMenu .sidebar-heading {
+  font-size: .8rem;
+  text-transform: uppercase;
+  padding: .75rem 1.5rem;
+  margin-top: 1rem;
+  color: var(--text-muted-color);
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+/* Page Header dentro do main content */
+.page-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-color);
+    font-family: var(--heading-font-family);
+}
+
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: calc(100vh - 70px); 
+    width: 100%;
+    padding-top: 0;
+}
+
+.error-page h1 {
+    font-size: 6rem;
+    font-weight: 300;
+    color: var(--danger-color);
+    margin-bottom: 10px;
+    font-family: var(--heading-font-family);
+}
+
+.error-page p {
+    font-size: 1.25rem;
+    color: var(--text-muted-color);
+    margin-bottom: 30px;
+}
+
+/* Ajustes para o tema escuro */
+body.dark-theme .navbar.fixed-top {
+    border-bottom: 1px solid var(--border-color);
+}
+
+body.dark-theme #sidebarMenu {
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, .1);
+}
+
+body.dark-theme .page-header {
+    border-bottom: 1px solid var(--border-color);
+}
+
+body.dark-theme .login-form-container {
+    background-color: rgba(var(--card-background-color-rgb, 30, 30, 30), 0.9);
+}
+
+/* Alertas */
+.alert-success {
+    background-color: var(--success-bg-color, var(--success-color));
+    color: var(--success-text-color, var(--sidebar-active-link-text));
+    border-color: var(--success-border-color, darken(var(--success-color), 10%));
+}
+.alert-danger {
+    background-color: var(--danger-bg-color, var(--danger-color));
+    color: var(--danger-text-color, var(--sidebar-active-link-text));
+    border-color: var(--danger-border-color, darken(var(--danger-color), 10%));
+}
+.alert-warning {
+    background-color: var(--warning-bg-color, var(--warning-color));
+    color: var(--warning-text-color, var(--text-color));
+    border-color: var(--warning-border-color, darken(var(--warning-color), 10%));
+}
+.alert-info {
+    background-color: var(--info-bg-color, var(--info-color));
+    color: var(--info-text-color, var(--sidebar-active-link-text));
+    border-color: var(--info-border-color, darken(var(--info-color), 10%));
+}
+
+.alert .btn-close {
+    filter: var(--alert-close-filter, invert(1) grayscale(100%) brightness(200%));
+}
+
+/* Ajustes para distribuição de conteúdo dentro de main.main-content */
+.main-content > .container,
+.main-content > .container-fluid {
+    width: 100%;
+    max-width: 100%; /* Garante que o container interno use toda a largura disponível no main-content */
+    padding-left: 15px; 
+    padding-right: 15px; 
+    box-sizing: border-box; /* Inclui padding e border na largura/altura total */
+}
+
+.main-content > .row {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+}
+
+/* Para elementos de card ou seções principais dentro das páginas */
+.main-content .card,
+.main-content .content-section { /* Adicione uma classe .content-section aos seus blocos de conteúdo principais se necessário */
+    width: 100%; /* Ocupa a largura do container pai */
+    max-width: 100%; /* Evita que ultrapasse o container pai */
+    margin-bottom: 1.5rem;
+}
+
+/* Se estiver usando colunas Bootstrap dentro de .main-content > .row, elas já devem se ajustar bem.
+   Mas se houver conteúdo direto que não está em colunas, pode precisar de ajustes específicos.
+   Exemplo: para tabelas ocuparem mais espaço */
+.main-content .table-responsive {
+    width: 100%;
+}
+
+/* Esconde o botão de toggle da sidebar em desktop */
+@media (min-width: 768px) {
+    #desktopSidebarToggle {
+        display: none !important;
+    }
+}

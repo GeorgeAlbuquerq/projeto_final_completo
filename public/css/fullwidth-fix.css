@@ -1,0 +1,192 @@
+/**
+ * Correção de Tela Cheia - Central de Segurança
+ * Versão: 3.0.7
+ * Data: 22 de outubro de 2025
+ * 
+ * Este arquivo força todas as páginas a ocuparem 100% da largura disponível
+ */
+
+/* ========================================
+   FORÇAR TELA CHEIA - MAIN CONTENT
+   ======================================== */
+
+/* Main content - ocupar toda a largura disponível */
+main.main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+}
+
+/* Container fluid - sem limitação de largura */
+.main-content .container-fluid,
+.main-content > .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+/* Rows - ocupar toda a largura */
+.main-content .row,
+.main-content > .row {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* Colunas - ocupar toda a largura disponível */
+.main-content .col-12 {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* ========================================
+   AJUSTES PARA SIDEBAR
+   ======================================== */
+
+/* Desktop - com sidebar visível */
+@media (min-width: 768px) {
+    body.sidebar-expanded main.main-content {
+        margin-left: 250px !important;
+        width: calc(100% - 250px) !important;
+    }
+    
+    body.sidebar-collapsed main.main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+}
+
+/* Mobile - sidebar oculta */
+@media (max-width: 767px) {
+    main.main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+}
+
+/* ========================================
+   CARDS E ELEMENTOS
+   ======================================== */
+
+/* Cards - ocupar toda a largura do container pai */
+.main-content .card {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Tabelas responsivas */
+.main-content .table-responsive {
+    width: 100%;
+    max-width: 100%;
+}
+
+.main-content table {
+    width: 100%;
+}
+
+/* ========================================
+   CORREÇÕES ESPECÍFICAS POR PÁGINA
+   ======================================== */
+
+/* Vulnerabilidades */
+.main-content .vulnerabilidades-container,
+.main-content .gestao-container,
+.main-content .fluxo-container,
+.main-content .workflows-container,
+.main-content .incidentes-container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Page header */
+.main-content .page-header {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* D-flex containers */
+.main-content .d-flex {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ========================================
+   REMOVER PADDING EXTRA
+   ======================================== */
+
+/* Remover padding que pode estar limitando largura */
+.page-wrapper {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* ========================================
+   GARANTIR QUE NÃO HAJA OVERFLOW
+   ======================================== */
+
+/* Prevenir scroll horizontal desnecessário */
+.main-content {
+    overflow-x: hidden;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+/* ========================================
+   AJUSTES PARA GRID BOOTSTRAP
+   ======================================== */
+
+/* Garantir que o grid Bootstrap use toda a largura */
+.main-content .container,
+.main-content .container-sm,
+.main-content .container-md,
+.main-content .container-lg,
+.main-content .container-xl,
+.main-content .container-xxl {
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+/* ========================================
+   CORREÇÃO PARA ELEMENTOS ESPECÍFICOS
+   ======================================== */
+
+/* Filtros e formulários */
+.main-content .filter-card,
+.main-content .search-card {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Estatísticas */
+.main-content .stats-card {
+    width: 100%;
+}
+
+/* Gráficos */
+.main-content .chart-container {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ========================================
+   IMPORTANTE: SOBRESCREVER REGRAS ANTIGAS
+   ======================================== */
+
+/* Sobrescrever qualquer regra de largura fixa */
+.main-content * {
+    box-sizing: border-box;
+}
+
+/* Garantir que nenhum elemento ultrapasse o container */
+.main-content > * {
+    max-width: 100%;
+}
+

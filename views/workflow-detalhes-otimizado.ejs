@@ -1,0 +1,716 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="row">
+        <%- include("partials/sidebar") %>
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Cabeçalho da Página -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-project-diagram me-2"></i>
+                    Detalhes do Workflow
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="/fluxo-processo" class="btn btn-sm btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Voltar
+                    </a>
+                    <button class="btn btn-sm btn-primary" onclick="carregarWorkflow()">
+                        <i class="fas fa-sync-alt me-1"></i> Atualizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alertas -->
+            <div id="alertas-container"></div>
+
+            <!-- Loading -->
+            <div id="loading-container" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+                <p class="mt-2">Carregando detalhes do workflow...</p>
+            </div>
+
+            <!-- Conteúdo Principal -->
+            <div id="workflow-content" style="display: none;">
+                
+                <!-- Fluxo de Status Visual -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-stream me-2"></i>
+                                    Fluxo de Processo
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="workflow-progress" id="workflow-progress">
+                                    <!-- Será preenchido dinamicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informações Principais -->
+                <div class="row mb-4">
+                    <!-- Informações da Vulnerabilidade -->
+                    <div class="col-md-8">
+                        <div class="card h-100">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-bug me-2"></i>
+                                    Informações da Vulnerabilidade
+                                </h5>
+                            </div>
+                            <div class="card-body" id="vulnerabilidade-info">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status e Prazos -->
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-tasks me-2"></i>
+                                    Status Atual
+                                </h6>
+                            </div>
+                            <div class="card-body text-center" id="status-atual">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Prazo
+                                </h6>
+                            </div>
+                            <div class="card-body" id="prazos-info">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações Disponíveis -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-bolt me-2"></i>
+                                    Ações Disponíveis
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="acoes-disponiveis" class="d-flex flex-wrap gap-2">
+                                    <!-- Será preenchido dinamicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card de Conclusão (apenas quando concluído) -->
+                <div class="row mb-4" id="card-conclusao" style="display: none;">
+                    <div class="col-12">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    ✅ Vulnerabilidade Corrigida e Validada
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="text-success"><i class="fas fa-calendar-check me-2"></i>Informações da Conclusão</h6>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2">
+                                                <strong>📅 Concluído em:</strong>
+                                                <span id="data-conclusao"></span>
+                                            </li>
+                                            <li class="mb-2">
+                                                <strong>⏱️ Tempo total:</strong>
+                                                <span id="tempo-total"></span>
+                                            </li>
+                                            <li class="mb-2">
+                                                <strong>👤 Corrigido por:</strong>
+                                                <span id="responsavel-correcao"></span>
+                                            </li>
+                                            <li class="mb-2">
+                                                <strong>✓ Validado por:</strong>
+                                                <span id="responsavel-validacao"></span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-success"><i class="fas fa-clipboard-check me-2"></i>Resumo</h6>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2">
+                                                <strong>📝 Total de notas:</strong>
+                                                <span id="total-notas"></span>
+                                            </li>
+                                            <li class="mb-2">
+                                                <strong>🔄 Transições:</strong>
+                                                <span id="total-transicoes"></span>
+                                            </li>
+                                            <li class="mb-2">
+                                                <strong>🚨 Severidade:</strong>
+                                                <span id="severidade-vuln"></span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="alert alert-success mt-3 mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Status:</strong> Esta vulnerabilidade foi corrigida, validada através de novo scan e está oficialmente concluída.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notas e Comentários -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-comments me-2"></i>
+                                    Notas e Comentários
+                                </h5>
+                                <button class="btn btn-sm btn-light" onclick="abrirModalNota()">
+                                    <i class="fas fa-plus me-1"></i> Adicionar Nota
+                                </button>
+                            </div>
+                            <div class="card-body" id="notas-container">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Histórico do Workflow -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-history me-2"></i>
+                                    Histórico de Transições
+                                </h5>
+                            </div>
+                            <div class="card-body" id="historico-workflow">
+                                <!-- Será preenchido dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Ação (com nota obrigatória) -->
+<div class="modal fade" id="modalConfirmacao" tabindex="-1" aria-labelledby="modalConfirmacaoLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="modalConfirmacaoLabel">Confirmação de Ação</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Você está prestes a mudar o status do workflow para: <strong id="modal-novo-status"></strong>.</p>
+                <div class="alert alert-info" id="sugestao-nota"></div>
+                <div class="mb-3">
+                    <label for="nota-obrigatoria" class="form-label">Nota de Transição (Obrigatória)</label>
+                    <textarea class="form-control" id="nota-obrigatoria" rows="3" placeholder="Descreva a ação realizada e o motivo da transição."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-warning" id="btn-confirmar-acao">Confirmar Ação</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Adicionar Nota -->
+<div class="modal fade" id="modalNota" tabindex="-1" aria-labelledby="modalNotaLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title" id="modalNotaLabel">Adicionar Nova Nota</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="nota-texto" class="form-label">Nota/Comentário</label>
+                    <textarea class="form-control" id="nota-texto" rows="5" placeholder="Digite sua nota ou comentário aqui."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="salvarNota()">Salvar Nota</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let workflowData = {};
+    let modalConfirmacao;
+    let modalNota;
+    let workflowId;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // Inicializar Modals
+        modalConfirmacao = new bootstrap.Modal(document.getElementById('modalConfirmacao'));
+        modalNota = new bootstrap.Modal(document.getElementById('modalNota'));
+        
+        // Obter ID do workflow da URL
+        const pathArray = window.location.pathname.split('/');
+        workflowId = pathArray[pathArray.length - 1];
+        
+        carregarWorkflow();
+    });
+
+    async function carregarWorkflow() {
+        mostrarLoading(true);
+        try {
+            const response = await fetch(`/api/workflows/${workflowId}`);
+            
+            if (response.status === 404) {
+                mostrarAlerta("Workflow não encontrado.", "danger");
+                mostrarLoading(false);
+                return;
+            }
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            workflowData = data.workflow || data; // Suporta ambos os formatos
+            
+            renderizarFluxo();
+            renderizarVulnerabilidadeInfo();
+            renderizarStatusEPrazo();
+            renderizarAcoesDisponiveis();
+            renderizarNotas();
+            renderizarHistorico();
+            renderizarCardConclusao();
+
+        } catch (error) {
+            console.error("Erro ao carregar workflow:", error);
+            mostrarAlerta("Erro ao carregar detalhes do workflow. Verifique o console para mais informações.", "danger");
+        } finally {
+            mostrarLoading(false);
+        }
+    }
+
+    function renderizarFluxo() {
+        const container = document.getElementById("workflow-progress");
+        const statusAtual = workflowData.status || "Triagem";
+        const etapas = ["Triagem", "Atribuído", "Em Correção", "Em Validação", "Concluído"];
+        
+        const html = etapas.map(etapa => {
+            let classe = "";
+            let icone = "fa-circle";
+            
+            const indexAtual = etapas.indexOf(statusAtual);
+            const indexEtapa = etapas.indexOf(etapa);
+
+            if (indexEtapa < indexAtual) {
+                classe = "completed";
+                icone = "fa-check-circle";
+            } else if (indexEtapa === indexAtual) {
+                classe = "active";
+                icone = "fa-arrow-circle-right";
+            }
+
+            return `
+                <div class="workflow-step ${classe}">
+                    <div class="icon"><i class="fas ${icone}"></i></div>
+                    <div class="label">${etapa}</div>
+                </div>
+            `;
+        }).join("");
+
+        container.innerHTML = html;
+    }
+
+    function renderizarVulnerabilidadeInfo() {
+        const container = document.getElementById("vulnerabilidade-info");
+        const vuln = workflowData.vulnerabilidade || {};
+        
+        const html = `
+            <h4 class="text-primary">${vuln.titulo || 'Vulnerabilidade sem título'}</h4>
+            <p class="text-muted mb-3">ID da Vulnerabilidade: <strong>${workflowData.vulnerabilidadeId || 'N/A'}</strong></p>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong><i class="fas fa-server me-2"></i>Host:</strong> ${vuln.host || 'N/A'}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1"><strong><i class="fas fa-exclamation-triangle me-2"></i>Severidade:</strong> ${getBadgeSeveridade(vuln.severidade)}</p>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <h6 class="text-secondary"><i class="fas fa-file-alt me-2"></i>Descrição</h6>
+            <p>${vuln.descricao || 'N/A'}</p>
+            
+            <h6 class="text-secondary mt-4"><i class="fas fa-wrench me-2"></i>Solução</h6>
+            <p>${vuln.solucao || 'N/A'}</p>
+        `;
+        
+        container.innerHTML = html;
+    }
+
+    function renderizarStatusEPrazo() {
+        const statusContainer = document.getElementById("status-atual");
+        const prazoContainer = document.getElementById("prazos-info");
+        
+        const status = workflowData.status || "N/A";
+        const dataAtualizacao = new Date(workflowData.dataUltimaAtualizacao).toLocaleString("pt-BR");
+        
+        // Renderizar Status
+        statusContainer.innerHTML = `
+            <span class="badge bg-${obterCorStatus(status)} fs-5">${status}</span>
+            <p class="text-muted mt-2 mb-0">Atualizado em: ${dataAtualizacao}</p>
+        `;
+
+        // Renderizar Prazo
+        let prazoHtml = 'N/A';
+        if (workflowData.prazoEstimado) {
+            const prazo = new Date(workflowData.prazoEstimado);
+            const agora = new Date();
+            const diffTime = prazo - agora;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            let classePrazo = 'text-success';
+            if (diffDays < 0) {
+                classePrazo = 'text-danger';
+            } else if (diffDays <= 7) {
+                classePrazo = 'text-warning';
+            }
+            
+            prazoHtml = `
+                <h4 class="${classePrazo} mb-1">${diffDays < 0 ? `Vencido há ${Math.abs(diffDays)} dias` : `Restam ${diffDays} dias`}</h4>
+                <p class="text-muted mb-0">Prazo: ${prazo.toLocaleDateString("pt-BR")}</p>
+            `;
+        }
+        prazoContainer.innerHTML = prazoHtml;
+    }
+
+    function renderizarAcoesDisponiveis() {
+        const container = document.getElementById("acoes-disponiveis");
+        const status = workflowData.status || "Triagem";
+        
+        const acoes = [];
+
+        // Ações de Transição
+        if (status === "Triagem" || status === "Atribuído" || status === "Em Andamento") {
+            acoes.push({
+                id: "iniciar_correcao",
+                texto: "Iniciar Correção",
+                classe: "btn-primary",
+                icone: "fa-play",
+                novoStatus: "Em Correção",
+                notaObrigatoria: false
+            });
+        } else if (status === "Em Correção") {
+            acoes.push({
+                id: "enviar_para_avaliacao",
+                texto: "Enviar para Avaliação",
+                classe: "btn-warning",
+                icone: "fa-paper-plane",
+                novoStatus: "Em Validação",
+                notaObrigatoria: true
+            });
+        } else if (status === "Em Validação") {
+            acoes.push({
+                id: "aprovar_e_concluir",
+                texto: "Aprovar e Concluir",
+                classe: "btn-success",
+                icone: "fa-check",
+                novoStatus: "Concluído",
+                notaObrigatoria: true
+            });
+            acoes.push({
+                id: "reprovar",
+                texto: "Reprovar",
+                classe: "btn-danger",
+                icone: "fa-times",
+                novoStatus: "Em Correção",
+                notaObrigatoria: true
+            });
+        }
+        
+        // Ação de Nota (sempre disponível)
+        acoes.push({
+            id: "adicionar_nota",
+            texto: "Adicionar Nota",
+            classe: "btn-secondary",
+            icone: "fa-comment",
+            novoStatus: "",
+            notaObrigatoria: false
+        });
+
+        if (acoes.length === 0) {
+            container.innerHTML = '<p class="text-muted mb-0">Nenhuma ação disponível no momento.</p>';
+            return;
+        }
+
+        const html = acoes.map(acao => `
+            <button class="btn ${acao.classe}" onclick="executarAcao('${acao.id}', '${acao.novoStatus || ''}', ${acao.notaObrigatoria || false})">
+                <i class="fas ${acao.icone} me-2"></i>
+                ${acao.texto}
+            </button>
+        `).join("");
+
+        container.innerHTML = html;
+    }
+
+    function renderizarNotas() {
+        const container = document.getElementById("notas-container");
+        const notas = workflowData.notas || [];
+        if (notas.length === 0) {
+            container.innerHTML = '<p class="text-muted mb-0">Nenhuma nota adicionada ainda.</p>';
+            return;
+        }
+        
+        const html = notas.map(nota => `
+            <div class="card p-3 mb-3 border-light bg-light">
+                <p class="mb-1">${nota.texto}</p>
+                <small class="text-muted">
+                    <i class="fas fa-user me-1"></i> Por: ${nota.usuario} 
+                    <i class="fas fa-clock ms-3 me-1"></i> em ${new Date(nota.data).toLocaleString("pt-BR")}
+                </small>
+            </div>
+        `).join("");
+        container.innerHTML = html;
+    }
+
+    function renderizarHistorico() {
+        const container = document.getElementById("historico-workflow");
+        const historico = workflowData.historico || [];
+        if (historico.length === 0) {
+            container.innerHTML = '<p class="text-muted mb-0">Nenhum histórico disponível.</p>';
+            return;
+        }
+        
+        // Inverter a ordem para mostrar o mais recente primeiro
+        const historicoInvertido = [...historico].reverse();
+
+        const html = `
+            <ul class="list-group list-group-flush">
+                ${historicoInvertido.map(item => {
+                    // Fallback para campos antigos
+                    const acao = item.acao || item.estadoNovo || 'N/A';
+                    const usuario = item.usuario || item.usuarioResponsavel || 'Sistema';
+                    const detalhes = item.detalhes || item.observacoes || 'N/A';
+                    const dataFormatada = new Date(item.dataTransicao).toLocaleString("pt-BR");
+
+                    return `
+                        <li class="list-group-item">
+                            <p class="mb-1"><strong>Ação:</strong> ${acao}</p>
+                            <p class="mb-1"><strong>Usuário:</strong> ${usuario}</p>
+                            <p class="mb-1"><strong>Data:</strong> ${dataFormatada}</p>
+                            <p class="mb-0"><strong>Detalhes:</strong> ${detalhes}</p>
+                        </li>
+                    `;
+                }).join("")}
+            </ul>
+        `;
+        container.innerHTML = html;
+    }
+
+    function renderizarCardConclusao() {
+        const card = document.getElementById("card-conclusao");
+        if (workflowData.status === "Concluído") {
+            card.style.display = "block";
+            
+            // Preencher dados de conclusão
+            document.getElementById("data-conclusao").textContent = workflowData.dataConclusao ? new Date(workflowData.dataConclusao).toLocaleString("pt-BR") : 'N/A';
+            document.getElementById("responsavel-validacao").textContent = workflowData.responsavelValidacao || 'N/A';
+            
+            // Calcular tempo total (simplificado)
+            const dataInicio = new Date(workflowData.dataInicio);
+            const dataConclusao = workflowData.dataConclusao ? new Date(workflowData.dataConclusao) : new Date();
+            const diffTime = Math.abs(dataConclusao - dataInicio);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById("tempo-total").textContent = `${diffDays} dias`;
+            
+            // Outros dados (simulados ou baseados em dados existentes)
+            document.getElementById("responsavel-correcao").textContent = workflowData.membroResponsavelAtual || 'N/A';
+            document.getElementById("total-notas").textContent = workflowData.notas ? workflowData.notas.length : 0;
+            document.getElementById("total-transicoes").textContent = workflowData.historico ? workflowData.historico.length : 0;
+            document.getElementById("severidade-vuln").textContent = getBadgeSeveridade(workflowData.severidade);
+
+        } else {
+            card.style.display = "none";
+        }
+    }
+
+    async function executarAcao(acaoId, novoStatus, notaObrigatoria = false) {
+        if (acaoId === "adicionar_nota") {
+            abrirModalNota();
+            return;
+        }
+
+        if (notaObrigatoria) {
+            abrirModalNotaObrigatoria(acaoId, novoStatus);
+        } else {
+            if (confirm(`Tem certeza que deseja executar a ação "${acaoId}" e mudar o status para "${novoStatus}"?`)) {
+                await executarAcaoConfirmada(acaoId, novoStatus, "");
+            }
+        }
+    }
+
+    const sugestoesNotas = {
+        "enviar_para_avaliacao": "Correção aplicada. Enviando para validação.",
+        "aprovar_e_concluir": "Validação concluída com sucesso. Vulnerabilidade resolvida.",
+        "reprovar": "A correção não foi eficaz. Retornando para o time de desenvolvimento."
+    };
+
+    function abrirModalNotaObrigatoria(acaoId, novoStatus) {
+        document.getElementById("modal-novo-status").textContent = novoStatus;
+        document.getElementById("nota-obrigatoria").value = "";
+        document.getElementById("sugestao-nota").innerHTML = `<i class="fas fa-lightbulb me-1"></i> <strong>Sugestão:</strong> ${sugestoesNotas[acaoId] || "Descreva a ação realizada."}`;
+        
+        // Reescreve a função de clique para evitar problemas de escopo e closures
+        document.getElementById("btn-confirmar-acao").onclick = async () => {
+            const nota = document.getElementById("nota-obrigatoria").value.trim();
+            if (!nota) {
+                mostrarAlerta("A nota é obrigatória para esta transição.", "warning");
+                return;
+            }
+            await executarAcaoConfirmada(acaoId, novoStatus, nota);
+        };
+
+        modalConfirmacao.show();
+    }
+
+    async function executarAcaoConfirmada(acaoId, novoStatus, nota) {
+        try {
+            const response = await fetch(`/api/workflows/${workflowId}/atualizar-status`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    novoStatus: novoStatus,
+                    acao: acaoId,
+                    nota: nota
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.sucesso) {
+                modalConfirmacao.hide();
+                mostrarAlerta("Status atualizado com sucesso!", "success");
+                setTimeout(() => carregarWorkflow(), 1000);
+            } else {
+                mostrarAlerta(`Erro: ${data.erro}`, "danger");
+            }
+        } catch (error) {
+            console.error("Erro ao executar ação:", error);
+            mostrarAlerta("Erro de comunicação com o servidor.", "danger");
+        }
+    }
+
+    function abrirModalNota() {
+        document.getElementById("nota-texto").value = "";
+        modalNota.show();
+    }
+
+    async function salvarNota() {
+        const texto = document.getElementById("nota-texto").value.trim();
+        if (!texto) {
+            alert("Por favor, digite uma nota.");
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/workflows/${workflowId}/adicionar-nota`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ texto: texto })
+            });
+            
+            const data = await response.json();
+            
+            if (data.sucesso) {
+                mostrarAlerta("Nota adicionada com sucesso!", "success");
+                modalNota.hide();
+                carregarWorkflow();
+            } else {
+                mostrarAlerta(`Erro ao adicionar nota: ${data.erro}`, "danger");
+            }
+        } catch (error) {
+            console.error("Erro ao salvar nota:", error);
+            mostrarAlerta("Erro ao comunicar com o servidor", "danger");
+        }
+    }
+
+    function obterCorStatus(status) {
+        const statusLower = (status || "").toLowerCase();
+        if (statusLower.includes("conclu")) return "success";
+        if (statusLower.includes("validação")) return "primary";
+        if (statusLower.includes("correção")) return "warning";
+        if (statusLower.includes("atribuido")) return "info";
+        return "secondary";
+    }
+    
+    function getBadgeSeveridade(severidade) {
+        const sev = (severidade || '').toLowerCase();
+        const badges = {
+            'critical': '<span class="badge bg-danger">CRÍTICA</span>',
+            'high': '<span class="badge bg-warning text-dark">ALTA</span>',
+            'medium': '<span class="badge bg-info">MÉDIA</span>',
+            'low': '<span class="badge bg-success">BAIXA</span>',
+            'info': '<span class="badge bg-secondary">INFO</span>',
+            'informational': '<span class="badge bg-secondary">INFO</span>'
+        };
+        return badges[sev] || `<span class="badge bg-secondary">${severidade}</span>`;
+    }
+
+    function mostrarLoading(mostrar) {
+        document.getElementById("loading-container").style.display = mostrar ? "block" : "none";
+        document.getElementById("workflow-content").style.display = mostrar ? "none" : "block";
+    }
+
+    function mostrarAlerta(mensagem, tipo) {
+        const container = document.getElementById("alertas-container");
+        const alerta = `
+            <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+                ${mensagem}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        `;
+        container.innerHTML = alerta;
+        
+        setTimeout(() => {
+            container.innerHTML = "";
+        }, 5000);
+    }
+</script>
+
+<script src="/js/bootstrap.bundle.min.js"></script>
+
+<%- include("partials/footer") %>

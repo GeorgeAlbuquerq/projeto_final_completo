@@ -1,0 +1,1376 @@
+<%- include("partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2 text-primary"></i>
+                        Gerenciamento de Grupos
+                    </h5>
+                    <div class="btn-toolbar">
+                        <div class="btn-group me-2">
+                            <button type="button" class="btn btn-outline-success" onclick="inicializarGruposPadrao()">
+                                <i class="fas fa-magic me-1"></i>
+                                Inicializar Grupos Padrão
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="abrirModalNovoGrupo()">
+                                <i class="fas fa-plus me-1"></i>
+                                Novo Grupo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">  </div>
+
+            <!-- Indicador de carregamento -->
+            <div id="loading" class="text-center py-5" style="display: none;">
+                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+                <p class="mt-3 text-muted">Carregando grupos de trabalho...</p>
+            </div>
+
+            <!-- Mensagens de erro/sucesso -->
+            <div id="mensagens"></div>
+
+            <!-- Estatísticas dos grupos -->
+            <div class="row mb-4" id="estatisticas" style="display: none;">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0" id="totalGrupos">0</h4>
+                                    <p class="mb-0">Total de Grupos</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0" id="gruposAtivos">0</h4>
+                                    <p class="mb-0">Grupos Ativos</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0" id="totalMembros">0</h4>
+                                    <p class="mb-0">Total de Membros</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-user-friends fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0" id="gruposWorkflow">0</h4>
+                                    <p class="mb-0">Grupos Workflow</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-project-diagram fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card mb-4" id="filtros" style="display: none;">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="filtroTipo" class="form-label">Filtrar por Tipo</label>
+                            <select class="form-select" id="filtroTipo" onchange="aplicarFiltros()">
+                                <option value="">Todos os tipos</option>
+                                <option value="workflow">Workflow</option>
+                                <option value="administrativo">Administrativo</option>
+                                <option value="tecnico">Técnico</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filtroStatus" class="form-label">Filtrar por Status</label>
+                            <select class="form-select" id="filtroStatus" onchange="aplicarFiltros()">
+                                <option value="">Todos os status</option>
+                                <option value="ativo">Ativos</option>
+                                <option value="inativo">Inativos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filtroBusca" class="form-label">Buscar Grupo</label>
+                            <input type="text" class="form-control" id="filtroBusca" placeholder="Digite o nome do grupo..." onkeyup="aplicarFiltros()">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Ações Rápidas</label>
+                            <div class="btn-group w-100" role="group">
+                                <button type="button" class="btn btn-warning btn-sm" onclick="gerenciarAtividades()" title="Gerenciar Atividades">
+                                    <i class="fas fa-tasks"></i>
+                                </button>
+                                <button type="button" class="btn btn-info btn-sm" onclick="exportarGrupos()" title="Exportar Grupos">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="recarregarGrupos()" title="Recarregar">
+                                    <i class="fas fa-sync"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de grupos em formato de cards -->
+            <div id="grupos-container">
+                <div class="row" id="gruposCards">
+                    <!-- Os grupos serão carregados aqui via JavaScript -->
+                </div>
+                
+                <!-- Mensagem quando não há grupos -->
+                <div id="semGrupos" class="text-center py-5" style="display: none;">
+                    <div class="text-muted">
+                        <i class="fas fa-info-circle fa-3x mb-3"></i>
+                        <h5>Nenhum grupo encontrado</h5>
+                        <p>Clique em "Inicializar Grupos Padrão" para criar os grupos do workflow ou "Novo Grupo" para criar um grupo personalizado.</p>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para novo grupo -->
+<div class="modal fade" id="modalNovoGrupo" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>
+                    Criar Novo Grupo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formNovoGrupo">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="nomeGrupo" class="form-label">Nome do Grupo *</label>
+                                <input type="text" class="form-control" id="nomeGrupo" required placeholder="Ex: Equipe de Segurança">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="tipoGrupo" class="form-label">Tipo *</label>
+                                <select class="form-select" id="tipoGrupo" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="workflow">Workflow</option>
+                                    <option value="administrativo">Administrativo</option>
+                                    <option value="tecnico">Técnico</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descricaoGrupo" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="descricaoGrupo" rows="3" placeholder="Descreva as funções e responsabilidades do grupo..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Responsabilidades (opcional)</label>
+                        <div id="responsabilidades">
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control" placeholder="Ex: Análise de vulnerabilidades críticas">
+                                <button type="button" class="btn btn-outline-success" onclick="adicionarResponsabilidade()">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-text">Adicione as principais responsabilidades deste grupo</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="criarGrupo()">
+                    <i class="fas fa-save me-1"></i>
+                    Criar Grupo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para detalhes do grupo -->
+<div class="modal fade" id="modalDetalhesGrupo" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Detalhes do Grupo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="conteudoDetalhesGrupo">
+                <!-- Conteúdo será carregado via JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-warning" onclick="editarGrupoAtual()">
+                    <i class="fas fa-edit me-1"></i>
+                    Editar Grupo
+                </button>
+                <button type="button" class="btn btn-success" onclick="abrirModalAdicionarMembroAtual()">
+                    <i class="fas fa-user-plus me-1"></i>
+                    Adicionar Membro
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para editar grupo -->
+<div class="modal fade" id="modalEditarGrupo" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit me-2"></i>
+                    Editar Grupo
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditarGrupo">
+                    <input type="hidden" id="editarGrupoId">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="editarNomeGrupo" class="form-label">Nome do Grupo *</label>
+                                <input type="text" class="form-control" id="editarNomeGrupo" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="editarTipoGrupo" class="form-label">Tipo *</label>
+                                <select class="form-select" id="editarTipoGrupo" required>
+                                    <option value="workflow">Workflow</option>
+                                    <option value="administrativo">Administrativo</option>
+                                    <option value="tecnico">Técnico</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editarDescricaoGrupo" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="editarDescricaoGrupo" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Responsabilidades</label>
+                        <div id="editarResponsabilidades">
+                            <!-- Será preenchido dinamicamente -->
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-success mt-2" onclick="adicionarResponsabilidadeEdicao()">
+                            <i class="fas fa-plus me-1"></i>
+                            Adicionar Responsabilidade
+                        </button>
+                        <div class="form-text">Adicione as principais responsabilidades deste grupo</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="editarAtivoGrupo">
+                            <label class="form-check-label" for="editarAtivoGrupo">
+                                <strong>Grupo ativo</strong>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-warning" onclick="salvarEdicaoGrupo()">
+                    <i class="fas fa-save me-1"></i>
+                    Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para adicionar membro -->
+<div class="modal fade" id="modalAdicionarMembro" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Adicionar Membro ao Grupo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAdicionarMembro">
+                    <input type="hidden" id="grupoIdMembro">
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Importante:</strong> Apenas usuários cadastrados na página <strong>/usuários</strong> podem ser adicionados aos grupos.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="buscarUsuario" class="form-label">Buscar Usuário</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="buscarUsuario" placeholder="Digite nome, email ou username...">
+                        </div>
+                        <div class="form-text">Digite pelo menos 2 caracteres para buscar</div>
+                        <div id="resultadosBusca" class="mt-2"></div>
+                    </div>
+                    
+                    <div class="mb-3" id="usuarioSelecionado" style="display: none;">
+                        <label class="form-label">Usuário Selecionado</label>
+                        <div class="card border-success">
+                            <div class="card-body py-2">
+                                <div id="dadosUsuarioSelecionado"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="papelMembro" class="form-label">Papel no Grupo *</label>
+                        <select class="form-select" id="papelMembro" required>
+                            <option value="membro">Membro</option>
+                            <option value="coordenador">Coordenador</option>
+                            <option value="analista">Analista</option>
+                            <option value="tecnico">Técnico</option>
+                        </select>
+                        <div class="form-text">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Coordenador:</strong> Gerencia o grupo e aprova ações<br>
+                                    <strong>Analista:</strong> Analisa e avalia vulnerabilidades
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Técnico:</strong> Executa correções técnicas<br>
+                                    <strong>Membro:</strong> Participa das atividades do grupo
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="adicionarMembro()" id="btnAdicionarMembro" disabled>
+                    <i class="fas fa-user-plus me-1"></i>
+                    Adicionar Membro
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Gerenciamento de Atividades -->
+<div class="modal fade" id="modalGerenciarAtividades" tabindex="-1" aria-labelledby="modalGerenciarAtividadesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="modalGerenciarAtividadesLabel">
+                    <i class="fas fa-tasks me-2"></i>Gerenciar Atribuição de Atividades aos Grupos
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- Lista de Atividades -->
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-list me-2"></i>Atividades do Fluxo</h6>
+                        <div class="card">
+                            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                                <div id="listaAtividades">
+                                    <!-- Atividades serão carregadas aqui -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Atribuições Atuais -->
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-users me-2"></i>Atribuições por Grupo</h6>
+                        <div class="card">
+                            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                                <div id="atribuicoesGrupos">
+                                    <!-- Atribuições serão carregadas aqui -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Formulário de Atribuição -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-plus me-2"></i>Nova Atribuição</h6>
+                                <form id="formAtribuirAtividade">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label for="atividadeSelecionada" class="form-label">Atividade *</label>
+                                            <select class="form-select" id="atividadeSelecionada" required>
+                                                <option value="">Selecione uma atividade</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="grupoSelecionado" class="form-label">Grupo Responsável *</label>
+                                            <select class="form-select" id="grupoSelecionado" required>
+                                                <option value="">Selecione um grupo</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="papelSelecionado" class="form-label">Papel Responsável *</label>
+                                            <select class="form-select" id="papelSelecionado" required>
+                                                <option value="membro">Membro</option>
+                                                <option value="analista">Analista</option>
+                                                <option value="tecnico">Técnico</option>
+                                                <option value="coordenador">Coordenador</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="requerAprovacao">
+                                                <label class="form-check-label" for="requerAprovacao">
+                                                    Requer Aprovação do Coordenador
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="notificarEmail" checked>
+                                                <label class="form-check-label" for="notificarEmail">
+                                                    Notificar por Email
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <button type="button" class="btn btn-success" onclick="atribuirAtividade()">
+                                            <i class="fas fa-plus me-1"></i>Atribuir Atividade
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" onclick="limparFormularioAtribuicao()">
+                                            <i class="fas fa-eraser me-1"></i>Limpar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" onclick="salvarTodasAtribuicoes()">
+                    <i class="fas fa-save me-1"></i>Salvar Todas as Atribuições
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Variáveis globais
+let grupos = [];
+let gruposFiltrados = [];
+let usuarioSelecionado = null;
+let grupoAtual = null;
+
+// Função para mostrar carregamento
+function mostrarCarregamento() {
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('grupos-container').style.display = 'none';
+    document.getElementById('estatisticas').style.display = 'none';
+    document.getElementById('filtros').style.display = 'none';
+}
+
+// Função para esconder carregamento
+function esconderCarregamento() {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('grupos-container').style.display = 'block';
+    document.getElementById('estatisticas').style.display = 'flex';
+    document.getElementById('filtros').style.display = 'block';
+}
+
+// Função para mostrar mensagem
+function mostrarMensagem(tipo, texto) {
+    const container = document.getElementById('mensagens');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${tipo} alert-dismissible fade show`;
+    alert.innerHTML = `
+        <i class="fas fa-${tipo === 'success' ? 'check-circle' : tipo === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+        ${texto}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    container.appendChild(alert);
+    
+    // Remove automaticamente após 5 segundos
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.parentNode.removeChild(alert);
+        }
+    }, 5000);
+}
+
+// Função para atualizar estatísticas
+function atualizarEstatisticas() {
+    const totalGrupos = grupos.length;
+    const gruposAtivos = grupos.filter(g => g.ativo).length;
+    const totalMembros = grupos.reduce((total, grupo) => {
+        return total + (grupo.membros || []).filter(m => m.ativo).length;
+    }, 0);
+    const gruposWorkflow = grupos.filter(g => g.tipo === 'workflow').length;
+    
+    document.getElementById('totalGrupos').textContent = totalGrupos;
+    document.getElementById('gruposAtivos').textContent = gruposAtivos;
+    document.getElementById('totalMembros').textContent = totalMembros;
+    document.getElementById('gruposWorkflow').textContent = gruposWorkflow;
+}
+
+// Função para carregar grupos
+async function carregarGrupos() {
+    try {
+        mostrarCarregamento();
+        console.log('Carregando grupos...');
+        
+        const response = await fetch('/api/grupos', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        console.log('Response status:', response.status);
+        
+        if (!response.ok) {
+            throw new Error(`Erro HTTP: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('Dados recebidos:', data);
+        
+        if (data.sucesso) {
+            grupos = data.grupos || [];
+            gruposFiltrados = [...grupos];
+            atualizarEstatisticas();
+            renderizarGrupos();
+            mostrarMensagem('success', `${grupos.length} grupos carregados com sucesso`);
+        } else {
+            throw new Error(data.erro || 'Erro desconhecido');
+        }
+        
+    } catch (error) {
+        console.error('Erro ao carregar grupos:', error);
+        mostrarMensagem('danger', `Erro ao carregar grupos: ${error.message}`);
+        grupos = [];
+        gruposFiltrados = [];
+        atualizarEstatisticas();
+        renderizarGrupos();
+    } finally {
+        esconderCarregamento();
+    }
+}
+
+// Função para aplicar filtros
+function aplicarFiltros() {
+    const filtroTipo = document.getElementById('filtroTipo').value;
+    const filtroStatus = document.getElementById('filtroStatus').value;
+    const filtroBusca = document.getElementById('filtroBusca').value.toLowerCase();
+    
+    gruposFiltrados = grupos.filter(grupo => {
+        // Filtro por tipo
+        if (filtroTipo && grupo.tipo !== filtroTipo) {
+            return false;
+        }
+        
+        // Filtro por status
+        if (filtroStatus === 'ativo' && !grupo.ativo) {
+            return false;
+        }
+        if (filtroStatus === 'inativo' && grupo.ativo) {
+            return false;
+        }
+        
+        // Filtro por busca
+        if (filtroBusca && !grupo.nome.toLowerCase().includes(filtroBusca)) {
+            return false;
+        }
+        
+        return true;
+    });
+    
+    renderizarGrupos();
+}
+
+// Função para renderizar grupos em cards
+function renderizarGrupos() {
+    const container = document.getElementById('gruposCards');
+    const semGrupos = document.getElementById('semGrupos');
+    
+    if (gruposFiltrados.length === 0) {
+        container.innerHTML = '';
+        semGrupos.style.display = 'block';
+        return;
+    }
+    
+    semGrupos.style.display = 'none';
+    
+    container.innerHTML = gruposFiltrados.map(grupo => {
+        const membrosAtivos = (grupo.membros || []).filter(m => m.ativo);
+        const responsabilidades = grupo.responsabilidades || [];
+        
+        return `
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm grupo-card" data-grupo-id="${grupo._id}">
+                    <div class="card-header bg-${grupo.tipo === 'workflow' ? 'primary' : grupo.tipo === 'administrativo' ? 'info' : 'secondary'} text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="fas fa-${grupo.tipo === 'workflow' ? 'project-diagram' : grupo.tipo === 'administrativo' ? 'cogs' : 'tools'} me-2"></i>
+                                ${grupo.nome}
+                            </h6>
+                            <span class="badge bg-${grupo.ativo ? 'success' : 'danger'}">
+                                <i class="fas fa-${grupo.ativo ? 'check' : 'times'} me-1"></i>
+                                ${grupo.ativo ? 'Ativo' : 'Inativo'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <small class="text-muted">Tipo:</small>
+                            <span class="badge bg-${grupo.tipo === 'workflow' ? 'primary' : grupo.tipo === 'administrativo' ? 'info' : 'secondary'} ms-1">
+                                ${grupo.tipo}
+                            </span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Descrição:</small>
+                            <p class="small mb-0">${grupo.descricao || 'Sem descrição'}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Membros:</small>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-info me-2">${membrosAtivos.length}</span>
+                                <button type="button" class="btn btn-outline-success btn-sm" onclick="abrirModalAdicionarMembro('${grupo._id}', '${grupo.nome}')" title="Adicionar membro">
+                                    <i class="fas fa-user-plus"></i>
+                                </button>
+                            </div>
+                            ${membrosAtivos.length > 0 ? `
+                                <div class="mt-2">
+                                    ${membrosAtivos.slice(0, 3).map(membro => `
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <small class="text-primary">
+                                                <i class="fas fa-user me-1"></i>
+                                                ${membro.nome}
+                                                ${membro.papel !== 'membro' ? `<span class="badge bg-secondary ms-1">${membro.papel}</span>` : ''}
+                                            </small>
+                                        </div>
+                                    `).join('')}
+                                    ${membrosAtivos.length > 3 ? `
+                                        <small class="text-muted">... e mais ${membrosAtivos.length - 3} membros</small>
+                                    ` : ''}
+                                </div>
+                            ` : '<small class="text-muted">Nenhum membro</small>'}
+                        </div>
+                        
+                        ${responsabilidades.length > 0 ? `
+                            <div class="mb-3">
+                                <small class="text-muted d-flex justify-content-between align-items-center">
+                                    <span>Responsabilidades:</span>
+                                    <span class="badge bg-secondary">${responsabilidades.length}</span>
+                                </small>
+                                <div class="mt-2" style="max-height: 120px; overflow-y: auto;">
+                                    <ul class="list-unstyled mb-0">
+                                        ${responsabilidades.map(resp => `
+                                            <li class="small text-primary mb-1">
+                                                <i class="fas fa-check-circle me-1"></i>
+                                                ${resp}
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="card-footer bg-light">
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="verDetalhesGrupo('${grupo._id}')" title="Ver detalhes">
+                                <i class="fas fa-eye me-1"></i>
+                                Detalhes
+                            </button>
+                            <button type="button" class="btn btn-outline-warning btn-sm" onclick="editarGrupo('${grupo._id}')" title="Editar">
+                                <i class="fas fa-edit me-1"></i>
+                                Editar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Função para inicializar grupos padrão
+async function inicializarGruposPadrao() {
+    try {
+        mostrarCarregamento();
+        console.log('Inicializando grupos padrão...');
+        
+        const response = await fetch('/api/grupos/inicializar', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Erro HTTP: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarMensagem('success', data.mensagem);
+            await carregarGrupos();
+        } else {
+            throw new Error(data.erro || 'Erro desconhecido');
+        }
+        
+    } catch (error) {
+        console.error('Erro ao inicializar grupos padrão:', error);
+        mostrarMensagem('danger', `Erro ao inicializar grupos padrão: ${error.message}`);
+        esconderCarregamento();
+    }
+}
+
+// Função para abrir modal de novo grupo
+function abrirModalNovoGrupo() {
+    document.getElementById('formNovoGrupo').reset();
+    document.getElementById('responsabilidades').innerHTML = `
+        <div class="input-group mb-2">
+            <input type="text" class="form-control" placeholder="Ex: Análise de vulnerabilidades críticas">
+            <button type="button" class="btn btn-outline-success" onclick="adicionarResponsabilidade()">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+    `;
+    new bootstrap.Modal(document.getElementById('modalNovoGrupo')).show();
+}
+
+// Função para adicionar responsabilidade
+function adicionarResponsabilidade() {
+    const container = document.getElementById('responsabilidades');
+    const novaResponsabilidade = document.createElement('div');
+    novaResponsabilidade.className = 'input-group mb-2';
+    novaResponsabilidade.innerHTML = `
+        <input type="text" class="form-control" placeholder="Ex: Implementação de correções">
+        <button type="button" class="btn btn-outline-danger" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    container.appendChild(novaResponsabilidade);
+}
+
+// Função para criar grupo
+async function criarGrupo() {
+    try {
+        const nome = document.getElementById('nomeGrupo').value.trim();
+        const descricao = document.getElementById('descricaoGrupo').value.trim();
+        const tipo = document.getElementById('tipoGrupo').value;
+        
+        if (!nome || !tipo) {
+            mostrarMensagem('warning', 'Nome e tipo são obrigatórios');
+            return;
+        }
+        
+        // Coletar responsabilidades
+        const responsabilidades = [];
+        const inputs = document.querySelectorAll('#responsabilidades input');
+        inputs.forEach(input => {
+            const valor = input.value.trim();
+            if (valor) {
+                responsabilidades.push(valor);
+            }
+        });
+        
+        const response = await fetch('/api/grupos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                nome,
+                descricao,
+                tipo,
+                responsabilidades
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarMensagem('success', 'Grupo criado com sucesso');
+            bootstrap.Modal.getInstance(document.getElementById('modalNovoGrupo')).hide();
+            await carregarGrupos();
+        } else {
+            throw new Error(data.erro || 'Erro desconhecido');
+        }
+        
+    } catch (error) {
+        console.error('Erro ao criar grupo:', error);
+        mostrarMensagem('danger', `Erro ao criar grupo: ${error.message}`);
+    }
+}
+
+// Função para ver detalhes do grupo
+async function verDetalhesGrupo(grupoId) {
+    try {
+        const grupo = grupos.find(g => g._id === grupoId);
+        if (!grupo) {
+            mostrarMensagem('danger', 'Grupo não encontrado');
+            return;
+        }
+        
+        grupoAtual = grupo;
+        
+        const membrosAtivos = (grupo.membros || []).filter(m => m.ativo);
+        const responsabilidades = grupo.responsabilidades || [];
+        
+        const conteudo = `
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Informações Básicas</h6>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td><strong>Nome:</strong></td>
+                                    <td>${grupo.nome}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tipo:</strong></td>
+                                    <td><span class="badge bg-primary">${grupo.tipo}</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td><span class="badge bg-${grupo.ativo ? 'success' : 'danger'}">${grupo.ativo ? 'Ativo' : 'Inativo'}</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Descrição:</strong></td>
+                                    <td>${grupo.descricao || 'Sem descrição'}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Criado em:</strong></td>
+                                    <td>${grupo.criadoEm ? new Date(grupo.criadoEm).toLocaleString('pt-BR') : 'Não informado'}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0"><i class="fas fa-users me-2"></i>Membros (${membrosAtivos.length})</h6>
+                            <button type="button" class="btn btn-success btn-sm" onclick="abrirModalAdicionarMembroAtual()">
+                                <i class="fas fa-user-plus me-1"></i>
+                                Adicionar
+                            </button>
+                        </div>
+                        <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                            ${membrosAtivos.length > 0 ? `
+                                <div class="list-group list-group-flush">
+                                    ${membrosAtivos.map(membro => `
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                            <div>
+                                                <strong>${membro.nome}</strong>
+                                                <br>
+                                                <small class="text-muted">${membro.email}</small>
+                                                <br>
+                                                <span class="badge bg-info">${membro.papel}</span>
+                                                ${membro.cargo ? `<span class="badge bg-secondary ms-1">${membro.cargo}</span>` : ''}
+                                            </div>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removerMembro('${grupo._id}', '${membro.usuarioId}')" title="Remover membro">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '<p class="text-muted text-center">Nenhum membro ativo</p>'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            ${responsabilidades.length > 0 ? `
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="fas fa-tasks me-2"></i>Responsabilidades</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    ${responsabilidades.map(resp => `
+                                        <li class="list-group-item px-0">
+                                            <i class="fas fa-check-circle text-success me-2"></i>
+                                            ${resp}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ` : ''}
+        `;
+        
+        document.getElementById('conteudoDetalhesGrupo').innerHTML = conteudo;
+        new bootstrap.Modal(document.getElementById('modalDetalhesGrupo')).show();
+        
+    } catch (error) {
+        console.error('Erro ao carregar detalhes do grupo:', error);
+        mostrarMensagem('danger', `Erro ao carregar detalhes: ${error.message}`);
+    }
+}
+
+// Função para editar grupo
+function editarGrupo(grupoId) {
+    const grupo = grupos.find(g => g._id === grupoId);
+    if (!grupo) {
+        mostrarMensagem('danger', 'Grupo não encontrado');
+        return;
+    }
+    
+    grupoAtual = grupo;
+    
+    document.getElementById('editarGrupoId').value = grupo._id;
+    document.getElementById('editarNomeGrupo').value = grupo.nome;
+    document.getElementById('editarTipoGrupo').value = grupo.tipo;
+    document.getElementById('editarDescricaoGrupo').value = grupo.descricao || '';
+    document.getElementById('editarAtivoGrupo').checked = grupo.ativo;
+    
+    // Carregar responsabilidades
+    const responsabilidades = grupo.responsabilidades || [];
+    const containerResp = document.getElementById('editarResponsabilidades');
+    containerResp.innerHTML = '';
+    
+    if (responsabilidades.length === 0) {
+        adicionarResponsabilidadeEdicao();
+    } else {
+        responsabilidades.forEach((resp, index) => {
+            const div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.innerHTML = `
+                <input type="text" class="form-control" value="${resp}" placeholder="Ex: Análise de vulnerabilidades críticas">
+                <button type="button" class="btn btn-outline-danger" onclick="removerResponsabilidadeEdicao(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            containerResp.appendChild(div);
+        });
+    }
+    
+    new bootstrap.Modal(document.getElementById('modalEditarGrupo')).show();
+}
+
+// Função para editar grupo atual (chamada do modal de detalhes)
+function editarGrupoAtual() {
+    if (grupoAtual) {
+        bootstrap.Modal.getInstance(document.getElementById('modalDetalhesGrupo')).hide();
+        setTimeout(() => {
+            editarGrupo(grupoAtual._id);
+        }, 300);
+    }
+}
+
+// Função para abrir modal de adicionar membro do grupo atual
+function abrirModalAdicionarMembroAtual() {
+    if (grupoAtual) {
+        bootstrap.Modal.getInstance(document.getElementById('modalDetalhesGrupo')).hide();
+        setTimeout(() => {
+            abrirModalAdicionarMembro(grupoAtual._id, grupoAtual.nome);
+        }, 300);
+    }
+}
+
+// Função para salvar edição do grupo
+async function salvarEdicaoGrupo() {
+    try {
+        const grupoId = document.getElementById('editarGrupoId').value;
+        const nome = document.getElementById('editarNomeGrupo').value.trim();
+        const tipo = document.getElementById('editarTipoGrupo').value;
+        const descricao = document.getElementById('editarDescricaoGrupo').value.trim();
+        const ativo = document.getElementById('editarAtivoGrupo').checked;
+        
+        // Coletar responsabilidades
+        const responsabilidades = [];
+        const inputsResp = document.querySelectorAll('#editarResponsabilidades input[type="text"]');
+        inputsResp.forEach(input => {
+            const valor = input.value.trim();
+            if (valor) {
+                responsabilidades.push(valor);
+            }
+        });
+        
+        if (!nome || !tipo) {
+            mostrarMensagem('warning', 'Nome e tipo são obrigatórios');
+            return;
+        }
+        
+        const response = await fetch(`/api/grupos/${grupoId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                nome,
+                tipo,
+                descricao,
+                ativo,
+                responsabilidades
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarMensagem('success', 'Grupo atualizado com sucesso');
+            bootstrap.Modal.getInstance(document.getElementById('modalEditarGrupo')).hide();
+            await carregarGrupos();
+        } else {
+            throw new Error(data.erro || 'Erro desconhecido');
+        }
+        
+    } catch (error) {
+        console.error('Erro ao salvar edição do grupo:', error);
+        mostrarMensagem('danger', `Erro ao salvar edição: ${error.message}`);
+    }
+}
+
+// Função para abrir modal de adicionar membro
+function abrirModalAdicionarMembro(grupoId, nomeGrupo) {
+    document.getElementById('grupoIdMembro').value = grupoId;
+    document.getElementById('modalAdicionarMembro').querySelector('.modal-title').innerHTML = `
+        <i class="fas fa-user-plus me-2"></i>
+        Adicionar Membro - ${nomeGrupo}
+    `;
+    document.getElementById('buscarUsuario').value = '';
+    document.getElementById('resultadosBusca').innerHTML = '';
+    document.getElementById('usuarioSelecionado').style.display = 'none';
+    document.getElementById('btnAdicionarMembro').disabled = true;
+    usuarioSelecionado = null;
+    
+    new bootstrap.Modal(document.getElementById('modalAdicionarMembro')).show();
+}
+
+// Função para buscar usuários da página /usuarios
+let timeoutBusca = null;
+document.getElementById('buscarUsuario').addEventListener('input', function() {
+    const termo = this.value.trim();
+    
+    clearTimeout(timeoutBusca);
+    
+    if (termo.length < 2) {
+        document.getElementById('resultadosBusca').innerHTML = '';
+        return;
+    }
+    
+    timeoutBusca = setTimeout(async () => {
+        try {
+            const response = await fetch(`/api/usuarios/buscar?q=${encodeURIComponent(termo)}`);
+            const data = await response.json();
+            
+            if (data.sucesso) {
+                renderizarResultadosBusca(data.usuarios || []);
+            }
+        } catch (error) {
+            console.error('Erro ao buscar usuários:', error);
+            document.getElementById('resultadosBusca').innerHTML = '<div class="text-danger small">Erro ao buscar usuários</div>';
+        }
+    }, 300);
+});
+
+// Função para renderizar resultados da busca
+function renderizarResultadosBusca(usuarios) {
+    const container = document.getElementById('resultadosBusca');
+    
+    if (usuarios.length === 0) {
+        container.innerHTML = '<div class="text-muted small">Nenhum usuário encontrado</div>';
+        return;
+    }
+    
+    container.innerHTML = usuarios.map(usuario => `
+        <div class="border rounded p-3 mb-2 cursor-pointer hover-bg-light" onclick="selecionarUsuario('${usuario.usuarioId}', '${usuario.nome}', '${usuario.email}', '${usuario.papel || ''}')">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>${usuario.nome}</strong>
+                    <div class="small text-muted">${usuario.email}</div>
+                    <div class="small text-muted">@${usuario.usuarioId}</div>
+                    ${usuario.papel ? `<div class="small text-info">${usuario.papel}</div>` : ''}
+                </div>
+                <span class="badge bg-${usuario.ativo ? 'success' : 'secondary'}">${usuario.ativo ? 'Ativo' : 'Inativo'}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Função para selecionar usuário
+function selecionarUsuario(usuarioId, nome, email, papel) {
+    usuarioSelecionado = { usuarioId, nome, email, papel };
+    
+    document.getElementById('dadosUsuarioSelecionado').innerHTML = `
+        <div class="d-flex align-items-center">
+            <div class="me-3">
+                <i class="fas fa-user-circle text-success fa-3x"></i>
+            </div>
+            <div>
+                <strong>${nome}</strong>
+                <div class="small text-muted">${email}</div>
+                <div class="small text-muted">@${usuarioId}</div>
+                ${papel ? `<div class="small text-info">${papel}</div>` : ''}
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('usuarioSelecionado').style.display = 'block';
+    document.getElementById('resultadosBusca').innerHTML = '';
+    document.getElementById('buscarUsuario').value = nome;
+    document.getElementById('btnAdicionarMembro').disabled = false;
+}
+
+// Função para adicionar membro
+async function adicionarMembro() {
+    try {
+        if (!usuarioSelecionado) {
+            mostrarMensagem('warning', 'Selecione um usuário');
+            return;
+        }
+        
+        const grupoId = document.getElementById('grupoIdMembro').value;
+        const papel = document.getElementById('papelMembro').value;
+        
+        const response = await fetch(`/api/grupos/${grupoId}/membros`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                usuarioId: usuarioSelecionado.usuarioId,
+                nome: usuarioSelecionado.nome,
+                email: usuarioSelecionado.email,
+                papel: usuarioSelecionado.papel,
+                papel
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarMensagem('success', 'Membro adicionado com sucesso');
+            bootstrap.Modal.getInstance(document.getElementById('modalAdicionarMembro')).hide();
+            await carregarGrupos();
+        } else {
+            throw new Error(data.erro || 'Erro desconhecido');
+        }
+        
+    } catch (error) {
+        console.error('Erro ao adicionar membro:', error);
+        mostrarMensagem('danger', `Erro ao adicionar membro: ${error.message}`);
+    }
+}
+
+// Função para remover membro
+async function removerMembro(grupoId, usuarioId) {
+    if (!confirm('Tem certeza que deseja remover este membro do grupo?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/grupos/${grupoId}/membros/${usuarioId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            mostrarMensagem('success', 'Membro removido com sucesso');
+            await carregarGrupos();
+            
+            // Atualizar modal de detalhes se estiver aberto
+            if (grupoAtual && grupoAtual._id === grupoId) {
+                verDetalhesGrupo(grupoId);
+            }
+        } else {
+            throw new Error(data.erro || 'Erro desconhecido');
+        }
+        
+    } catch (error) {
+        console.error('Erro ao remover membro:', error);
+        mostrarMensagem('danger', `Erro ao remover membro: ${error.message}`);
+    }
+}
+
+// Inicializar página
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Página gerenciar-grupos carregada');
+    carregarGrupos();
+});
+</script>
+
+<style>
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.hover-bg-light:hover {
+    background-color: #f8f9fa !important;
+    transition: background-color 0.2s ease;
+}
+
+.grupo-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.grupo-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.list-group-item {
+    border-left: none;
+    border-right: none;
+}
+
+.list-group-item:first-child {
+    border-top: none;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.modal-xl {
+    max-width: 1200px;
+}
+
+.btn-group .btn {
+    border-radius: 0.375rem !important;
+    margin-right: 2px;
+}
+
+.btn-group .btn:last-child {
+    margin-right: 0;
+}
+
+.table-borderless td {
+    border: none;
+    padding: 0.5rem 0;
+}
+
+.card-footer {
+    background-color: rgba(0,0,0,0.03);
+    border-top: 1px solid rgba(0,0,0,0.125);
+}
+
+.form-switch .form-check-input {
+    width: 2em;
+    height: 1em;
+}
+
+.alert {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.input-group .btn {
+    border-color: #ced4da;
+}
+
+.input-group .btn:hover {
+    border-color: #86b7fe;
+}
+</style>
+
+<script>
+// Função para adicionar responsabilidade na edição
+function adicionarResponsabilidadeEdicao() {
+    const container = document.getElementById('editarResponsabilidades');
+    const div = document.createElement('div');
+    div.className = 'input-group mb-2';
+    div.innerHTML = `
+        <input type="text" class="form-control" placeholder="Ex: Análise de vulnerabilidades críticas">
+        <button type="button" class="btn btn-outline-danger" onclick="removerResponsabilidadeEdicao(this)">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    container.appendChild(div);
+}
+
+// Função para remover responsabilidade na edição
+function removerResponsabilidadeEdicao(button) {
+    const container = document.getElementById('editarResponsabilidades');
+    const inputGroup = button.closest('.input-group');
+    
+    // Não permitir remover se for o único campo
+    if (container.children.length > 1) {
+        inputGroup.remove();
+    } else {
+        inputGroup.querySelector('input').value = '';
+        mostrarMensagem('info', 'Mantenha pelo menos um campo de responsabilidade');
+    }
+}
+</script>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+

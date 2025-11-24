@@ -1,0 +1,131 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-12 col-lg-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><%= modo === "novo" ? "Novo Usuário" : "Editar Usuário" %></h5>
+                </div>
+                <div class="card-body">
+                    <% if (erro) { %>
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+                        </div>
+                    <% } %>
+                    
+                    <form action="/usuarios/<%= modo === "novo" ? "novo" : usuario.id + "/editar" %>" method="POST">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="username" class="form-label">Nome de Usuário</label>
+                                <input type="text" class="form-control" id="username" name="username" value="<%= usuario.username || "" %>" required <%= modo === "editar" ? "readonly" : "" %>>
+                                <% if (modo === "editar") { %><small class="form-text text-muted">Não é possível alterar o nome de usuário.</small><% } %>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label for="nome" class="form-label">Nome Completo</label>
+                                <input type="text" class="form-control" id="nome" name="nome" value="<%= usuario.nome || "" %>" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" value="<%= usuario.email || "" %>" required>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label for="cargo" class="form-label">Cargo</label>
+                                <input type="text" class="form-control" id="cargo" name="cargo" value="<%= usuario.cargo || "" %>">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="departamento" class="form-label">Departamento</label>
+                                <input type="text" class="form-control" id="departamento" name="departamento" value="<%= usuario.departamento || "" %>">
+                            </div>
+<!-- EJS Comment Removed -->
+                        <% if (modo === 'novo' || (modo === 'editar' && usuario.authType !== 'ldap')) { %>
+                            <div class="col-md-12 mb-3">
+                                <label for="password" class="form-label">Senha <%= modo === 'novo' ? '(Obrigatório)' : '(Deixe em branco para não alterar)' %></label>
+                                <input type="password" class="form-control" id="password" name="password" <%= modo === 'novo' ? 'required' : '' %>>
+                            </div>
+                        <% } %>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="ativo" name="ativo" value="true" <%= (typeof usuario.ativo === "undefined" || usuario.ativo) ? "checked" : "" %>>
+                                    <label class="form-check-label" for="ativo">Usuário Ativo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="admin" name="admin" value="true" <%= (usuario.role === 'admin') ? "checked" : "" %>>
+                                    <label class="form-check-label" for="admin">Administrador</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-end">
+                            <a href="/configuracoes/usuarios" class="btn btn-secondary me-2">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">
+                                <%= modo === "novo" ? "Criar Usuário" : "Salvar Alterações" %>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos específicos para o formulário de usuário */
+.card {
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,.125);
+}
+
+.card-header {
+    border-radius: 7px 7px 0 0 !important;
+}
+
+/* Ajustes para tema escuro */
+body.dark-theme .card {
+    background-color: #2b3035;
+    border-color: #444;
+}
+
+body.dark-theme .card-header {
+    background-color: #212529 !important;
+    border-color: #444;
+}
+
+body.dark-theme .form-control {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #e0e0e0;
+}
+
+body.dark-theme .form-control:focus {
+    background-color: #3a4147;
+    color: #fff;
+}
+
+body.dark-theme .form-text {
+    color: #adb5bd !important;
+}
+
+/* Responsividade adicional */
+@media (max-width: 767.98px) {
+    .card {
+        margin: 0 10px;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+}
+</style>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,641 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="row">
+        <%- include("partials/sidebar") %>
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Cabeçalho da Página -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Fluxo de Processo de Correção de Vulnerabilidades</h1>
+            </div>
+            
+            <div class="mb-3">
+                <p class="text-muted">Baseado no Guia de Gerenciamento de Vulnerabilidades do Governo Federal</p>
+            </div>
+
+            <!-- Controles de Visualização -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <div class="btn-group" role="group" aria-label="Opções de visualização">
+                        <button type="button" class="btn btn-outline-primary active" id="btn-fluxo">
+                            <i class="fas fa-project-diagram me-1"></i> Visualização em Fluxo
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="btn-lista">
+                            <i class="fas fa-list me-1"></i> Visualização em Lista
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="ciclo-filter">
+                        <option value="todos">Todos os Ciclos</option>
+                        <option value="1">1. Detecção</option>
+                        <option value="2">2. Relatórios</option>
+                        <option value="3">3. Remediação</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Visualização em Fluxo -->
+            <div id="fluxo-view">
+                <!-- Ciclos Principais -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
+                            <div class="ciclo-card" data-ciclo="1" style="background: linear-gradient(135deg, #3B82F6, #1E40AF);">
+                                <div class="ciclo-number">1</div>
+                                <div class="ciclo-title">DETECÇÃO</div>
+                                <div class="ciclo-subtitle">Identificar vulnerabilidades</div>
+                            </div>
+                            <div class="arrow-right">
+                                <i class="fas fa-arrow-right fa-2x text-muted"></i>
+                            </div>
+                            <div class="ciclo-card" data-ciclo="2" style="background: linear-gradient(135deg, #10B981, #047857);">
+                                <div class="ciclo-number">2</div>
+                                <div class="ciclo-title">RELATÓRIOS</div>
+                                <div class="ciclo-subtitle">Comunicar impactos</div>
+                            </div>
+                            <div class="arrow-right">
+                                <i class="fas fa-arrow-right fa-2x text-muted"></i>
+                            </div>
+                            <div class="ciclo-card" data-ciclo="3" style="background: linear-gradient(135deg, #F59E0B, #D97706);">
+                                <div class="ciclo-number">3</div>
+                                <div class="ciclo-title">REMEDIAÇÃO</div>
+                                <div class="ciclo-subtitle">Corrigir e mitigar</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarefas do Ciclo Selecionado -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0" id="ciclo-selected-title">Selecione um ciclo para ver as tarefas</h5>
+                            </div>
+                            <div class="card-body" id="tarefas-container">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
+                                    <p>Clique em um dos ciclos acima para visualizar suas tarefas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualização em Lista -->
+            <div id="lista-view" style="display: none;">
+                <div class="accordion" id="accordionFluxo">
+                    <!-- Conteúdo será gerado dinamicamente -->
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal de Detalhes da Tarefa -->
+<div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="taskModalLabel">Detalhes da Tarefa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="taskModalBody">
+                <!-- Conteúdo será preenchido dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.ciclo-card {
+    width: 200px;
+    height: 120px;
+    border-radius: 15px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.ciclo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.ciclo-card.active {
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.ciclo-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.ciclo-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
+.ciclo-subtitle {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+.arrow-right {
+    display: flex;
+    align-items: center;
+    margin: 0 10px;
+}
+
+.tarefa-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.tarefa-card:hover {
+    border-color: #3B82F6;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1);
+    transform: translateY(-2px);
+}
+
+.tarefa-number {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+
+.tarefa-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 8px;
+}
+
+.tarefa-description {
+    font-size: 0.9rem;
+    color: #6b7280;
+    line-height: 1.4;
+}
+
+.responsible-tag {
+    display: inline-block;
+    background: #f3f4f6;
+    color: #374151;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin: 2px;
+}
+
+@media (max-width: 768px) {
+    .ciclo-card {
+        width: 150px;
+        height: 100px;
+    }
+    
+    .ciclo-number {
+        font-size: 1.5rem;
+    }
+    
+    .ciclo-title {
+        font-size: 0.9rem;
+    }
+    
+    .ciclo-subtitle {
+        font-size: 0.7rem;
+    }
+    
+    .arrow-right {
+        transform: rotate(90deg);
+        margin: 10px 0;
+    }
+}
+</style>
+
+<script>
+// Dados do fluxo de processo
+const fluxoProcesso = {
+    titulo: "Processo de Correção de Vulnerabilidades",
+    descricao: "Fluxo baseado no Guia de Gerenciamento de Vulnerabilidades do Governo Federal",
+    ciclos: [
+        {
+            id: 1,
+            nome: "Detecção",
+            cor: "#3B82F6",
+            descricao: "Identificar e analisar vulnerabilidades nos ativos de informação",
+            tarefas: [
+                {
+                    id: "1.1",
+                    nome: "Escopo",
+                    descricao: "Conhecer os riscos da instituição e definir o que será avaliado",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão de Riscos"],
+                    entradas: ["Políticas de segurança", "Inventário de ativos", "Registro de riscos"],
+                    saidas: ["Escopo definido", "Critérios de avaliação"],
+                    acoes: [
+                        "Conhecer os riscos da instituição",
+                        "Definir ativos críticos",
+                        "Estabelecer critérios de priorização"
+                    ]
+                },
+                {
+                    id: "1.2",
+                    nome: "Otimizar Ferramentas",
+                    descricao: "Preparar, configurar e verificar a integridade das ferramentas de varredura",
+                    responsaveis: ["Equipe de TI", "Equipe de Segurança da Informação"],
+                    entradas: ["Ferramentas de varredura", "Configurações de rede"],
+                    saidas: ["Ferramentas configuradas", "Ambiente de teste preparado"],
+                    acoes: [
+                        "Configurar ferramentas de varredura",
+                        "Verificar conectividade",
+                        "Testar integridade das ferramentas"
+                    ]
+                },
+                {
+                    id: "1.3",
+                    nome: "Realizar Testes",
+                    descricao: "Executar varreduras de vulnerabilidades nos ativos definidos",
+                    responsaveis: ["Equipe de Segurança da Informação"],
+                    entradas: ["Ferramentas configuradas", "Lista de ativos"],
+                    saidas: ["Resultados de varredura", "Logs de execução"],
+                    acoes: [
+                        "Executar varreduras automatizadas",
+                        "Realizar testes manuais",
+                        "Documentar processo de execução"
+                    ]
+                },
+                {
+                    id: "1.4",
+                    nome: "Verificar Resultados",
+                    descricao: "Analisar os resultados das varreduras identificando vulnerabilidades",
+                    responsaveis: ["Equipe de Segurança da Informação"],
+                    entradas: ["Resultados de varredura", "Base de conhecimento"],
+                    saidas: ["Lista de vulnerabilidades validadas", "Falsos positivos identificados"],
+                    acoes: [
+                        "Validar vulnerabilidades encontradas",
+                        "Eliminar falsos positivos",
+                        "Classificar por severidade"
+                    ]
+                }
+            ]
+        },
+        {
+            id: 2,
+            nome: "Relatórios",
+            cor: "#10B981",
+            descricao: "Comunicar as vulnerabilidades identificadas e seu impacto",
+            tarefas: [
+                {
+                    id: "2.1",
+                    nome: "Criar Grupos de Ativos",
+                    descricao: "Agrupar ativos de informação para facilitar organização e relatórios",
+                    responsaveis: ["Equipe de TI", "Equipe de Segurança da Informação"],
+                    entradas: ["Inventário de ativos", "Vulnerabilidades identificadas"],
+                    saidas: ["Grupos de ativos definidos", "Categorização por criticidade"],
+                    acoes: [
+                        "Categorizar ativos por tipo",
+                        "Agrupar por criticidade",
+                        "Definir responsáveis por grupo"
+                    ]
+                },
+                {
+                    id: "2.2",
+                    nome: "Definir/Refinar Métricas",
+                    descricao: "Estabelecer métricas para avaliação e apresentação das vulnerabilidades",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão"],
+                    entradas: ["Vulnerabilidades validadas", "Políticas organizacionais"],
+                    saidas: ["Métricas definidas", "KPIs estabelecidos"],
+                    acoes: [
+                        "Definir indicadores de risco",
+                        "Estabelecer métricas de tempo",
+                        "Criar dashboards de acompanhamento"
+                    ]
+                },
+                {
+                    id: "2.3",
+                    nome: "Gerar Relatórios",
+                    descricao: "Compilar informações das vulnerabilidades em relatórios claros",
+                    responsaveis: ["Equipe de Segurança da Informação"],
+                    entradas: ["Vulnerabilidades validadas", "Métricas definidas"],
+                    saidas: ["Relatórios técnicos", "Relatórios executivos"],
+                    acoes: [
+                        "Compilar dados de vulnerabilidades",
+                        "Gerar relatórios por audiência",
+                        "Incluir recomendações de correção"
+                    ]
+                },
+                {
+                    id: "2.4",
+                    nome: "Apresentar Relatórios",
+                    descricao: "Comunicar relatórios às partes interessadas",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão"],
+                    entradas: ["Relatórios gerados", "Lista de stakeholders"],
+                    saidas: ["Relatórios distribuídos", "Feedback coletado"],
+                    acoes: [
+                        "Distribuir relatórios por audiência",
+                        "Apresentar para gestão",
+                        "Coletar feedback e aprovações"
+                    ]
+                }
+            ]
+        },
+        {
+            id: 3,
+            nome: "Remediação",
+            cor: "#F59E0B",
+            descricao: "Corrigir as vulnerabilidades e mitigar os riscos",
+            tarefas: [
+                {
+                    id: "3.1",
+                    nome: "Priorizar Vulnerabilidades",
+                    descricao: "Classificar vulnerabilidades por risco e impacto para definir ordem de correção",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão de Riscos"],
+                    entradas: ["Vulnerabilidades validadas", "Matriz de riscos"],
+                    saidas: ["Lista priorizada", "Cronograma de correção"],
+                    acoes: [
+                        "Avaliar impacto e probabilidade",
+                        "Aplicar matriz de riscos",
+                        "Definir cronograma de correção"
+                    ]
+                },
+                {
+                    id: "3.2",
+                    nome: "Planejar Remediação",
+                    descricao: "Desenvolver planos de ação detalhados para corrigir vulnerabilidades",
+                    responsaveis: ["Equipe de TI", "Equipe de Desenvolvimento", "Equipe de Segurança da Informação"],
+                    entradas: ["Lista priorizada", "Recursos disponíveis"],
+                    saidas: ["Planos de remediação", "Cronograma detalhado"],
+                    acoes: [
+                        "Definir estratégias de correção",
+                        "Alocar recursos necessários",
+                        "Estabelecer prazos e marcos"
+                    ]
+                },
+                {
+                    id: "3.3",
+                    nome: "Implementar Remediação",
+                    descricao: "Aplicar correções e mitigações conforme plano de remediação",
+                    responsaveis: ["Equipe de TI", "Equipe de Desenvolvimento"],
+                    entradas: ["Planos de remediação", "Recursos alocados"],
+                    saidas: ["Correções implementadas", "Documentação de mudanças"],
+                    acoes: [
+                        "Aplicar patches e atualizações",
+                        "Implementar controles compensatórios",
+                        "Documentar todas as mudanças"
+                    ]
+                },
+                {
+                    id: "3.4",
+                    nome: "Controlar Exceções",
+                    descricao: "Gerenciar exceções para vulnerabilidades que não podem ser remediadas",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão de Riscos", "Gestão"],
+                    entradas: ["Vulnerabilidades não remediadas", "Justificativas"],
+                    saidas: ["Exceções documentadas", "Planos de mitigação alternativos"],
+                    acoes: [
+                        "Documentar justificativas",
+                        "Implementar controles compensatórios",
+                        "Monitorar riscos residuais"
+                    ]
+                }
+            ]
+        }
+    ]
+};
+
+// Variáveis globais
+let cicloAtivo = null;
+let viewMode = 'fluxo';
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+    initializeEventListeners();
+    renderListView();
+});
+
+function initializeEventListeners() {
+    // Botões de visualização
+    document.getElementById('btn-fluxo').addEventListener('click', () => switchView('fluxo'));
+    document.getElementById('btn-lista').addEventListener('click', () => switchView('lista'));
+    
+    // Filtro de ciclos
+    document.getElementById('ciclo-filter').addEventListener('change', handleCicloFilter);
+    
+    // Ciclos
+    document.querySelectorAll('.ciclo-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const cicloId = parseInt(this.dataset.ciclo);
+            selectCiclo(cicloId);
+        });
+    });
+}
+
+function switchView(mode) {
+    viewMode = mode;
+    
+    // Atualizar botões
+    document.getElementById('btn-fluxo').classList.toggle('active', mode === 'fluxo');
+    document.getElementById('btn-lista').classList.toggle('active', mode === 'lista');
+    
+    // Mostrar/ocultar views
+    document.getElementById('fluxo-view').style.display = mode === 'fluxo' ? 'block' : 'none';
+    document.getElementById('lista-view').style.display = mode === 'lista' ? 'block' : 'none';
+}
+
+function selectCiclo(cicloId) {
+    cicloAtivo = cicloId;
+    
+    // Atualizar visual dos ciclos
+    document.querySelectorAll('.ciclo-card').forEach(card => {
+        card.classList.toggle('active', parseInt(card.dataset.ciclo) === cicloId);
+    });
+    
+    // Renderizar tarefas
+    renderTarefas(cicloId);
+}
+
+function renderTarefas(cicloId) {
+    const ciclo = fluxoProcesso.ciclos.find(c => c.id === cicloId);
+    if (!ciclo) return;
+    
+    const title = document.getElementById('ciclo-selected-title');
+    const container = document.getElementById('tarefas-container');
+    
+    title.textContent = `Ciclo ${ciclo.id}: ${ciclo.nome}`;
+    
+    let html = '<div class="row">';
+    ciclo.tarefas.forEach(tarefa => {
+        html += `
+            <div class="col-md-6 col-lg-3">
+                <div class="tarefa-card" onclick="showTaskDetails('${tarefa.id}')">
+                    <div>
+                        <div class="tarefa-number">${tarefa.id}</div>
+                        <div class="tarefa-title">${tarefa.nome}</div>
+                        <div class="tarefa-description">${tarefa.descricao}</div>
+                    </div>
+                    <div class="mt-2">
+                        ${tarefa.responsaveis.map(resp => `<span class="responsible-tag">${resp}</span>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    
+    container.innerHTML = html;
+}
+
+function renderListView() {
+    const container = document.getElementById('accordionFluxo');
+    let html = '';
+    
+    fluxoProcesso.ciclos.forEach((ciclo, index) => {
+        html += `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading${ciclo.id}">
+                    <button class="accordion-button ${index > 0 ? 'collapsed' : ''}" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#collapse${ciclo.id}" 
+                            aria-expanded="${index === 0 ? 'true' : 'false'}" aria-controls="collapse${ciclo.id}">
+                        <strong>Ciclo ${ciclo.id}: ${ciclo.nome}</strong>
+                        <span class="ms-2 text-muted">${ciclo.descricao}</span>
+                    </button>
+                </h2>
+                <div id="collapse${ciclo.id}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}" 
+                     aria-labelledby="heading${ciclo.id}" data-bs-parent="#accordionFluxo">
+                    <div class="accordion-body">
+                        <div class="row">
+                            ${ciclo.tarefas.map(tarefa => `
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-title">${tarefa.id} - ${tarefa.nome}</h6>
+                                            <p class="card-text small">${tarefa.descricao}</p>
+                                            <div class="mb-2">
+                                                ${tarefa.responsaveis.map(resp => `<span class="responsible-tag">${resp}</span>`).join('')}
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="showTaskDetails('${tarefa.id}')">
+                                                Ver Detalhes
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function showTaskDetails(tarefaId) {
+    const tarefa = findTarefaById(tarefaId);
+    if (!tarefa) return;
+    
+    const modalBody = document.getElementById('taskModalBody');
+    const modalTitle = document.getElementById('taskModalLabel');
+    
+    modalTitle.textContent = `${tarefa.id} - ${tarefa.nome}`;
+    
+    modalBody.innerHTML = `
+        <div class="mb-3">
+            <h6>Descrição</h6>
+            <p>${tarefa.descricao}</p>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Responsáveis</h6>
+            <div>
+                ${tarefa.responsaveis.map(resp => `<span class="badge bg-primary me-1">${resp}</span>`).join('')}
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Entradas</h6>
+            <ul class="list-unstyled">
+                ${tarefa.entradas.map(entrada => `<li><i class="fas fa-arrow-right text-muted me-2"></i>${entrada}</li>`).join('')}
+            </ul>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Saídas</h6>
+            <ul class="list-unstyled">
+                ${tarefa.saidas.map(saida => `<li><i class="fas fa-arrow-left text-muted me-2"></i>${saida}</li>`).join('')}
+            </ul>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Ações Principais</h6>
+            <ul>
+                ${tarefa.acoes.map(acao => `<li>${acao}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('taskModal'));
+    modal.show();
+}
+
+function findTarefaById(tarefaId) {
+    for (const ciclo of fluxoProcesso.ciclos) {
+        const tarefa = ciclo.tarefas.find(t => t.id === tarefaId);
+        if (tarefa) return tarefa;
+    }
+    return null;
+}
+
+function handleCicloFilter() {
+    const filter = document.getElementById('ciclo-filter').value;
+    
+    if (viewMode === 'fluxo') {
+        if (filter === 'todos') {
+            // Mostrar todos os ciclos
+            document.querySelectorAll('.ciclo-card').forEach(card => {
+                card.style.display = 'flex';
+            });
+            document.querySelectorAll('.arrow-right').forEach(arrow => {
+                arrow.style.display = 'flex';
+            });
+        } else {
+            // Mostrar apenas o ciclo selecionado
+            const cicloId = parseInt(filter);
+            selectCiclo(cicloId);
+        }
+    } else {
+        // Filtrar accordion na visualização em lista
+        document.querySelectorAll('.accordion-item').forEach((item, index) => {
+            const cicloId = index + 1;
+            item.style.display = (filter === 'todos' || parseInt(filter) === cicloId) ? 'block' : 'none';
+        });
+    }
+}
+</script>
+
+<%- include("partials/footer") %>
+

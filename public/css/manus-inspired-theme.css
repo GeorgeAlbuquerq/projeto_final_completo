@@ -1,0 +1,336 @@
+/* Manus-Inspired Theme - Central de Segurança */
+
+/*
+  Referências Visuais do Manus.im:
+  - Layout limpo e moderno
+  - Uso generoso de espaço em branco (whitespace)
+  - Tipografia: Títulos com serifa, corpo do texto sans-serif para legibilidade
+  - Botões: Arredondados, com bom contraste
+  - Cores: Contraste forte entre texto e fundo. Paleta sóbria e profissional.
+  - Ícones: Minimalistas e funcionais.
+*/
+
+:root {
+    /* Tema Claro (Default) */
+    --primary-color: #007bff; /* Azul Bootstrap como base, pode ser ajustado */
+    --secondary-color: #6c757d; /* Cinza Bootstrap */
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+
+    --background-color: #ffffff;
+    --text-color: #212529; /* Quase preto para texto principal */
+    --text-muted-color: #6c757d;
+    --border-color: #dee2e6;
+    --card-background-color: #ffffff;
+    --card-border-color: #e9ecef;
+    --header-background-color: #f8f9fa; /* Um cinza muito claro para cabeçalho/sidebar */
+    --sidebar-background-color: #f8f9fa; /* Alterado para claro no tema claro */
+    --sidebar-text-color: #212529; /* Alterado para escuro no tema claro */
+    --sidebar-active-link-bg: #e9ecef; /* Alterado para um cinza claro no tema claro */
+    --sidebar-active-link-text: #007bff;
+    --link-color: #007bff;
+    --link-hover-color: #0056b3;
+
+    --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-family-serif: "Georgia", "Times New Roman", Times, serif; /* Para títulos, como no Manus.im */
+    --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    --body-font-size: 1rem;
+    --body-line-height: 1.6;
+    --heading-font-family: var(--font-family-serif);
+    --base-border-radius: 0.375rem; /* Bootstrap 5 default: 0.375rem */
+    --card-border-radius: 0.5rem; /* Um pouco mais arredondado para cards */
+    --button-border-radius: 50rem; /* Botões bem arredondados (pill) */
+
+    --box-shadow-sm: 0 .125rem .25rem rgba(0,0,0,.075);
+    --box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+    --box-shadow-lg: 0 1rem 3rem rgba(0,0,0,.175);
+    
+    /* Cores para os cards de vulnerabilidades */
+    --critical-color: #dc3545;
+    --high-color: #fd7e14;
+    --medium-color: #ffc107;
+    --low-color: #20c997;
+    --info-color: #0dcaf0;
+    --neutral-color: #6c757d;
+}
+
+body.dark-theme {
+    /* Tema Escuro */
+    --primary-color: #0d6efd; /* Azul um pouco mais vibrante para escuro */
+    --secondary-color: #adb5bd;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffca2c;
+    --info-color: #0dcaf0;
+
+    --background-color: #1a1a1a; /* Um cinza bem escuro, quase preto */
+    --text-color: #e0e0e0; /* Texto claro, mas não branco puro */
+    --text-muted-color: #888888;
+    --border-color: #333333;
+    --card-background-color: #2c2c2c; /* Fundo dos cards um pouco mais claro que o body */
+    --card-border-color: #404040;
+    --header-background-color: #212529; /* Cinza escuro para cabeçalho/sidebar */
+    --sidebar-background-color: #212529;
+    --sidebar-text-color: #e0e0e0;
+    --sidebar-active-link-bg: #0d6efd;
+    --sidebar-active-link-text: #ffffff;
+    --link-color: #3b9dff;
+    --link-hover-color: #66baff;
+    
+    /* Cores para os cards de vulnerabilidades no tema escuro */
+    --critical-color: #dc3545;
+    --high-color: #fd7e14;
+    --medium-color: #ffc107;
+    --low-color: #20c997;
+    --info-color: #0dcaf0;
+    --neutral-color: #6c757d;
+}
+
+/* Estilos Globais */
+body {
+    font-family: var(--font-family-sans-serif);
+    font-size: var(--body-font-size);
+    line-height: var(--body-line-height);
+    background-color: var(--background-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--heading-font-family);
+    color: var(--text-color);
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    font-weight: 500; /* Um pouco mais leve que o bold padrão */
+}
+
+a {
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
+}
+
+.container, .container-fluid {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+/* Componentes Inspirados no Manus.im */
+
+/* Botões */
+.btn {
+    border-radius: var(--button-border-radius);
+    padding: 0.5rem 1.25rem;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+    border: 1px solid transparent;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+.btn-primary:hover {
+    background-color: var(--link-hover-color);
+    border-color: var(--link-hover-color);
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+/* Cards */
+.card {
+    background-color: var(--card-background-color);
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--card-border-radius);
+    box-shadow: var(--box-shadow-sm);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background-color: var(--card-background-color); /* Pode ser igual ao card ou um pouco diferente */
+    border-bottom: 1px solid var(--card-border-color);
+    padding: 0.75rem 1.25rem;
+    font-family: var(--heading-font-family);
+    font-size: 1.1rem;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+/* Cards de resumo de vulnerabilidades com cores por criticidade */
+.card-summary {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+}
+
+.card-summary:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--box-shadow);
+}
+
+.card-summary-total {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.card-summary-critical {
+    background-color: var(--critical-color);
+    color: white;
+}
+
+.card-summary-high {
+    background-color: var(--high-color);
+    color: white;
+}
+
+.card-summary-medium {
+    background-color: var(--medium-color);
+    color: #212529;
+}
+
+.card-summary-low {
+    background-color: var(--low-color);
+    color: white;
+}
+
+.card-summary-info {
+    background-color: var(--info-color);
+    color: white;
+}
+
+.card-summary-neutral {
+    background-color: var(--neutral-color);
+    color: white;
+}
+
+/* Formulários */
+.form-control {
+    border-radius: var(--base-border-radius);
+    border: 1px solid var(--border-color);
+    padding: 0.5rem 0.75rem;
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(var(--primary-color), .25); /* Ajustar a cor do RGBA */
+}
+
+/* Tabelas */
+.table {
+    width: 100%;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+    border-collapse: collapse; /* Estilo mais moderno */
+}
+
+.table th,
+.table td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border-top: 1px solid var(--border-color);
+}
+
+.table thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid var(--border-color);
+    font-family: var(--heading-font-family);
+    font-weight: 500;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0,0,0,.03); /* Levemente diferente para tema claro */
+}
+
+body.dark-theme .table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(255,255,255,.03); /* Levemente diferente para tema escuro */
+}
+
+/* Sidebar (Exemplo de estrutura) */
+.sidebar {
+    background-color: var(--sidebar-background-color);
+    color: var(--sidebar-text-color);
+    /* Outros estilos para posicionamento, largura, etc. */
+}
+
+.sidebar .nav-link {
+    color: var(--sidebar-text-color);
+    border-radius: var(--base-border-radius);
+    margin: 0.25rem 0;
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--sidebar-active-link-bg);
+    color: var(--sidebar-active-link-text);
+    font-weight: 500;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255,255,255,0.1); /* Leve hover para links da sidebar no tema escuro */
+}
+
+body:not(.dark-theme) .sidebar .nav-link:hover {
+    background-color: rgba(0,0,0,0.05); /* Leve hover para links da sidebar no tema claro */
+}
+
+/* Ajustes específicos para o sidebarMenu no tema claro */
+body:not(.dark-theme) #sidebarMenu {
+    background-color: var(--sidebar-background-color);
+    border-right: 1px solid var(--card-border-color);
+}
+
+body:not(.dark-theme) #sidebarMenu .nav-link {
+    color: var(--sidebar-text-color);
+}
+
+body:not(.dark-theme) #sidebarMenu .nav-link:hover,
+body:not(.dark-theme) #sidebarMenu .nav-link.active {
+    color: var(--primary-color);
+    background-color: var(--sidebar-active-link-bg);
+}
+
+body:not(.dark-theme) #sidebarMenu .sidebar-heading {
+    color: var(--text-muted-color);
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+/* Ajustes para Bootstrap existente, se necessário */
+/* Ex: Sobrescrever alguns estilos do bootstrap.min.css */
+
+/* Estilos específicos da aplicação */
+
+/* Header */
+.navbar {
+    background-color: var(--header-background-color);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--box-shadow-sm);
+}
+
+/* Footer */
+footer {
+    padding: 1rem 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+    border-top: 1px solid var(--border-color);
+    margin-top: 2rem;
+}

@@ -1,0 +1,168 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Importar Relatório de Scan</h1>
+    </div>
+
+    <% if (error && error.length > 0) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Erro:</strong> <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (success && success.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Sucesso:</strong> <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <div class="card">
+        <div class="card-header">
+            Selecione os detalhes e o arquivo do scan
+        </div>
+        <div class="card-body">
+            <form action="/integracoes/importar-scan" method="POST" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="engagementId" class="form-label">Engagement <span class="text-danger">*</span></label>
+                        <select class="form-select" id="engagementId" name="engagementId" required>
+                            <option value="" disabled selected>Selecione um Engagement Ativo</option>
+                            <% if (engagements && engagements.length > 0) { %>
+                                <% engagements.forEach(eng => { %>
+                                    <option value="<%= eng.id %>"><%= eng.name %> (Produto: <%= eng.product_name || eng.product?.name || 'N/A' %>)</option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>Nenhum engagement ativo encontrado</option>
+                            <% } %>
+                        </select>
+                        <small class="form-text text-muted">Selecione o engagement onde o scan será importado.</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="scanType" class="form-label">Tipo de Scan <span class="text-danger">*</span></label>
+                        <select class="form-select" id="scanType" name="scanType" required>
+                            <option value="" disabled selected>Selecione o tipo de scan</option>
+                            <!-- Lista comum de tipos de scan suportados pelo DefectDojo -->
+                            <option value="Acunetix Scan">Acunetix Scan</option>
+                            <option value="Anchore Enterprise Policy Check">Anchore Enterprise Policy Check</option>
+                            <option value="Anchore Scan">Anchore Scan</option>
+                            <option value="AppSpider Scan">AppSpider Scan</option>
+                            <option value="Arachni Scan">Arachni Scan</option>
+                            <option value="Bandit Scan">Bandit Scan</option>
+                            <option value="Brakeman Scan">Brakeman Scan</option>
+                            <option value="Bugcrowd Scan">Bugcrowd Scan</option>
+                            <option value="Burp Enterprise Scan">Burp Enterprise Scan</option>
+                            <option value="Burp REST API">Burp REST API</option>
+                            <option value="Burp Scan">Burp Scan</option>
+                            <option value="Checkmarx Scan">Checkmarx Scan</option>
+                            <option value="Clair Scan">Clair Scan</option>
+                            <option value="Cobalt.io Scan">Cobalt.io Scan</option>
+                            <option value="Contrast Scan">Contrast Scan</option>
+                            <option value="Coverity Scan">Coverity Scan</option>
+                            <option value="Crashtest Security Scan">Crashtest Security Scan</option>
+                            <option value="Dependency Check Scan">Dependency Check Scan</option>
+                            <option value="Dependency Track Finding Packaging Format (FPF) Scan">Dependency Track FPF Scan</option>
+                            <option value="ESLint Scan">ESLint Scan</option>
+                            <option value="Fortify Scan">Fortify Scan</option>
+                            <option value="Generic Findings Import">Generic Findings Import</option>
+                            <option value="Github Vulnerability Scan">Github Vulnerability Scan</option>
+                            <option value="GitLab SAST Scan">GitLab SAST Scan</option>
+                            <option value="Gosec Scan">Gosec Scan</option>
+                            <option value="HackerOne Scan">HackerOne Scan</option>
+                            <option value="Immuniweb Scan">Immuniweb Scan</option>
+                            <option value="JFrog Xray Scan">JFrog Xray Scan</option>
+                            <option value="KICS Scan">KICS Scan</option>
+                            <option value="Microfocus Webinspect Scan">Microfocus Webinspect Scan</option>
+                            <option value="MobSF Scan">MobSF Scan</option>
+                            <option value="Nessus Scan">Nessus Scan</option>
+                            <option value="Netsparker Scan">Netsparker Scan</option>
+                            <option value="Nexpose Scan">Nexpose Scan</option>
+                            <option value="Nikto Scan">Nikto Scan</option>
+                            <option value="Nmap Scan">Nmap Scan</option>
+                            <option value="Node Security Platform Scan">Node Security Platform Scan</option>
+                            <option value="OpenVAS CSV">OpenVAS CSV</option>
+                            <option value="Qualys Scan">Qualys Scan</option>
+                            <option value="Retire.js Scan">Retire.js Scan</option>
+                            <option value="Snyk Scan">Snyk Scan</option>
+                            <option value="SonarQube Scan">SonarQube Scan</option>
+                            <option value="SpotBugs Scan">SpotBugs Scan</option>
+                            <option value="SSLyze Scan">SSLyze Scan</option>
+                            <option value="Trivy Scan">Trivy Scan</option>
+                            <option value="Veracode Scan">Veracode Scan</option>
+                            <option value="Wapiti Scan">Wapiti Scan</option>
+                            <option value="ZAP Scan">ZAP Scan</option>
+                            <!-- Adicione outros tipos conforme necessário -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="scanFile" class="form-label">Arquivo do Relatório <span class="text-danger">*</span></label>
+                        <input class="form-control" type="file" id="scanFile" name="scanFile" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="scanDate" class="form-label">Data do Scan</label>
+                        <input type="date" class="form-control" id="scanDate" name="scanDate" value="<%= new Date().toISOString().split('T')[0] %>">
+                        <small class="form-text text-muted">Opcional. Formato AAAA-MM-DD.</small>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="minimumSeverity" class="form-label">Severidade Mínima</label>
+                        <select class="form-select" id="minimumSeverity" name="minimumSeverity">
+                            <option value="" selected>Todas</option>
+                            <option value="Info">Info</option>
+                            <option value="Low">Baixa (Low)</option>
+                            <option value="Medium">Média (Medium)</option>
+                            <option value="High">Alta (High)</option>
+                            <option value="Critical">Crítica (Critical)</option>
+                        </select>
+                        <small class="form-text text-muted">Opcional. Importar apenas findings com esta severidade ou superior.</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="tags" class="form-label">Tags</label>
+                        <input type="text" class="form-control" id="tags" name="tags">
+                        <small class="form-text text-muted">Opcional. Tags separadas por vírgula.</small>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="active" name="active" checked>
+                            <label class="form-check-label" for="active">Marcar Findings como Ativos</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="verified" name="verified" checked>
+                            <label class="form-check-label" for="verified">Marcar Findings como Verificados</label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end">
+                    <a href="/integracoes" class="btn btn-secondary me-2">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload me-2"></i>Importar Scan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>

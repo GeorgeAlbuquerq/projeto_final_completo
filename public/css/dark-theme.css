@@ -1,0 +1,600 @@
+/* Tema Escuro - Central de Segurança (Estilo Zabbix v2) */
+
+/* Variáveis do tema escuro - Baseadas no Zabbix 6.0 dark-theme.css */
+:root.dark-theme {
+  --zabbix-bg: #0e1012; /* Cor principal de fundo do Zabbix */
+  --zabbix-surface: #1a1d1f; /* Cor de superfície (cards, sidebar, navbar) - um pouco mais clara */
+  --zabbix-text-primary: #f2f2f2; /* Cor principal do texto */
+  --zabbix-text-secondary: #c0c0c0; /* Cor secundária do texto (cinza mais claro, aumentado contraste) */
+  --zabbix-text-muted: #909090; /* Cor para texto "muted" (aumentado contraste) */
+  --zabbix-text-placeholder: #737373; /* Cor do placeholder */
+  --zabbix-link: #4796c4; /* Cor principal dos links e elementos interativos */
+  --zabbix-link-hover: #6caeda; /* Cor do link no hover */
+  --zabbix-border: #454f55; /* Cor das bordas */
+  --zabbix-border-light: #768d99; /* Cor de borda mais clara (para UI resizable) */
+  --zabbix-input-bg: #2a2a2a; /* Fundo dos inputs */
+  --zabbix-input-border: var(--zabbix-border);
+  --zabbix-button-secondary-bg: #555; /* Fundo botão secundário */
+  --zabbix-hover-bg: rgba(71, 150, 196, 0.15); /* Fundo de hover sutil (usando cor do link com alpha) */
+  --zabbix-table-header-bg: #222527;
+  --zabbix-table-stripe-bg: rgba(255, 255, 255, 0.03);
+  --zabbix-pre-bg: #222527; /* Fundo para tags <pre> */
+
+  /* Mantendo algumas variáveis anteriores para compatibilidade ou ajuste */
+  --primary-color: var(--zabbix-link);
+  --secondary-color: var(--zabbix-text-secondary);
+  --background-color: var(--zabbix-bg);
+  --surface-color: var(--zabbix-surface);
+  --text-color-primary: var(--zabbix-text-primary);
+  --text-color-secondary: var(--zabbix-text-secondary);
+  --text-color-muted: var(--zabbix-text-muted);
+  --text-color-on-primary: #ffffff;
+  --border-color: var(--zabbix-border);
+  --error-color: #e53935; /* Vermelho Zabbix */
+  --success-color: #4caf50; /* Verde Zabbix */
+  --warning-color: #ffa00a; /* Laranja Zabbix */
+  --info-color: #4796c4; /* Azul Zabbix */
+  --hover-bg-color: var(--zabbix-hover-bg);
+  
+  /* Cores para os cards de vulnerabilidades no tema escuro */
+  --critical-color: #dc3545;
+  --high-color: #fd7e14;
+  --medium-color: #ffc107;
+  --low-color: #20c997;
+  --info-color: #0dcaf0;
+  --neutral-color: #6c757d;
+}
+
+/* Aplicar tema escuro ao html, body e elementos principais */
+html.dark-theme,
+body.dark-theme {
+  color: var(--text-color-primary);
+  background-color: var(--background-color) !important;
+  font-family: Arial, Tahoma, Verdana, sans-serif; /* Fonte padrão Zabbix */
+  font-size: 14px; /* Tamanho de fonte base */
+}
+
+/* Garante que wrappers comuns também tenham fundo escuro */
+body.dark-theme .container,
+body.dark-theme .container-fluid,
+body.dark-theme main,
+body.dark-theme .content-wrapper, /* Adicione outras classes de wrapper se necessário */
+body.dark-theme .main-content {
+  background-color: var(--background-color);
+  color: var(--text-color-primary);
+}
+
+/* Textos genéricos */
+body.dark-theme p,
+body.dark-theme span,
+body.dark-theme li,
+body.dark-theme label,
+body.dark-theme dt,
+body.dark-theme dd,
+body.dark-theme small {
+  color: var(--text-color-secondary); /* Usar secundário para a maioria dos textos não-título */
+}
+
+body.dark-theme p, body.dark-theme li, body.dark-theme dd, body.dark-theme label {
+    color: var(--text-color-primary); /* Textos principais devem ser primários */
+}
+
+body.dark-theme dt {
+    color: var(--text-color-primary);
+    font-weight: bold;
+}
+
+body.dark-theme dd {
+    color: var(--text-color-secondary); /* Respostas em listas de definição podem ser secundárias */
+    margin-bottom: 0.5rem;
+}
+
+body.dark-theme .text-muted {
+  color: var(--text-color-muted) !important; /* Forçar cor muted com maior contraste */
+}
+
+body.dark-theme small.text-muted {
+    color: var(--text-color-muted) !important;
+}
+
+/* Links */
+body.dark-theme a {
+  color: var(--zabbix-link);
+  text-decoration: none;
+  transition: color .2s ease-out;
+}
+
+body.dark-theme a:hover,
+body.dark-theme a:focus {
+  color: var(--zabbix-link-hover);
+  text-decoration: none; /* Zabbix não usa underline */
+}
+
+/* Navbar no tema escuro */
+body.dark-theme .navbar {
+  background-color: var(--surface-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+body.dark-theme .navbar-brand {
+  color: var(--primary-color);
+}
+
+body.dark-theme .navbar .nav-item .nav-link {
+  color: var(--text-color-secondary);
+}
+
+body.dark-theme .navbar .nav-item .nav-link:hover,
+body.dark-theme .navbar .nav-item .nav-link.active {
+  color: var(--text-color-primary);
+}
+
+/* Sidebar no tema escuro */
+body.dark-theme #sidebarMenu { /* Target by ID for specificity */
+  background-color: var(--surface-color);
+  border-right: 1px solid var(--border-color);
+}
+
+body.dark-theme #sidebarMenu .nav-link {
+  color: var(--text-color-secondary);
+}
+
+body.dark-theme #sidebarMenu .nav-link:hover,
+body.dark-theme #sidebarMenu .nav-link.active {
+  color: var(--primary-color);
+  background-color: var(--hover-bg-color);
+}
+
+body.dark-theme #sidebarMenu .sidebar-heading {
+  color: var(--text-color-secondary);
+  text-transform: uppercase;
+  font-size: 0.9em;
+}
+
+/* Cards no tema escuro */
+body.dark-theme .card {
+  background-color: var(--surface-color) !important; /* Ensure card background is dark */
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-color-primary) !important;
+}
+
+body.dark-theme .card-header {
+  background-color: var(--zabbix-table-header-bg) !important; /* Darker header for cards */
+  border-bottom: 1px solid var(--border-color) !important;
+  color: var(--text-color-primary) !important;
+  font-weight: bold;
+}
+
+body.dark-theme .card-body,
+body.dark-theme .card-body p,
+body.dark-theme .card-body small,
+body.dark-theme .card-body div,
+body.dark-theme .card-body span,
+body.dark-theme .card-body li,
+body.dark-theme .card-body label,
+body.dark-theme .card-body dt,
+body.dark-theme .card-body dd {
+    color: var(--text-color-primary) !important; /* Ensure all text in card-body is primary (light) */
+    background-color: transparent !important; /* Ensure no conflicting background from inline styles or other classes */
+}
+
+body.dark-theme .card-title {
+    color: var(--text-color-primary) !important;
+}
+
+/* Cards com .bg-light no tema escuro (Dashboard) - Override Bootstrap */
+body.dark-theme .card.bg-light {
+    background-color: var(--surface-color) !important; /* Override .bg-light to use dark surface */
+    border-color: var(--border-color) !important;
+}
+
+body.dark-theme .card.bg-light .card-body h3,
+body.dark-theme .card.bg-light .card-body p {
+    color: var(--text-color-primary) !important; /* Texto primário para garantir legibilidade */
+}
+
+/* INÍCIO - REGRAS ESPECÍFICAS PARA CARDS DE VULNERABILIDADES NO TEMA ESCURO */
+/* Estas regras têm alta especificidade e !important para garantir que sejam aplicadas */
+
+/* Regra geral para todos os cards de resumo no tema escuro */
+html.dark-theme body .card.card-summary,
+body.dark-theme .card.card-summary {
+    border: none !important;
+    color: white !important;
+}
+
+html.dark-theme body .card.card-summary .card-body,
+body.dark-theme .card.card-summary .card-body {
+    background-color: transparent !important;
+}
+
+html.dark-theme body .card.card-summary .card-body h1,
+html.dark-theme body .card.card-summary .card-body h2,
+html.dark-theme body .card.card-summary .card-body h3,
+html.dark-theme body .card.card-summary .card-body p,
+body.dark-theme .card.card-summary .card-body h1,
+body.dark-theme .card.card-summary .card-body h2,
+body.dark-theme .card.card-summary .card-body h3,
+body.dark-theme .card.card-summary .card-body p {
+    color: inherit !important;
+}
+
+/* Regras específicas para cada tipo de card de vulnerabilidade */
+html.dark-theme body .card.card-summary.card-summary-total,
+body.dark-theme .card.card-summary.card-summary-total {
+    background-color: #0d6efd !important; /* Azul mais forte para destaque */
+    color: white !important;
+}
+
+html.dark-theme body .card.card-summary.card-summary-critical,
+body.dark-theme .card.card-summary.card-summary-critical {
+    background-color: #dc3545 !important; /* Vermelho */
+    color: white !important;
+}
+
+html.dark-theme body .card.card-summary.card-summary-high,
+body.dark-theme .card.card-summary.card-summary-high {
+    background-color: #fd7e14 !important; /* Laranja */
+    color: white !important;
+}
+
+html.dark-theme body .card.card-summary.card-summary-medium,
+body.dark-theme .card.card-summary.card-summary-medium {
+    background-color: #ffc107 !important; /* Amarelo */
+    color: #212529 !important; /* Texto escuro para contraste */
+}
+
+html.dark-theme body .card.card-summary.card-summary-low,
+body.dark-theme .card.card-summary.card-summary-low {
+    background-color: #20c997 !important; /* Verde */
+    color: white !important;
+}
+
+html.dark-theme body .card.card-summary.card-summary-info,
+body.dark-theme .card.card-summary.card-summary-info {
+    background-color: #0dcaf0 !important; /* Azul claro */
+    color: white !important;
+}
+
+html.dark-theme body .card.card-summary.card-summary-neutral,
+body.dark-theme .card.card-summary.card-summary-neutral {
+    background-color: #6c757d !important; /* Cinza */
+    color: white !important;
+}
+
+/* Garantir que os textos dentro dos cards de vulnerabilidade mantenham a cor correta */
+html.dark-theme body .card.card-summary .card-body *,
+body.dark-theme .card.card-summary .card-body * {
+    color: inherit !important;
+}
+
+/* FIM - REGRAS ESPECÍFICAS PARA CARDS DE VULNERABILIDADES NO TEMA ESCURO */
+
+/* Tabelas no tema escuro */
+body.dark-theme .table {
+  color: var(--text-color-primary) !important;
+  background-color: var(--surface-color) !important; /* Ensure table background is dark */
+  border: 1px solid var(--border-color) !important;
+}
+
+body.dark-theme .table thead th {
+  border-bottom: 2px solid var(--border-color) !important;
+  color: var(--text-color-primary) !important; /* Cabeçalho da tabela com cor primária */
+  background-color: var(--zabbix-table-header-bg) !important;
+  text-transform: uppercase;
+  font-size: 0.9em;
+}
+
+body.dark-theme .table td,
+body.dark-theme .table th {
+  border-color: var(--border-color) !important;
+  padding: 0.5rem 0.75rem;
+  color: var(--text-color-primary) !important; /* Células da tabela e cabeçalhos com cor primária */
+  background-color: transparent !important; /* Ensure no conflicting background from inline styles or other classes */
+}
+
+body.dark-theme .table th {
+    color: var(--text-color-primary) !important;
+}
+
+body.dark-theme .table-striped tbody tr:nth-of-type(odd) {
+  background-color: var(--zabbix-table-stripe-bg) !important;
+}
+
+body.dark-theme .table tbody tr:hover {
+  background-color: var(--hover-bg-color) !important;
+}
+
+/* Formulários no tema escuro */
+body.dark-theme .form-control,
+body.dark-theme .form-select {
+  background-color: var(--zabbix-input-bg);
+  border: 1px solid var(--zabbix-input-border);
+  color: var(--text-color-primary);
+  border-radius: 2px; /* Zabbix usa bordas menos arredondadas */
+}
+
+body.dark-theme .form-control:focus,
+body.dark-theme .form-select:focus {
+  border-color: var(--primary-color);
+  background-color: var(--zabbix-input-bg);
+  box-shadow: 0 0 0 0.2rem rgba(71, 150, 196, 0.25); /* Sombra com cor do link */
+}
+
+body.dark-theme .form-control::placeholder {
+  color: var(--zabbix-text-placeholder);
+}
+
+body.dark-theme .input-group-text {
+  background-color: var(--surface-color);
+  border-color: var(--border-color);
+  color: var(--text-color-secondary);
+}
+
+body.dark-theme .form-label {
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+  color: var(--text-color-primary);
+}
+
+body.dark-theme .form-check-label {
+    color: var(--text-color-secondary);
+}
+
+/* Botões no tema escuro */
+body.dark-theme .btn {
+  border-radius: 2px;
+  text-transform: uppercase;
+  font-weight: bold;
+  padding: 0.4rem 0.8rem;
+}
+
+body.dark-theme .btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--text-color-on-primary);
+}
+body.dark-theme .btn-primary:hover {
+  background-color: var(--zabbix-link-hover);
+  border-color: var(--zabbix-link-hover);
+}
+
+body.dark-theme .btn-secondary {
+  background-color: var(--zabbix-button-secondary-bg);
+  border-color: var(--zabbix-button-secondary-bg);
+  color: var(--text-color-primary);
+}
+body.dark-theme .btn-secondary:hover {
+  background-color: #666;
+  border-color: #666;
+}
+
+body.dark-theme .btn-outline-secondary {
+  color: var(--text-color-secondary);
+  border-color: var(--border-color);
+}
+
+body.dark-theme .btn-outline-secondary:hover {
+  background-color: var(--hover-bg-color);
+  color: var(--text-color-primary);
+}
+
+/* Dropdown menus no tema escuro */
+body.dark-theme .dropdown-menu {
+  background-color: var(--surface-color);
+  border-color: var(--border-color);
+  border-radius: 2px;
+}
+
+body.dark-theme .dropdown-item {
+  color: var(--text-color-primary);
+}
+
+body.dark-theme .dropdown-item:hover,
+body.dark-theme .dropdown-item:focus {
+  background-color: var(--hover-bg-color);
+  color: var(--primary-color);
+}
+
+/* Alertas no tema escuro */
+body.dark-theme .alert {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 2px;
+  padding: 0.8rem 1rem;
+}
+
+body.dark-theme .alert-success {
+  background-color: rgba(76, 175, 80, 0.1);
+  border-color: rgba(76, 175, 80, 0.3);
+  color: #a5d6a7; /* Verde mais claro para texto */
+}
+
+body.dark-theme .alert-danger {
+  background-color: rgba(229, 57, 53, 0.1);
+  border-color: rgba(229, 57, 53, 0.3);
+  color: #ef9a9a; /* Vermelho mais claro para texto */
+}
+
+body.dark-theme .alert-warning {
+  background-color: rgba(255, 160, 10, 0.1);
+  border-color: rgba(255, 160, 10, 0.3);
+  color: #ffcc80; /* Laranja mais claro para texto */
+}
+
+body.dark-theme .alert-info {
+  background-color: rgba(71, 150, 196, 0.1);
+  border-color: rgba(71, 150, 196, 0.3);
+  color: #90caf9; /* Azul mais claro para texto */
+}
+
+/* Badges no tema escuro */
+body.dark-theme .badge {
+  border-radius: 2px;
+  font-weight: bold;
+  padding: 0.3em 0.6em;
+}
+
+body.dark-theme .badge.bg-primary {
+  background-color: var(--primary-color) !important;
+  color: var(--text-color-on-primary);
+}
+
+body.dark-theme .badge.bg-secondary {
+  background-color: var(--secondary-color) !important;
+  color: var(--zabbix-bg);
+}
+
+body.dark-theme .badge.bg-success {
+  background-color: var(--success-color) !important;
+  color: var(--text-color-on-primary);
+}
+
+body.dark-theme .badge.bg-danger {
+  background-color: var(--error-color) !important;
+  color: var(--text-color-on-primary);
+}
+
+body.dark-theme .badge.bg-warning {
+  background-color: var(--warning-color) !important;
+  color: var(--zabbix-bg);
+}
+
+body.dark-theme .badge.bg-info {
+  background-color: var(--info-color) !important;
+  color: var(--text-color-on-primary);
+}
+
+/* Specific fix for badges with .bg-light or .text-dark that might be used in templates */
+body.dark-theme .badge.bg-light {
+    background-color: var(--zabbix-input-bg) !important;
+    color: var(--text-color-primary) !important;
+    border: 1px solid var(--border-color);
+}
+
+/* Alternador de tema */
+.theme-toggle {
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle i {
+  margin-right: 5px;
+}
+
+body.dark-theme .theme-toggle {
+  background-color: var(--hover-bg-color);
+  color: var(--text-color-primary);
+}
+
+body:not(.dark-theme) .theme-toggle {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #5f6368; /* Cor do texto no tema claro */
+}
+
+.theme-toggle:hover {
+  opacity: 0.8;
+}
+
+/* === Custom Dark Theme Adjustments for Legibility and Layout === */
+
+/* Explicit heading colors for dark theme to ensure high contrast */
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme h5,
+body.dark-theme h6 {
+  color: var(--text-color-primary) !important;
+}
+
+/* Ensure specific card titles like "Status das Vulnerabilidades" (which is an h5 in a card-body) are legible */
+body.dark-theme .card .card-body h5 {
+    color: var(--text-color-primary) !important;
+}
+
+/* Address contrast on .bg-warning.text-dark cards (e.g., "Altas" severity card) */
+/* Ensure the card uses the Zabbix warning color for its background */
+body.dark-theme .card.bg-warning {
+    background-color: var(--warning-color) !important;
+}
+/* Ensure text within this card using .text-dark is actually dark and legible */
+body.dark-theme .card.bg-warning .text-dark,
+body.dark-theme .card.bg-warning .text-dark h2,
+body.dark-theme .card.bg-warning .text-dark p
+{
+    color: #212529 !important; /* A common dark text color, ensures contrast on #ffa00a (var(--warning-color)) */
+}
+
+
+/* Dashboard chart size adjustment */
+body.dark-theme #vulnerabilidadesTempoChart {
+  max-height: 350px; /* Adjust as needed, prevents it from becoming too large */
+  width: 100% !important; /* Ensures horizontal responsiveness */
+}
+
+/* Text in <pre> tags */
+body.dark-theme pre {
+    background-color: var(--zabbix-pre-bg) !important;
+    color: var(--text-color-secondary) !important;
+    border: 1px solid var(--border-color);
+    padding: 10px;
+    border-radius: 2px;
+    white-space: pre-wrap; /* Ensure long lines wrap */
+    word-break: break-all; /* Break words if necessary */
+}
+
+/* Breadcrumb adjustments */
+body.dark-theme .breadcrumb {
+    background-color: transparent; /* Zabbix breadcrumbs are often on the main surface */
+    padding: 0.5rem 0;
+}
+body.dark-theme .breadcrumb-item a {
+    color: var(--zabbix-link);
+}
+body.dark-theme .breadcrumb-item.active {
+    color: var(--text-color-secondary);
+}
+body.dark-theme .breadcrumb-item + .breadcrumb-item::before {
+    color: var(--text-color-secondary);
+}
+
+/* Modal content */
+body.dark-theme .modal-content {
+    background-color: var(--surface-color);
+    color: var(--text-color-primary);
+    border: 1px solid var(--border-color);
+}
+body.dark-theme .modal-header {
+    border-bottom: 1px solid var(--border-color);
+}
+body.dark-theme .modal-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%); /* Make close button visible */
+}
+body.dark-theme .modal-body p,
+body.dark-theme .modal-body strong {
+    color: var(--text-color-secondary);
+}
+body.dark-theme .modal-body strong {
+    color: var(--text-color-primary);
+}
+
+/* === End of Custom Dark Theme Adjustments === */
+
+
+
+/* === Dashboard Specific Contrast Fixes (Re-verified for v7) === */
+
+/* For titles like "Status das Vulnerabilidades" (h5 within card-body columns) */
+/* The existing rule body.dark-theme .card .card-body h5 { color: var(--text-color-primary) !important; } should cover this. */
+
+/* For table content under "Status das Vulnerabilidades", "Vulnerabilidades Críticas", "Backends Cadastrados" */
+/* The existing rules body.dark-theme .table td, body.dark-theme .table th { color: var(--text-color-primary); } and */
+/* body.dark-theme .table thead th { background-color: var(--zabbix-table-header-bg); } should cover table text. */
+
+/* For titles within card-headers like "Vulnerabilidades Críticas", "Backends Cadastrados" */
+/* The existing rule body.dark-theme .card-header { color: var(--text-color-primary); } should cover card header text. */

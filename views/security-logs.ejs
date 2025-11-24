@@ -1,0 +1,198 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="row">
+        <%- include("partials/sidebar", { activePage: "security-logs" }) %>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Logs de Seguranca</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload();">
+                        <i class="fas fa-sync-alt me-1"></i>Atualizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="fas fa-filter me-2"></i>Filtros
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="/configuracoes/security-logs" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="filterAction" class="form-label">Tipo de Acao:</label>
+                            <select class="form-select form-select-sm" id="filterAction" name="action">
+                                <option value="">Todas as acoes</option>
+                                <option value="LOGIN_SUCCESS">Login Bem-sucedido</option>
+                                <option value="LOGIN_FAILED">Login Falhado</option>
+                                <option value="MFA_ENABLED">MFA Ativado</option>
+                                <option value="MFA_DISABLED">MFA Desativado</option>
+                                <option value="ACCOUNT_LOCKED">Conta Bloqueada</option>
+                                <option value="PASSWORD_EXPIRED">Senha Expirada</option>
+                                <option value="PASSWORD_CHANGED">Senha Alterada</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filterUsername" class="form-label">Usuario:</label>
+                            <input type="text" class="form-control form-control-sm" id="filterUsername" name="username" placeholder="Nome do usuario">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filterDays" class="form-label">Ultimos dias:</label>
+                            <select class="form-select form-select-sm" id="filterDays" name="days">
+                                <option value="1">Hoje</option>
+                                <option value="7" selected>7 dias</option>
+                                <option value="30">30 dias</option>
+                                <option value="90">90 dias</option>
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-sm btn-primary w-100">
+                                <i class="fas fa-search me-1"></i>Filtrar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela de Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list me-2"></i>Atividades de Seguranca
+                    <% if (logs && logs.length > 0) { %>
+                        <span class="badge bg-primary float-end"><%= logs.length %> registros</span>
+                    <% } %>
+                </div>
+                <div class="card-body p-0">
+                    <% if (logs && logs.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Usuario</th>
+                                        <th>Acao</th>
+                                        <th>Descricao</th>
+                                        <th>IP</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% logs.forEach(function(log) { %>
+                                        <tr>
+                                            <td>
+                                                <small><%= new Date(log.timestamp).toLocaleString('pt-BR') %></small>
+                                            </td>
+                                            <td>
+                                                <strong><%= log.username || 'N/A' %></strong>
+                                            </td>
+                                            <td>
+                                                <% 
+                                                    var badgeColor = 'bg-secondary';
+                                                    if (log.action === 'LOGIN_SUCCESS') badgeColor = 'bg-success';
+                                                    else if (log.action === 'LOGIN_FAILED') badgeColor = 'bg-danger';
+                                                    else if (log.action === 'ACCOUNT_LOCKED') badgeColor = 'bg-danger';
+                                                    else if (log.action === 'MFA_ENABLED') badgeColor = 'bg-info';
+                                                    else if (log.action === 'MFA_DISABLED') badgeColor = 'bg-warning';
+                                                    else if (log.action === 'PASSWORD_EXPIRED') badgeColor = 'bg-warning';
+                                                %>
+                                                <span class="badge <%= badgeColor %>"><%= log.action %></span>
+                                            </td>
+                                            <td>
+                                                <small><%= log.description %></small>
+                                            </td>
+                                            <td>
+                                                <small class="font-monospace"><%= log.ipAddress || 'N/A' %></small>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="p-4 text-center text-muted">
+                            <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                            <p>Nenhum log de seguranca encontrado com os filtros selecionados.</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Resumo de Eventos -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar me-2"></i>Resumo de Eventos (Ultimos 7 dias)
+                        </div>
+                        <div class="card-body">
+                            <% if (summary) { %>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Logins Bem-sucedidos:</span>
+                                        <strong class="text-success"><%= summary.loginSuccess || 0 %></strong>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Logins Falhados:</span>
+                                        <strong class="text-danger"><%= summary.loginFailed || 0 %></strong>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Contas Bloqueadas:</span>
+                                        <strong class="text-danger"><%= summary.accountLocked || 0 %></strong>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span>MFA Ativado:</span>
+                                        <strong class="text-info"><%= summary.mfaEnabled || 0 %></strong>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Senhas Expiradas:</span>
+                                        <strong class="text-warning"><%= summary.passwordExpired || 0 %></strong>
+                                    </div>
+                                </div>
+                            <% } else { %>
+                                <p class="text-muted">Carregando resumo...</p>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-shield-alt me-2"></i>Usuarios com MFA
+                        </div>
+                        <div class="card-body">
+                            <% if (mfaUsers && mfaUsers.length > 0) { %>
+                                <div class="list-group list-group-flush">
+                                    <% mfaUsers.forEach(function(user) { %>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong><%= user.username %></strong>
+                                                <br>
+                                                <small class="text-muted">Ativado em: <%= new Date(user.mfaEnabledAt).toLocaleDateString('pt-BR') %></small>
+                                            </div>
+                                            <span class="badge bg-success">MFA</span>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            <% } else { %>
+                                <p class="text-muted">Nenhum usuario com MFA ativado ainda.</p>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<%- include("partials/footer") %>

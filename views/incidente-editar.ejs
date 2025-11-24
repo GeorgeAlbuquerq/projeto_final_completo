@@ -1,0 +1,175 @@
+<%- include("partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-edit me-2"></i>
+                Editar Incidente - <%= incidente.numeroIncidente %>
+            </h2>
+            <a href="/incidentes/<%= incidente._id %>" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Cancelar
+            </a>
+        </div>
+
+        <!-- Formulário de Edição -->
+        <form action="/incidentes/<%= incidente._id %>/atualizar" method="POST">
+
+            <!-- Informações Básicas -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-info-circle me-2"></i>Informações Básicas
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="titulo" class="form-label">Título do Incidente *</label>
+                            <input type="text" class="form-control" id="titulo" name="titulo" 
+                                   value="<%= incidente.titulo %>" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="prioridade" class="form-label">Prioridade *</label>
+                            <select class="form-select" id="prioridade" name="prioridade" required>
+                                <option value="baixa" <%= incidente.prioridade === 'baixa' ? 'selected' : '' %>>Baixa</option>
+                                <option value="media" <%= incidente.prioridade === 'media' ? 'selected' : '' %>>Média</option>
+                                <option value="alta" <%= incidente.prioridade === 'alta' ? 'selected' : '' %>>Alta</option>
+                                <option value="critica" <%= incidente.prioridade === 'critica' ? 'selected' : '' %>>Crítica</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="status" class="form-label">Status *</label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="aberto" <%= incidente.status === 'aberto' ? 'selected' : '' %>>Aberto</option>
+                                <option value="em_analise" <%= incidente.status === 'em_analise' ? 'selected' : '' %>>Em Análise</option>
+                                <option value="contido" <%= incidente.status === 'contido' ? 'selected' : '' %>>Contido</option>
+                                <option value="resolvido" <%= incidente.status === 'resolvido' ? 'selected' : '' %>>Resolvido</option>
+                                <option value="fechado" <%= incidente.status === 'fechado' ? 'selected' : '' %>>Fechado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="descricao" class="form-label">Descrição *</label>
+                            <textarea class="form-control" id="descricao" name="descricao" rows="4" required><%= incidente.descricao %></textarea>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="dataIncidente" class="form-label">Data do Incidente *</label>
+                            <input type="datetime-local" class="form-control" id="dataIncidente" name="dataIncidente" 
+                                   value="<%= new Date(incidente.dataIncidente).toISOString().slice(0, 16) %>" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="dataDeteccao" class="form-label">Data de Detecção</label>
+                            <input type="datetime-local" class="form-control" id="dataDeteccao" name="dataDeteccao" 
+                                   value="<%= incidente.dataDeteccao ? new Date(incidente.dataDeteccao).toISOString().slice(0, 16) : '' %>">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sistema/Serviço Afetado -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-server me-2"></i>Sistema/Serviço Afetado
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="sistemaAfetado" class="form-label">Nome do Sistema *</label>
+                            <input type="text" class="form-control" id="sistemaAfetado" name="sistemaAfetado" 
+                                   value="<%= incidente.sistemaAfetado?.nome || '' %>" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="criticidadeSistema" class="form-label">Criticidade</label>
+                            <select class="form-select" id="criticidadeSistema" name="criticidadeSistema">
+                                <option value="baixa" <%= incidente.sistemaAfetado?.criticidade === 'baixa' ? 'selected' : '' %>>Baixa</option>
+                                <option value="media" <%= incidente.sistemaAfetado?.criticidade === 'media' ? 'selected' : '' %>>Média</option>
+                                <option value="alta" <%= incidente.sistemaAfetado?.criticidade === 'alta' ? 'selected' : '' %>>Alta</option>
+                                <option value="critica" <%= incidente.sistemaAfetado?.criticidade === 'critica' ? 'selected' : '' %>>Crítica</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="responsavelSistema" class="form-label">Responsável</label>
+                            <input type="text" class="form-control" id="responsavelSistema" name="responsavelSistema" 
+                                   value="<%= incidente.sistemaAfetado?.responsavel || '' %>">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tipo de Ataque -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <i class="fas fa-shield-virus me-2"></i>Tipo de Ataque e Pilar de SI
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="categoriaAtaque" class="form-label">Categoria do Ataque</label>
+                            <select class="form-select" id="categoriaAtaque" name="categoriaAtaque">
+                                <option value="">Selecione...</option>
+                                <option value="malware" <%= incidente.tipoAtaque?.categoria === 'malware' ? 'selected' : '' %>>Malware</option>
+                                <option value="phishing" <%= incidente.tipoAtaque?.categoria === 'phishing' ? 'selected' : '' %>>Phishing</option>
+                                <option value="ransomware" <%= incidente.tipoAtaque?.categoria === 'ransomware' ? 'selected' : '' %>>Ransomware</option>
+                                <option value="ddos" <%= incidente.tipoAtaque?.categoria === 'ddos' ? 'selected' : '' %>>DDoS</option>
+                                <option value="sql_injection" <%= incidente.tipoAtaque?.categoria === 'sql_injection' ? 'selected' : '' %>>SQL Injection</option>
+                                <option value="xss" <%= incidente.tipoAtaque?.categoria === 'xss' ? 'selected' : '' %>>XSS</option>
+                                <option value="acesso_nao_autorizado" <%= incidente.tipoAtaque?.categoria === 'acesso_nao_autorizado' ? 'selected' : '' %>>Acesso Não Autorizado</option>
+                                <option value="vazamento_dados" <%= incidente.tipoAtaque?.categoria === 'vazamento_dados' ? 'selected' : '' %>>Vazamento de Dados</option>
+                                <option value="outro" <%= incidente.tipoAtaque?.categoria === 'outro' ? 'selected' : '' %>>Outro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vetorAtaque" class="form-label">Vetor de Ataque</label>
+                            <input type="text" class="form-control" id="vetorAtaque" name="vetorAtaque" 
+                                   value="<%= incidente.tipoAtaque?.vetor || '' %>">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Pilares de Segurança Afetados</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="pilarConfidencialidade" name="pilaresAfetados[]" value="confidencialidade"
+                                   <%= incidente.tipoAtaque?.pilaresAfetados?.includes('confidencialidade') ? 'checked' : '' %>>
+                            <label class="form-check-label" for="pilarConfidencialidade">
+                                Confidencialidade
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="pilarIntegridade" name="pilaresAfetados[]" value="integridade"
+                                   <%= incidente.tipoAtaque?.pilaresAfetados?.includes('integridade') ? 'checked' : '' %>>
+                            <label class="form-check-label" for="pilarIntegridade">
+                                Integridade
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="pilarDisponibilidade" name="pilaresAfetados[]" value="disponibilidade"
+                                   <%= incidente.tipoAtaque?.pilaresAfetados?.includes('disponibilidade') ? 'checked' : '' %>>
+                            <label class="form-check-label" for="pilarDisponibilidade">
+                                Disponibilidade
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="d-flex justify-content-end gap-2 mb-4">
+                <a href="/incidentes/<%= incidente._id %>" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Salvar Alterações
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+

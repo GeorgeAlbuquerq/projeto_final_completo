@@ -1,0 +1,41 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Relatório - Vulnerabilidades Abertas por Severidade</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/relatorios" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Voltar para Tipos de Relatório
+            </a>
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+    <% if (locals.errorMessage) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= locals.errorMessage %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <div class="card mb-4">
+        <div class="card-header">Gerar Relatório</div>
+        <div class="card-body">
+            <p>Este relatório mostra a contagem total de vulnerabilidades atualmente ativas (não mitigadas, não aceitas) agrupadas por severidade.</p>
+            <form method="POST" action="/relatorios/abertas-severidade">
+<!-- EJS Comment Removed -->
+                <button type="submit" class="btn btn-primary">Gerar Relatório Agora</button>
+            </form>
+        </div>
+    </div>
+
+<!-- EJS Comment Removed -->
+
+</div>
+
+<%- include("partials/footer") %>
+

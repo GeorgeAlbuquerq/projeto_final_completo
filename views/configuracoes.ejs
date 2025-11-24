@@ -1,0 +1,266 @@
+<%- include("partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Configurações</h1>
+        </div>
+
+<!-- EJS Comment Removed -->
+    <% if (locals.success && locals.success.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i><%= locals.success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (locals.error && locals.error.length > 0) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i><%= locals.error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+     <% if (locals.info && locals.info.length > 0) { %>
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i><%= locals.info %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <% if (!mongoConnected) { %>
+         <div class="alert alert-warning" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Atenção: A conexão com o MongoDB falhou. Algumas funcionalidades de configuração (LDAP, SMTP, Usuários) podem estar indisponíveis ou limitadas.
+        </div>
+    <% } %>
+
+<!-- EJS Comment Removed -->
+    <ul class="nav nav-tabs mb-3" id="configTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="geral-tab" data-bs-toggle="tab" data-bs-target="#geral-tab-pane" type="button" role="tab" aria-controls="geral-tab-pane" aria-selected="true">
+                <i class="fas fa-cogs me-1"></i>Geral
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="auth-tab" data-bs-toggle="tab" data-bs-target="#auth-tab-pane" type="button" role="tab" aria-controls="auth-tab-pane" aria-selected="false">
+                 <i class="fas fa-users-cog me-1"></i>Autenticação
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="email-tab" data-bs-toggle="tab" data-bs-target="#email-tab-pane" type="button" role="tab" aria-controls="email-tab-pane" aria-selected="false">
+                 <i class="fas fa-envelope me-1"></i>E-mail (SMTP)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="configTabsContent">
+<!-- EJS Comment Removed -->
+        <div class="tab-pane fade show active" id="geral-tab-pane" role="tabpanel" aria-labelledby="geral-tab" tabindex="0">
+            <div class="row">
+<!-- EJS Comment Removed -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-palette me-2"></i>Tema da Interface
+                        </div>
+                        <div class="card-body">
+                            <p>Alternar entre tema claro e escuro.</p>
+                            <button class="btn btn-sm btn-outline-secondary" id="theme-toggle-button">Alternar Tema</button>
+                        </div>
+                    </div>
+                </div>
+<!-- EJS Comment Removed -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-database me-2"></i>Banco de Dados (MongoDB)
+                        </div>
+                        <div class="card-body">
+                            <p>Status da conexão com o banco de dados MongoDB.</p>
+                            <% if (!mongoConnected) { %>
+                                <p><span class="badge bg-danger">Desconectado</span></p>
+                                <small class="text-muted">Conexão com MongoDB falhou ou não configurada.</small>
+                            <% } else { %>
+                                <p><span class="badge bg-success">Conectado</span></p>
+                                <small class="text-muted">Conexão estabelecida com sucesso.</small>
+                            <% } %>
+                            <a href="/mongodb-test" class="btn btn-sm btn-outline-primary mt-2">Testar Conexão</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- EJS Comment Removed -->
+        <div class="tab-pane fade" id="auth-tab-pane" role="tabpanel" aria-labelledby="auth-tab" tabindex="0">
+             <div class="row">
+<!-- EJS Comment Removed -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-users me-2"></i>Gerenciamento de Usuários Locais
+                        </div>
+                        <div class="card-body">
+                            <p>Adicionar, editar ou remover usuários armazenados localmente no sistema.</p>
+                             <% if (!mongoConnected) { %>
+                                <p class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>Indisponível sem conexão com MongoDB.</p>
+                            <% } else { %>
+                                <a href="/usuarios" class="btn btn-sm btn-outline-primary">Gerenciar Usuários</a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+<!-- EJS Comment Removed -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-key me-2"></i>Autenticação LDAP
+                        </div>
+                        <div class="card-body">
+                            <p>Controlar a autenticação de usuários via servidor LDAP/AD.</p>
+                            <p>
+                                Status atual:
+                                <% if (ldapEnabled) { %>
+                                    <span class="badge bg-success">Habilitado</span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary">Desabilitado</span>
+                                <% } %>
+                            </p>
+                            <% if (!mongoConnected) { // Desabilitar se Mongo não estiver conectado %>
+                                <small class="text-muted d-block mb-2">O controle LDAP não está disponível sem conexão com o MongoDB.</small>
+                            <% } else { %>
+                                <form action="/configuracoes/ldap/toggle" method="POST" class="d-inline-block">
+                                    <button type="submit" class="btn btn-sm <%= ldapEnabled ? 'btn-warning' : 'btn-success' %>">
+                                        <%= ldapEnabled ? 'Desabilitar LDAP' : 'Habilitar LDAP' %>
+                                    </button>
+                                </form>
+                                <small class="text-muted d-block mt-2">A alteração requer reinício da aplicação e configuração correta das variáveis de ambiente (LDAP_URL, LDAP_BASE_DN, LDAP_BIND_DN, LDAP_BIND_PASSWORD).</small>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- EJS Comment Removed -->
+        <div class="tab-pane fade" id="email-tab-pane" role="tabpanel" aria-labelledby="email-tab" tabindex="0">
+            <div class="row">
+<!-- EJS Comment Removed -->
+                <div class="col-md-12">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-envelope-open-text me-2"></i>Configuração do Servidor SMTP
+                        </div>
+                        <div class="card-body">
+                            <p>Configure os detalhes do servidor SMTP para envio de e-mails (ex: recuperação de senha).</p>
+                            <% if (!mongoConnected) { %>
+                                <div class="alert alert-warning" role="alert">
+                                    <i class="fas fa-exclamation-triangle me-2"></i> A configuração SMTP requer conexão com o MongoDB para salvar os dados.
+                                </div>
+                            <% } else { %>
+                                <form action="/configuracoes/smtp" method="POST">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="smtpHost" class="form-label">Host SMTP</label>
+                                            <input type="text" class="form-control form-control-sm" id="smtpHost" name="smtpHost" placeholder="smtp.example.com" value="<%= locals.smtpConfig && smtpConfig.host ? smtpConfig.host : '' %>">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="smtpPort" class="form-label">Porta</label>
+                                            <input type="number" class="form-control form-control-sm" id="smtpPort" name="smtpPort" placeholder="587" value="<%= locals.smtpConfig && smtpConfig.port ? smtpConfig.port : '' %>">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="smtpSecure" class="form-label">Segurança</label>
+                                            <select class="form-select form-select-sm" id="smtpSecure" name="smtpSecure">
+                                                <option value="false" <%= locals.smtpConfig && !smtpConfig.secure ? 'selected' : '' %>>Nenhuma/STARTTLS</option>
+                                                <option value="true" <%= locals.smtpConfig && smtpConfig.secure ? 'selected' : '' %>>SSL/TLS</option>
+                                            </select>
+                                            <small class="form-text text-muted">Use SSL/TLS para porta 465, Nenhuma/STARTTLS para 587.</small>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <div class="form-check form-switch mb-2">
+                                                <input class="form-check-input" type="checkbox" id="smtpAuthEnabled" name="smtpAuthEnabled" value="true" <%= (locals.smtpConfig && smtpConfig.authEnabled !== false) ? 'checked' : '' %> onchange="toggleSmtpAuthFields()">
+                                                <label class="form-check-label" for="smtpAuthEnabled">Requer Autenticação</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3" id="smtpAuthFields" style="<%= (locals.smtpConfig && smtpConfig.authEnabled === false) ? 'display: none;' : '' %>">
+                                        <div class="col-md-6">
+                                            <label for="smtpUser" class="form-label">Usuário SMTP</label>
+                                            <input type="text" class="form-control form-control-sm" id="smtpUser" name="smtpUser" placeholder="usuario@example.com" value="<%= locals.smtpConfig && smtpConfig.user ? smtpConfig.user : '' %>">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="smtpPass" class="form-label">Senha SMTP</label>
+                                            <input type="password" class="form-control form-control-sm" id="smtpPass" name="smtpPass" placeholder="********">
+                                            <small class="form-text text-muted">Deixe em branco para não alterar a senha salva.</small>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="smtpFrom" class="form-label">E-mail Remetente</label>
+                                            <input type="email" class="form-control form-control-sm" id="smtpFrom" name="smtpFrom" placeholder="noreply@example.com" value="<%= locals.smtpConfig && smtpConfig.from ? smtpConfig.from : '' %>">
+                                            <small class="form-text text-muted">O endereço que aparecerá como remetente.</small>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary me-2">Salvar Configurações SMTP</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#testSmtpModal">Testar Configuração</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+<!-- EJS Comment Removed -->
+
+<!-- EJS Comment Removed -->
+
+<!-- EJS Comment Removed -->
+<div class="modal fade" id="testSmtpModal" tabindex="-1" aria-labelledby="testSmtpModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="testSmtpModalLabel">Testar Configuração SMTP</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/configuracoes/smtp/test" method="POST">
+          <div class="modal-body">
+            <p>Enviaremos um e-mail de teste usando as configurações salvas para o endereço abaixo.</p>
+            <div class="mb-3">
+                <label for="testEmailRecipient" class="form-label">E-mail Destinatário</label>
+                <input type="email" class="form-control" id="testEmailRecipient" name="recipientEmail" required placeholder="seu_email@example.com">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Enviar E-mail de Teste</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Garante que o estado inicial esteja correto ao carregar a página
+    toggleSmtpAuthFields();
+});
+
+function toggleSmtpAuthFields() {
+    const authEnabledCheckbox = document.getElementById('smtpAuthEnabled');
+    const authFieldsDiv = document.getElementById('smtpAuthFields');
+    
+    if (authEnabledCheckbox && authFieldsDiv) {
+        if (authEnabledCheckbox.checked) {
+            authFieldsDiv.style.display = ''; // Mostra os campos (remove o display: none)
+        } else {
+            authFieldsDiv.style.display = 'none'; // Esconde os campos
+        }
+    }
+}
+</script>

@@ -1,0 +1,2136 @@
+<%- include("partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-project-diagram me-2 text-primary"></i>
+                        Fluxo de Processo de Correção de Vulnerabilidades
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <p class="text-muted">Baseado no Guia de Gerenciamento de Vulnerabilidades do Governo Federal</p>
+                    </div>
+
+                    <!-- Botão para Workflows -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="alert alert-info d-flex align-items-center justify-content-between">
+                                <div>
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Workflows Ativos:</strong> Gerencie workflows de correção de vulnerabilidades em andamento
+                                </div>
+                                <a href="/workflow" class="btn btn-primary">
+                                    <i class="fas fa-tasks me-1"></i>
+                                    Ver Workflows
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+            <!-- Controles de Visualização -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="btn-group" role="group" aria-label="Opções de visualização">
+                        <button type="button" class="btn btn-outline-primary active" id="btn-fluxo">
+                            <i class="fas fa-project-diagram me-1"></i> Visualização em Fluxo
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="btn-lista">
+                            <i class="fas fa-list me-1"></i> Visualização em Lista
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="ciclo-filter">
+                        <option value="todos">Todos os Ciclos</option>
+                        <option value="1">1. Detecção</option>
+                        <option value="2">2. Relatórios</option>
+                        <option value="3">3. Remediação</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="btn-group w-100" role="group">
+                        <button type="button" class="btn btn-success" id="btn-adicionar-atividade">
+                            <i class="fas fa-plus me-1"></i> Nova Atividade
+                        </button>
+                        <button type="button" class="btn btn-info" id="btn-inicializar-padrao">
+                            <i class="fas fa-magic me-1"></i> Padrão
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualização em Fluxo -->
+            <div id="fluxo-view">
+                <!-- Ciclos Principais -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
+                            <div class="ciclo-card" data-ciclo="1" style="background: linear-gradient(135deg, #3B82F6, #1E40AF);">
+                                <div class="ciclo-number clickable" onclick="abrirMenuCiclo(1)">1</div>
+                                <div class="ciclo-title">DETECÇÃO</div>
+                                <div class="ciclo-subtitle">Identificar vulnerabilidades</div>
+                                <div class="ciclo-actions" id="actions-ciclo-1" style="display: none;">
+                                    <button class="btn btn-sm btn-light me-1" onclick="adicionarAtividade(1)" title="Adicionar Atividade">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light me-1" onclick="editarCiclo(1)" title="Editar Atividades">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light" onclick="visualizarCiclo(1)" title="Ver Atividades">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="arrow-right">
+                                <i class="fas fa-arrow-right fa-2x text-muted"></i>
+                            </div>
+                            <div class="ciclo-card" data-ciclo="2" style="background: linear-gradient(135deg, #10B981, #047857);">
+                                <div class="ciclo-number clickable" onclick="abrirMenuCiclo(2)">2</div>
+                                <div class="ciclo-title">RELATÓRIOS</div>
+                                <div class="ciclo-subtitle">Comunicar impactos</div>
+                                <div class="ciclo-actions" id="actions-ciclo-2" style="display: none;">
+                                    <button class="btn btn-sm btn-light me-1" onclick="adicionarAtividade(2)" title="Adicionar Atividade">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light me-1" onclick="editarCiclo(2)" title="Editar Atividades">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light" onclick="visualizarCiclo(2)" title="Ver Atividades">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="arrow-right">
+                                <i class="fas fa-arrow-right fa-2x text-muted"></i>
+                            </div>
+                            <div class="ciclo-card" data-ciclo="3" style="background: linear-gradient(135deg, #F59E0B, #D97706);">
+                                <div class="ciclo-number clickable" onclick="abrirMenuCiclo(3)">3</div>
+                                <div class="ciclo-title">REMEDIAÇÃO</div>
+                                <div class="ciclo-subtitle">Corrigir e mitigar</div>
+                                <div class="ciclo-actions" id="actions-ciclo-3" style="display: none;">
+                                    <button class="btn btn-sm btn-light me-1" onclick="adicionarAtividade(3)" title="Adicionar Atividade">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light me-1" onclick="editarCiclo(3)" title="Editar Atividades">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light" onclick="visualizarCiclo(3)" title="Ver Atividades">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarefas do Ciclo Selecionado -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0" id="ciclo-selected-title">Selecione um ciclo para ver as tarefas</h5>
+                            </div>
+                            <div class="card-body" id="tarefas-container">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
+                                    <p>Clique em um dos ciclos acima para visualizar suas tarefas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualização em Lista -->
+            <div id="lista-view" style="display: none;">
+                <div class="accordion" id="accordionFluxo">
+                    <!-- Conteúdo será gerado dinamicamente -->
+<div class="row kanban-container" id="kanban-container">
+    <div class="col-md-4 mb-3" id="col-triagem">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-inbox me-2"></i>
+                    Triagem
+                    <span class="badge bg-light text-primary float-end" id="count-triagem">0</span>
+                </h5>
+            </div>
+            <div class="card-body kanban-col" id="kanban-triagem">
+                <!-- Cards de workflow -->
+            </div>
+        </div>
+    </div>
+    
+	    <div class="col-md-4 mb-3" id="col-atribuido">
+	        <div class="card h-100">
+	            <div class="card-header bg-secondary text-white">
+	                <h5 class="mb-0">
+	                    <i class="fas fa-user-tag me-2"></i>
+	                    Atribuído
+	                    <span class="badge bg-light text-secondary float-end" id="count-atribuido">0</span>
+	                </h5>
+	            </div>
+	            <div class="card-body kanban-col" id="kanban-atribuido">
+	                <!-- Cards de workflow -->
+	            </div>
+	        </div>
+	    </div>
+	    
+	    <div class="col-md-4 mb-3" id="col-em-correcao">
+	        <div class="card h-100">
+	            <div class="card-header bg-warning text-white">
+	                <h5 class="mb-0">
+	                    <i class="fas fa-tools me-2"></i>
+	                    Em Correção
+	                    <span class="badge bg-light text-warning float-end" id="count-em-correcao">0</span>
+	                </h5>
+	            </div>
+	            <div class="card-body kanban-col" id="kanban-em-correcao">
+	                <!-- Cards de workflow -->
+	            </div>
+	        </div>
+	    </div>
+	    
+	    <div class="col-md-4 mb-3" id="col-em-validacao">
+	        <div class="card h-100">
+	            <div class="card-header bg-info text-white">
+	                <h5 class="mb-0">
+	                    <i class="fas fa-search me-2"></i>
+	                    Em Validação
+	                    <span class="badge bg-light text-info float-end" id="count-em-validacao">0</span>
+	                </h5>
+	            </div>
+	            <div class="card-body kanban-col" id="kanban-em-validacao">
+	                <!-- Cards de workflow -->
+	            </div>
+	        </div>
+	    </div>
+	    
+	    <div class="col-md-4 mb-3" id="col-concluido">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Concluído
+                    <span class="badge bg-light text-success float-end" id="count-concluido">0</span>
+                </h5>
+            </div>
+            <div class="card-body kanban-col" id="kanban-concluido">
+                <!-- Cards de workflow -->
+            </div>
+        </div>
+    </div>
+</div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Edição de Atividade -->
+<div class="modal fade" id="editarAtividadeModal" tabindex="-1" aria-labelledby="editarAtividadeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editarAtividadeModalLabel">
+                    <i class="fas fa-edit me-2"></i>Editar Atividade
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditarAtividade">
+                    <input type="hidden" id="atividade-id">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="atividade-codigo" class="form-label">Código *</label>
+                                <input type="text" class="form-control" id="atividade-codigo" required>
+                                <div class="form-text">Ex: 1.1, 2.3, 3.2</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="atividade-ciclo" class="form-label">Ciclo *</label>
+                                <select class="form-select" id="atividade-ciclo" required>
+                                    <option value="">Selecione o ciclo</option>
+                                    <option value="1">1 - Detecção</option>
+                                    <option value="2">2 - Relatórios</option>
+                                    <option value="3">3 - Remediação</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="atividade-nome" class="form-label">Nome da Atividade *</label>
+                        <input type="text" class="form-control" id="atividade-nome" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="atividade-descricao" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="atividade-descricao" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="atividade-grupo" class="form-label">Grupo Responsável</label>
+                                <select class="form-select" id="atividade-grupo">
+                                    <option value="">Selecione um grupo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="atividade-papel" class="form-label">Papel Responsável</label>
+                                <select class="form-select" id="atividade-papel">
+                                    <option value="membro">Membro</option>
+                                    <option value="analista">Analista</option>
+                                    <option value="tecnico">Técnico</option>
+                                    <option value="coordenador">Coordenador</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="atividade-tempo" class="form-label">Tempo Estimado (horas)</label>
+                                <input type="number" class="form-control" id="atividade-tempo" min="1" value="24">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="atividade-ordem" class="form-label">Ordem no Ciclo</label>
+                                <input type="number" class="form-control" id="atividade-ordem" min="1" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="atividade-aprovacao">
+                                <label class="form-check-label" for="atividade-aprovacao">
+                                    Requer Aprovação
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="atividade-ativo" checked>
+                                <label class="form-check-label" for="atividade-ativo">
+                                    Atividade Ativa
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-salvar-atividade">
+                    <i class="fas fa-save me-1"></i>Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Exclusão -->
+<div class="modal fade" id="confirmarExclusaoModal" tabindex="-1" aria-labelledby="confirmarExclusaoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmarExclusaoModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja excluir a atividade <strong id="atividade-excluir-nome"></strong>?</p>
+                <p class="text-muted">Esta ação não pode ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="btn-confirmar-exclusao">
+                    <i class="fas fa-trash me-1"></i>Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Gerenciamento de Ciclo -->
+<div class="modal fade" id="gerenciarCicloModal" tabindex="-1" aria-labelledby="gerenciarCicloModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="gerenciarCicloModalLabel">
+                    <i class="fas fa-cogs me-2"></i>Gerenciar Atividades do Ciclo
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Cabeçalho do Ciclo -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card border-primary">
+                            <div class="card-body text-center" id="ciclo-info">
+                                <!-- Informações do ciclo serão preenchidas dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Controles -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-success" id="btn-nova-atividade-ciclo">
+                            <i class="fas fa-plus me-1"></i>Nova Atividade
+                        </button>
+                        <button type="button" class="btn btn-info" id="btn-reordenar-atividades">
+                            <i class="fas fa-sort me-1"></i>Reordenar
+                        </button>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-secondary active" id="btn-view-cards">
+                                <i class="fas fa-th-large me-1"></i>Cards
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="btn-view-table">
+                                <i class="fas fa-table me-1"></i>Tabela
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lista de Atividades -->
+                <div id="atividades-ciclo-container">
+                    <!-- Atividades serão carregadas dinamicamente -->
+                </div>
+                
+                <!-- Área de Drag & Drop para Reordenação -->
+                <div id="reordenar-container" style="display: none;">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Arraste as atividades para reordená-las. Clique em "Salvar Ordem" quando terminar.
+                    </div>
+                    <div id="sortable-atividades">
+                        <!-- Lista ordenável será preenchida dinamicamente -->
+                    </div>
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-primary" id="btn-salvar-ordem">
+                            <i class="fas fa-save me-1"></i>Salvar Ordem
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btn-cancelar-reordenar">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" id="btn-salvar-ciclo">
+                    <i class="fas fa-save me-1"></i>Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Detalhes da Tarefa -->
+<div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="taskModalLabel">Detalhes da Tarefa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="taskModalBody">
+                <!-- Conteúdo será preenchido dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.ciclo-card {
+    width: 200px;
+    height: 120px;
+    border-radius: 15px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.ciclo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.ciclo-card.active {
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.ciclo-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.ciclo-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
+.ciclo-subtitle {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+.arrow-right {
+    display: flex;
+    align-items: center;
+    margin: 0 10px;
+}
+
+.tarefa-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.tarefa-card:hover {
+    border-color: #3B82F6;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1);
+    transform: translateY(-2px);
+}
+
+.tarefa-number {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+
+.tarefa-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 8px;
+}
+
+.tarefa-description {
+    font-size: 0.9rem;
+    color: #6b7280;
+    line-height: 1.4;
+}
+
+.responsible-tag {
+    display: inline-block;
+    background: #f3f4f6;
+    color: #374151;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin: 2px;
+}
+
+@media (max-width: 768px) {
+    .ciclo-card {
+        width: 150px;
+        height: 100px;
+    }
+    
+    .ciclo-number {
+        font-size: 1.5rem;
+    }
+    
+    .ciclo-title {
+        font-size: 0.9rem;
+    }
+    
+    .ciclo-subtitle {
+        font-size: 0.7rem;
+    }
+    
+    .arrow-right {
+        transform: rotate(90deg);
+        margin: 10px 0;
+    }
+}
+</style>
+
+<script>
+// Dados do fluxo de processo
+const fluxoProcesso = {
+    titulo: "Processo de Correção de Vulnerabilidades",
+    descricao: "Fluxo baseado no Guia de Gerenciamento de Vulnerabilidades do Governo Federal",
+    ciclos: [
+        {
+            id: 1,
+            nome: "Detecção",
+            cor: "#3B82F6",
+            descricao: "Identificar e analisar vulnerabilidades nos ativos de informação",
+            tarefas: [
+                {
+                    id: "1.1",
+                    nome: "Escopo",
+                    descricao: "Conhecer os riscos da instituição e definir o que será avaliado",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão de Riscos"],
+                    entradas: ["Políticas de segurança", "Inventário de ativos", "Registro de riscos"],
+                    saidas: ["Escopo definido", "Critérios de avaliação"],
+                    acoes: [
+                        "Conhecer os riscos da instituição",
+                        "Definir ativos críticos",
+                        "Estabelecer critérios de priorização"
+                    ]
+                },
+                {
+                    id: "1.2",
+                    nome: "Otimizar Ferramentas",
+                    descricao: "Preparar, configurar e verificar a integridade das ferramentas de varredura",
+                    responsaveis: ["Equipe de TI", "Equipe de Segurança da Informação"],
+                    entradas: ["Ferramentas de varredura", "Configurações de rede"],
+                    saidas: ["Ferramentas configuradas", "Ambiente de teste preparado"],
+                    acoes: [
+                        "Configurar ferramentas de varredura",
+                        "Verificar conectividade",
+                        "Testar integridade das ferramentas"
+                    ]
+                },
+                {
+                    id: "1.3",
+                    nome: "Realizar Testes",
+                    descricao: "Executar varreduras de vulnerabilidades nos ativos definidos",
+                    responsaveis: ["Equipe de Segurança da Informação"],
+                    entradas: ["Ferramentas configuradas", "Lista de ativos"],
+                    saidas: ["Resultados de varredura", "Logs de execução"],
+                    acoes: [
+                        "Executar varreduras automatizadas",
+                        "Realizar testes manuais",
+                        "Documentar processo de execução"
+                    ]
+                },
+                {
+                    id: "1.4",
+                    nome: "Verificar Resultados",
+                    descricao: "Analisar os resultados das varreduras identificando vulnerabilidades",
+                    responsaveis: ["Equipe de Segurança da Informação"],
+                    entradas: ["Resultados de varredura", "Base de conhecimento"],
+                    saidas: ["Lista de vulnerabilidades validadas", "Falsos positivos identificados"],
+                    acoes: [
+                        "Validar vulnerabilidades encontradas",
+                        "Eliminar falsos positivos",
+                        "Classificar por severidade"
+                    ]
+                }
+            ]
+        },
+        {
+            id: 2,
+            nome: "Relatórios",
+            cor: "#10B981",
+            descricao: "Comunicar as vulnerabilidades identificadas e seu impacto",
+            tarefas: [
+                {
+                    id: "2.1",
+                    nome: "Criar Grupos de Ativos",
+                    descricao: "Agrupar ativos de informação para facilitar organização e relatórios",
+                    responsaveis: ["Equipe de TI", "Equipe de Segurança da Informação"],
+                    entradas: ["Inventário de ativos", "Vulnerabilidades identificadas"],
+                    saidas: ["Grupos de ativos definidos", "Categorização por criticidade"],
+                    acoes: [
+                        "Categorizar ativos por tipo",
+                        "Agrupar por criticidade",
+                        "Definir responsáveis por grupo"
+                    ]
+                },
+                {
+                    id: "2.2",
+                    nome: "Definir/Refinar Métricas",
+                    descricao: "Estabelecer métricas para avaliação e apresentação das vulnerabilidades",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão"],
+                    entradas: ["Vulnerabilidades validadas", "Políticas organizacionais"],
+                    saidas: ["Métricas definidas", "KPIs estabelecidos"],
+                    acoes: [
+                        "Definir indicadores de risco",
+                        "Estabelecer métricas de tempo",
+                        "Criar dashboards de acompanhamento"
+                    ]
+                },
+                {
+                    id: "2.3",
+                    nome: "Gerar Relatórios",
+                    descricao: "Compilar informações das vulnerabilidades em relatórios claros",
+                    responsaveis: ["Equipe de Segurança da Informação"],
+                    entradas: ["Vulnerabilidades validadas", "Métricas definidas"],
+                    saidas: ["Relatórios técnicos", "Relatórios executivos"],
+                    acoes: [
+                        "Compilar dados de vulnerabilidades",
+                        "Gerar relatórios por audiência",
+                        "Incluir recomendações de correção"
+                    ]
+                },
+                {
+                    id: "2.4",
+                    nome: "Apresentar Relatórios",
+                    descricao: "Comunicar relatórios às partes interessadas",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão"],
+                    entradas: ["Relatórios gerados", "Lista de stakeholders"],
+                    saidas: ["Relatórios distribuídos", "Feedback coletado"],
+                    acoes: [
+                        "Distribuir relatórios por audiência",
+                        "Apresentar para gestão",
+                        "Coletar feedback e aprovações"
+                    ]
+                }
+            ]
+        },
+        {
+            id: 3,
+            nome: "Remediação",
+            cor: "#F59E0B",
+            descricao: "Corrigir as vulnerabilidades e mitigar os riscos",
+            tarefas: [
+                {
+                    id: "3.1",
+                    nome: "Priorizar Vulnerabilidades",
+                    descricao: "Classificar vulnerabilidades por risco e impacto para definir ordem de correção",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão de Riscos"],
+                    entradas: ["Vulnerabilidades validadas", "Matriz de riscos"],
+                    saidas: ["Lista priorizada", "Cronograma de correção"],
+                    acoes: [
+                        "Avaliar impacto e probabilidade",
+                        "Aplicar matriz de riscos",
+                        "Definir cronograma de correção"
+                    ]
+                },
+                {
+                    id: "3.2",
+                    nome: "Planejar Remediação",
+                    descricao: "Desenvolver planos de ação detalhados para corrigir vulnerabilidades",
+                    responsaveis: ["Equipe de TI", "Equipe de Desenvolvimento", "Equipe de Segurança da Informação"],
+                    entradas: ["Lista priorizada", "Recursos disponíveis"],
+                    saidas: ["Planos de remediação", "Cronograma detalhado"],
+                    acoes: [
+                        "Definir estratégias de correção",
+                        "Alocar recursos necessários",
+                        "Estabelecer prazos e marcos"
+                    ]
+                },
+                {
+                    id: "3.3",
+                    nome: "Implementar Remediação",
+                    descricao: "Aplicar correções e mitigações conforme plano de remediação",
+                    responsaveis: ["Equipe de TI", "Equipe de Desenvolvimento"],
+                    entradas: ["Planos de remediação", "Recursos alocados"],
+                    saidas: ["Correções implementadas", "Documentação de mudanças"],
+                    acoes: [
+                        "Aplicar patches e atualizações",
+                        "Implementar controles compensatórios",
+                        "Documentar todas as mudanças"
+                    ]
+                },
+                {
+                    id: "3.4",
+                    nome: "Controlar Exceções",
+                    descricao: "Gerenciar exceções para vulnerabilidades que não podem ser remediadas",
+                    responsaveis: ["Equipe de Segurança da Informação", "Gestão de Riscos", "Gestão"],
+                    entradas: ["Vulnerabilidades não remediadas", "Justificativas"],
+                    saidas: ["Exceções documentadas", "Planos de mitigação alternativos"],
+                    acoes: [
+                        "Documentar justificativas",
+                        "Implementar controles compensatórios",
+                        "Monitorar riscos residuais"
+                    ]
+                }
+            ]
+        }
+    ]
+};
+
+// Variáveis globais
+let cicloAtivo = null;
+let viewMode = 'fluxo';
+let atividadesCustomizadas = [];
+let gruposDisponiveis = [];
+let atividadeEditando = null;
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Página de fluxo-processo carregada');
+    
+    // Carregar dados customizados
+    carregarAtividadesCustomizadas();
+    carregarGruposDisponiveis();
+    
+    // Event listeners existentes
+    initializeEventListeners();
+    renderListView();
+});
+
+// Função para carregar atividades customizadas
+async function carregarAtividadesCustomizadas() {
+    try {
+        const response = await fetch('/api/customizacao/fluxo-completo');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            atividadesCustomizadas = data.fluxo.ciclos;
+            console.log('Atividades customizadas carregadas:', atividadesCustomizadas);
+            
+            // Atualizar interface com dados customizados
+            if (atividadesCustomizadas.length > 0) {
+                atualizarInterfaceComAtividades();
+            }
+        } else {
+            console.log('Usando dados padrão do fluxo');
+        }
+    } catch (error) {
+        console.error('Erro ao carregar atividades customizadas:', error);
+        console.log('Usando dados padrão do fluxo');
+    }
+}
+
+// Função para carregar grupos disponíveis
+async function carregarGruposDisponiveis() {
+    try {
+        const response = await fetch('/api/grupos');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            gruposDisponiveis = data.grupos;
+            console.log('Grupos disponíveis carregados:', gruposDisponiveis);
+            
+            // Atualizar select de grupos no modal
+            atualizarSelectGrupos();
+        }
+    } catch (error) {
+        console.error('Erro ao carregar grupos:', error);
+    }
+}
+
+// Função para atualizar select de grupos
+function atualizarSelectGrupos() {
+    const selectGrupo = document.getElementById('atividade-grupo');
+    if (selectGrupo && gruposDisponiveis.length > 0) {
+        selectGrupo.innerHTML = '<option value="">Selecione um grupo</option>';
+        
+        gruposDisponiveis.forEach(grupo => {
+            const option = document.createElement('option');
+            option.value = grupo.nome;
+            option.textContent = grupo.nome;
+            selectGrupo.appendChild(option);
+        });
+    }
+}
+
+// Função para atualizar interface com atividades customizadas
+function atualizarInterfaceComAtividades() {
+    if (atividadesCustomizadas.length > 0) {
+        // Substituir dados padrão pelos customizados
+        fluxoProcesso.ciclos = atividadesCustomizadas;
+        
+        // Re-renderizar interface
+        if (viewMode === 'lista') {
+            renderListView();
+        } else {
+            // Re-renderizar ciclos se estiver em modo fluxo
+            renderFluxoView();
+        }
+    }
+}
+
+// ===== FUNÇÕES PARA GERENCIAMENTO DE CICLOS =====
+
+// Função para abrir menu do ciclo
+function abrirMenuCiclo(cicloId) {
+    // Esconder todos os menus primeiro
+    document.querySelectorAll('.ciclo-actions').forEach(menu => {
+        menu.style.display = 'none';
+    });
+    
+    // Mostrar menu do ciclo clicado
+    const menu = document.getElementById(`actions-ciclo-${cicloId}`);
+    if (menu) {
+        menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    }
+}
+
+// Função para adicionar atividade a um ciclo específico
+function adicionarAtividade(cicloId) {
+    cicloAtual = cicloId;
+    atividadeEditando = null;
+    
+    // Limpar formulário
+    document.getElementById('formEditarAtividade').reset();
+    
+    // Pré-definir ciclo
+    document.getElementById('atividade-ciclo').value = cicloId;
+    
+    // Gerar próximo código automaticamente
+    const proximoCodigo = gerarProximoCodigo(cicloId);
+    document.getElementById('atividade-codigo').value = proximoCodigo;
+    
+    // Atualizar título do modal
+    document.getElementById('editarAtividadeModalLabel').innerHTML = 
+        `<i class="fas fa-plus me-2"></i>Nova Atividade - Ciclo ${cicloId}`;
+    
+    // Mostrar modal
+    const modal = new bootstrap.Modal(document.getElementById('editarAtividadeModal'));
+    modal.show();
+    
+    // Esconder menu
+    document.getElementById(`actions-ciclo-${cicloId}`).style.display = 'none';
+}
+
+// Função para editar ciclo (abrir modal de gerenciamento)
+function editarCiclo(cicloId) {
+    cicloAtual = cicloId;
+    
+    // Carregar informações do ciclo
+    const cicloInfo = obterInfoCiclo(cicloId);
+    
+    // Atualizar cabeçalho do modal
+    document.getElementById('ciclo-info').innerHTML = `
+        <div class="row">
+            <div class="col-md-3">
+                <div class="ciclo-number-large" style="background: ${cicloInfo.cor};">
+                    ${cicloId}
+                </div>
+            </div>
+            <div class="col-md-9 text-start">
+                <h4>${cicloInfo.nome}</h4>
+                <p class="text-muted mb-0">${cicloInfo.descricao}</p>
+                <small class="text-info">
+                    <i class="fas fa-tasks me-1"></i>
+                    ${contarAtividadesCiclo(cicloId)} atividades configuradas
+                </small>
+            </div>
+        </div>
+    `;
+    
+    // Carregar atividades do ciclo
+    carregarAtividadesCiclo(cicloId);
+    
+    // Mostrar modal
+    const modal = new bootstrap.Modal(document.getElementById('gerenciarCicloModal'));
+    modal.show();
+    
+    // Esconder menu
+    document.getElementById(`actions-ciclo-${cicloId}`).style.display = 'none';
+}
+
+// Função para visualizar ciclo (comportamento original)
+function visualizarCiclo(cicloId) {
+    // Comportamento original de visualização
+    selectCiclo(cicloId);
+    
+    // Esconder menu
+    document.getElementById(`actions-ciclo-${cicloId}`).style.display = 'none';
+}
+
+// Função para gerar próximo código de atividade
+function gerarProximoCodigo(cicloId) {
+    const atividadesCiclo = obterAtividadesCiclo(cicloId);
+    let maiorNumero = 0;
+    
+    atividadesCiclo.forEach(atividade => {
+        const codigo = atividade.codigo || atividade.id;
+        const numero = parseInt(codigo.split('.')[1]) || 0;
+        if (numero > maiorNumero) {
+            maiorNumero = numero;
+        }
+    });
+    
+    return `${cicloId}.${maiorNumero + 1}`;
+}
+
+// Função para obter informações do ciclo
+function obterInfoCiclo(cicloId) {
+    const ciclos = {
+        1: { nome: 'DETECÇÃO', descricao: 'Identificar vulnerabilidades', cor: '#3B82F6' },
+        2: { nome: 'RELATÓRIOS', descricao: 'Comunicar impactos', cor: '#10B981' },
+        3: { nome: 'REMEDIAÇÃO', descricao: 'Corrigir e mitigar', cor: '#F59E0B' }
+    };
+    
+    return ciclos[cicloId] || { nome: 'Ciclo', descricao: '', cor: '#6B7280' };
+}
+
+// Função para contar atividades do ciclo
+function contarAtividadesCiclo(cicloId) {
+    return obterAtividadesCiclo(cicloId).length;
+}
+
+// Função para obter atividades do ciclo
+function obterAtividadesCiclo(cicloId) {
+    // Buscar nas atividades customizadas primeiro
+    if (atividadesCustomizadas.length > 0) {
+        const ciclo = atividadesCustomizadas.find(c => c.id == cicloId);
+        return ciclo ? ciclo.atividades : [];
+    }
+    
+    // Fallback para dados padrão
+    const ciclo = fluxoProcesso.ciclos.find(c => c.id == cicloId);
+    return ciclo ? ciclo.tarefas : [];
+}
+
+// Função para carregar atividades do ciclo no modal
+function carregarAtividadesCiclo(cicloId) {
+    const atividades = obterAtividadesCiclo(cicloId);
+    const container = document.getElementById('atividades-ciclo-container');
+    
+    if (atividades.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Nenhuma atividade configurada</h5>
+                <p class="text-muted">Clique em "Nova Atividade" para começar</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Renderizar em cards por padrão
+    renderizarAtividadesCards(atividades, container);
+}
+
+// Função para renderizar atividades em cards
+function renderizarAtividadesCards(atividades, container) {
+    container.innerHTML = `
+        <div class="row">
+            ${atividades.map(atividade => `
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="atividade-item">
+                        <div class="atividade-header">
+                            <span class="atividade-codigo">${atividade.codigo || atividade.id}</span>
+                            <span class="atividade-nome">${atividade.nome}</span>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" onclick="editarAtividade('${atividade.codigo || atividade.id}')" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="confirmarExclusaoAtividade('${atividade._id || atividade.id}', '${atividade.nome}')" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="atividade-descricao">${atividade.descricao || 'Sem descrição'}</div>
+                        <div class="atividade-meta">
+                            <span><i class="fas fa-clock"></i> ${atividade.tempoEstimado || 24}h</span>
+                            <span><i class="fas fa-users"></i> ${atividade.grupoResponsavel || 'Não atribuído'}</span>
+                            <span><i class="fas fa-user-tag"></i> ${atividade.papelResponsavel || 'Membro'}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+function initializeEventListeners() {
+    // Botões de visualização
+    document.getElementById('btn-fluxo').addEventListener('click', () => switchView('fluxo'));
+    document.getElementById('btn-lista').addEventListener('click', () => switchView('lista'));
+    
+    // Filtro de ciclos
+    document.getElementById('ciclo-filter').addEventListener('change', handleCicloFilter);
+    
+    // Botões de customização
+    document.getElementById('btn-adicionar-atividade').addEventListener('click', () => {
+        abrirModalNovaAtividade();
+    });
+    
+    document.getElementById('btn-inicializar-padrao').addEventListener('click', () => {
+        inicializarAtividadesPadrao();
+    });
+    
+    // Modal de edição
+    document.getElementById('btn-salvar-atividade').addEventListener('click', () => {
+        salvarAtividade();
+    });
+    
+    // Modal de exclusão
+    document.getElementById('btn-confirmar-exclusao').addEventListener('click', () => {
+        confirmarExclusaoAtividade();
+    });
+    
+    // Ciclos
+    document.querySelectorAll('.ciclo-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const cicloId = parseInt(this.dataset.ciclo);
+            selectCiclo(cicloId);
+        });
+    });
+}
+
+function switchView(mode) {
+    viewMode = mode;
+    
+    // Atualizar botões
+    document.getElementById('btn-fluxo').classList.toggle('active', mode === 'fluxo');
+    document.getElementById('btn-lista').classList.toggle('active', mode === 'lista');
+    
+    // Mostrar/ocultar views
+    document.getElementById('fluxo-view').style.display = mode === 'fluxo' ? 'block' : 'none';
+    document.getElementById('lista-view').style.display = mode === 'lista' ? 'block' : 'none';
+}
+
+function selectCiclo(cicloId) {
+    cicloAtivo = cicloId;
+    
+    // Atualizar visual dos ciclos
+    document.querySelectorAll('.ciclo-card').forEach(card => {
+        card.classList.toggle('active', parseInt(card.dataset.ciclo) === cicloId);
+    });
+    
+    // Renderizar tarefas
+    renderTarefas(cicloId);
+}
+
+function renderTarefas(cicloId) {
+    const ciclo = fluxoProcesso.ciclos.find(c => c.id === cicloId);
+    if (!ciclo) return;
+    
+    const title = document.getElementById('ciclo-selected-title');
+    const container = document.getElementById('tarefas-container');
+    
+    title.textContent = `Ciclo ${ciclo.id}: ${ciclo.nome}`;
+    
+    let html = '<div class="row">';
+    ciclo.tarefas.forEach(tarefa => {
+        html += `
+            <div class="col-md-6 col-lg-3">
+                <div class="tarefa-card" onclick="showTaskDetails('${tarefa.id}')">
+                    <div>
+                        <div class="tarefa-number">${tarefa.id}</div>
+                        <div class="tarefa-title">${tarefa.nome}</div>
+                        <div class="tarefa-description">${tarefa.descricao}</div>
+                    </div>
+                    <div class="mt-2">
+                        ${tarefa.responsaveis.map(resp => `<span class="responsible-tag">${resp}</span>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    
+    container.innerHTML = html;
+}
+
+function renderListView() {
+    const container = document.getElementById('accordionFluxo');
+    let html = '';
+    
+    fluxoProcesso.ciclos.forEach((ciclo, index) => {
+        html += `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading${ciclo.id}">
+                    <button class="accordion-button ${index > 0 ? 'collapsed' : ''}" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#collapse${ciclo.id}" 
+                            aria-expanded="${index === 0 ? 'true' : 'false'}" aria-controls="collapse${ciclo.id}">
+                        <strong>Ciclo ${ciclo.id}: ${ciclo.nome}</strong>
+                        <span class="ms-2 text-muted">${ciclo.descricao}</span>
+                    </button>
+                </h2>
+                <div id="collapse${ciclo.id}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}" 
+                     aria-labelledby="heading${ciclo.id}" data-bs-parent="#accordionFluxo">
+                    <div class="accordion-body">
+                        <div class="row">
+                            ${ciclo.tarefas.map(tarefa => `
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-title">${tarefa.id} - ${tarefa.nome}</h6>
+                                            <p class="card-text small">${tarefa.descricao}</p>
+                                            <div class="mb-2">
+                                                ${tarefa.responsaveis.map(resp => `<span class="responsible-tag">${resp}</span>`).join('')}
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="showTaskDetails('${tarefa.id}')">
+                                                Ver Detalhes
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function showTaskDetails(tarefaId) {
+    const tarefa = findTarefaById(tarefaId);
+    if (!tarefa) return;
+    
+    const modalBody = document.getElementById('taskModalBody');
+    const modalTitle = document.getElementById('taskModalLabel');
+    
+    modalTitle.textContent = `${tarefa.id} - ${tarefa.nome}`;
+    
+    modalBody.innerHTML = `
+        <div class="mb-3">
+            <h6>Descrição</h6>
+            <p>${tarefa.descricao}</p>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Responsáveis</h6>
+            <div>
+                ${tarefa.responsaveis.map(resp => `<span class="badge bg-primary me-1">${resp}</span>`).join('')}
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Entradas</h6>
+            <ul class="list-unstyled">
+                ${tarefa.entradas.map(entrada => `<li><i class="fas fa-arrow-right text-muted me-2"></i>${entrada}</li>`).join('')}
+            </ul>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Saídas</h6>
+            <ul class="list-unstyled">
+                ${tarefa.saidas.map(saida => `<li><i class="fas fa-arrow-left text-muted me-2"></i>${saida}</li>`).join('')}
+            </ul>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Ações Principais</h6>
+            <ul>
+                ${tarefa.acoes.map(acao => `<li>${acao}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('taskModal'));
+    modal.show();
+}
+
+function findTarefaById(tarefaId) {
+    for (const ciclo of fluxoProcesso.ciclos) {
+        const tarefa = ciclo.tarefas.find(t => t.id === tarefaId);
+        if (tarefa) return tarefa;
+    }
+    return null;
+}
+
+function handleCicloFilter() {
+    const filter = document.getElementById('ciclo-filter').value;
+    
+    if (viewMode === 'fluxo') {
+        if (filter === 'todos') {
+            // Mostrar todos os ciclos
+            document.querySelectorAll('.ciclo-card').forEach(card => {
+                card.style.display = 'flex';
+            });
+            document.querySelectorAll('.arrow-right').forEach(arrow => {
+                arrow.style.display = 'flex';
+            });
+        } else {
+            // Mostrar apenas o ciclo selecionado
+            const cicloId = parseInt(filter);
+            selectCiclo(cicloId);
+        }
+    } else {
+        // Filtrar accordion na visualização em lista
+        document.querySelectorAll('.accordion-item').forEach((item, index) => {
+            const cicloId = index + 1;
+            item.style.display = (filter === 'todos' || parseInt(filter) === cicloId) ? 'block' : 'none';
+        });
+    }
+}
+
+// ===== FUNÇÕES DE CUSTOMIZAÇÃO =====
+
+// Função para abrir modal de nova atividade
+function abrirModalNovaAtividade() {
+    atividadeEditando = null;
+    
+    // Limpar formulário
+    document.getElementById('formEditarAtividade').reset();
+    document.getElementById('atividade-id').value = '';
+    document.getElementById('atividade-ativo').checked = true;
+    
+    // Atualizar título do modal
+    document.getElementById('editarAtividadeModalLabel').innerHTML = 
+        '<i class="fas fa-plus me-2"></i>Nova Atividade';
+    
+    // Mostrar modal
+    const modal = new bootstrap.Modal(document.getElementById('editarAtividadeModal'));
+    modal.show();
+}
+
+// Função para editar atividade existente
+function editarAtividade(atividadeId) {
+    // Buscar atividade nos dados customizados
+    let atividade = null;
+    
+    for (const ciclo of atividadesCustomizadas) {
+        atividade = ciclo.atividades.find(a => a.codigo === atividadeId || a._id === atividadeId);
+        if (atividade) break;
+    }
+    
+    if (!atividade) {
+        alert('Atividade não encontrada');
+        return;
+    }
+    
+    atividadeEditando = atividade;
+    
+    // Preencher formulário
+    document.getElementById('atividade-id').value = atividade._id || '';
+    document.getElementById('atividade-codigo').value = atividade.codigo || '';
+    document.getElementById('atividade-nome').value = atividade.nome || '';
+    document.getElementById('atividade-descricao').value = atividade.descricao || '';
+    document.getElementById('atividade-ciclo').value = atividade.ciclo || '';
+    document.getElementById('atividade-grupo').value = atividade.grupoResponsavel || '';
+    document.getElementById('atividade-papel').value = atividade.papelResponsavel || 'membro';
+    document.getElementById('atividade-tempo').value = atividade.tempoEstimado || 24;
+    document.getElementById('atividade-ordem').value = atividade.ordem || 1;
+    document.getElementById('atividade-aprovacao').checked = atividade.requerAprovacao || false;
+    document.getElementById('atividade-ativo').checked = atividade.ativo !== false;
+    
+    // Atualizar título do modal
+    document.getElementById('editarAtividadeModalLabel').innerHTML = 
+        '<i class="fas fa-edit me-2"></i>Editar Atividade';
+    
+    // Mostrar modal
+    const modal = new bootstrap.Modal(document.getElementById('editarAtividadeModal'));
+    modal.show();
+}
+
+// Função para salvar atividade
+async function salvarAtividade() {
+    const form = document.getElementById('formEditarAtividade');
+    
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const dadosAtividade = {
+        codigo: document.getElementById('atividade-codigo').value,
+        nome: document.getElementById('atividade-nome').value,
+        descricao: document.getElementById('atividade-descricao').value,
+        ciclo: parseInt(document.getElementById('atividade-ciclo').value),
+        grupoResponsavel: document.getElementById('atividade-grupo').value,
+        papelResponsavel: document.getElementById('atividade-papel').value,
+        tempoEstimado: parseInt(document.getElementById('atividade-tempo').value),
+        ordem: parseInt(document.getElementById('atividade-ordem').value),
+        requerAprovacao: document.getElementById('atividade-aprovacao').checked,
+        ativo: document.getElementById('atividade-ativo').checked
+    };
+    
+    try {
+        let response;
+        
+        if (atividadeEditando && atividadeEditando._id) {
+            // Atualizar atividade existente
+            response = await fetch(`/api/customizacao/atividades/${atividadeEditando._id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(dadosAtividade)
+            });
+        } else {
+            // Criar nova atividade
+            response = await fetch('/api/customizacao/atividades', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(dadosAtividade)
+            });
+        }
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            // Fechar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editarAtividadeModal'));
+            modal.hide();
+            
+            // Recarregar dados
+            await carregarAtividadesCustomizadas();
+            
+            // Mostrar mensagem de sucesso
+            mostrarMensagem('success', data.mensagem || 'Atividade salva com sucesso!');
+        } else {
+            mostrarMensagem('error', data.erro || 'Erro ao salvar atividade');
+        }
+    } catch (error) {
+        console.error('Erro ao salvar atividade:', error);
+        mostrarMensagem('error', 'Erro interno do servidor');
+    }
+}
+
+// Função para confirmar exclusão de atividade
+function confirmarExclusaoAtividade(atividadeId, nomeAtividade) {
+    document.getElementById('atividade-excluir-nome').textContent = nomeAtividade;
+    
+    // Armazenar ID para exclusão
+    document.getElementById('btn-confirmar-exclusao').dataset.atividadeId = atividadeId;
+    
+    // Mostrar modal
+    const modal = new bootstrap.Modal(document.getElementById('confirmarExclusaoModal'));
+    modal.show();
+}
+
+// Função para excluir atividade
+async function confirmarExclusaoAtividade() {
+    const atividadeId = document.getElementById('btn-confirmar-exclusao').dataset.atividadeId;
+    
+    if (!atividadeId) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/customizacao/atividades/${atividadeId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            // Fechar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('confirmarExclusaoModal'));
+            modal.hide();
+            
+            // Recarregar dados
+            await carregarAtividadesCustomizadas();
+            
+            // Mostrar mensagem de sucesso
+            mostrarMensagem('success', data.mensagem || 'Atividade excluída com sucesso!');
+        } else {
+            mostrarMensagem('error', data.erro || 'Erro ao excluir atividade');
+        }
+    } catch (error) {
+        console.error('Erro ao excluir atividade:', error);
+        mostrarMensagem('error', 'Erro interno do servidor');
+    }
+}
+
+// Função para inicializar atividades padrão
+async function inicializarAtividadesPadrao() {
+    if (!confirm('Isso irá criar as atividades padrão do fluxo. Continuar?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/customizacao/inicializar-atividades-padrao', {
+            method: 'POST'
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            // Recarregar dados
+            await carregarAtividadesCustomizadas();
+            
+            // Mostrar mensagem de sucesso
+            mostrarMensagem('success', data.mensagem || 'Atividades padrão inicializadas com sucesso!');
+        } else {
+            mostrarMensagem('error', data.erro || 'Erro ao inicializar atividades padrão');
+        }
+    } catch (error) {
+        console.error('Erro ao inicializar atividades padrão:', error);
+        mostrarMensagem('error', 'Erro interno do servidor');
+    }
+}
+
+// Função para mostrar mensagens
+function mostrarMensagem(tipo, mensagem) {
+    // Criar elemento de alerta
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${tipo === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        <i class="fas fa-${tipo === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+        ${mensagem}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Inserir no topo da página
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Remover automaticamente após 5 segundos
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Função para renderizar botões de ação nas atividades
+function renderizarBotoesAcao(atividade) {
+    return `
+        <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-outline-primary" onclick="editarAtividade('${atividade.codigo || atividade._id}')" title="Editar">
+                <i class="fas fa-edit"></i>
+            </button>
+            <button type="button" class="btn btn-outline-danger" onclick="confirmarExclusaoAtividade('${atividade._id}', '${atividade.nome}')" title="Excluir">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
+}
+</script>
+
+<style>
+.ciclo-card {
+    position: relative;
+    border-radius: 15px;
+    padding: 20px;
+    color: white;
+    text-align: center;
+    min-width: 200px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.ciclo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.ciclo-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+}
+
+.ciclo-number.clickable {
+    cursor: pointer;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    background: rgba(255,255,255,0.2);
+}
+
+.ciclo-number.clickable:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1);
+}
+
+.ciclo-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.ciclo-subtitle {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 15px;
+}
+
+.ciclo-actions {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+}
+
+.ciclo-actions .btn {
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    opacity: 0.9;
+    transition: all 0.3s ease;
+}
+
+.ciclo-actions .btn:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+.arrow-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 10px;
+}
+
+@media (max-width: 768px) {
+    .ciclo-card {
+        min-width: 150px;
+        padding: 15px;
+    }
+    
+    .ciclo-number {
+        font-size: 2rem;
+    }
+    
+    .ciclo-title {
+        font-size: 1rem;
+    }
+    
+    .ciclo-subtitle {
+        font-size: 0.8rem;
+    }
+    
+    .arrow-right {
+        transform: rotate(90deg);
+        margin: 10px 0;
+    }
+    
+    .d-flex.justify-content-center {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+.atividade-item {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+}
+
+.atividade-item:hover {
+    border-color: #007bff;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0,123,255,0.1);
+}
+
+.atividade-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.atividade-codigo {
+    background: #007bff;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+.atividade-nome {
+    font-weight: bold;
+    color: #333;
+    margin: 0 10px;
+    flex-grow: 1;
+}
+
+.atividade-descricao {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.atividade-meta {
+    display: flex;
+    gap: 15px;
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.atividade-meta span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ciclo-number-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0 auto;
+}
+
+.atividade-header {
+    justify-content: space-between !important;
+}
+
+#reordenar-container .sortable-item {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    cursor: move;
+    transition: all 0.3s ease;
+}
+
+#reordenar-container .sortable-item:hover {
+    background: #e9ecef;
+    border-color: #007bff;
+}
+
+#reordenar-container .sortable-item.ui-sortable-helper {
+    transform: rotate(5deg);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.ciclo-actions {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Melhorias para responsividade */
+@media (max-width: 576px) {
+    .ciclo-actions {
+        position: static;
+        transform: none;
+        margin-top: 10px;
+        justify-content: center;
+    }
+    
+    .atividade-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 10px;
+    }
+    
+    .atividade-meta {
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+</style>
+
+<script>
+// Variáveis globais
+let cicloAtivo = null;
+let viewMode = 'fluxo';
+let atividadesCustomizadas = [];
+let gruposDisponiveis = [];
+let cicloAtual = null;
+let atividadeEditando = null;
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Página de fluxo-processo carregada');
+    
+    // Carregar dados
+    carregarGruposDisponiveis();
+    carregarAtividadesCustomizadas();
+    
+    // Event listeners existentes
+    initializeEventListeners();
+    renderListView();
+});
+
+// ===== FUNÇÕES PARA GERENCIAMENTO DE CICLOS =====
+
+// Função para abrir menu do ciclo
+function abrirMenuCiclo(cicloId) {
+    console.log('Abrindo menu do ciclo:', cicloId);
+    
+    // Esconder todos os menus primeiro
+    document.querySelectorAll('.ciclo-actions').forEach(menu => {
+        menu.style.display = 'none';
+    });
+    
+    // Mostrar menu do ciclo clicado
+    const menu = document.getElementById(`actions-ciclo-${cicloId}`);
+    if (menu) {
+        menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+        console.log('Menu exibido para ciclo:', cicloId);
+    } else {
+        console.error('Menu não encontrado para ciclo:', cicloId);
+    }
+}
+
+// Função para adicionar atividade a um ciclo específico
+function adicionarAtividade(cicloId) {
+    console.log('Adicionando atividade ao ciclo:', cicloId);
+    
+    cicloAtual = cicloId;
+    atividadeEditando = null;
+    
+    // Verificar se modal existe
+    const modal = document.getElementById('editarAtividadeModal');
+    if (!modal) {
+        console.error('Modal editarAtividadeModal não encontrado');
+        alert('Erro: Modal de edição não encontrado');
+        return;
+    }
+    
+    // Limpar formulário
+    const form = document.getElementById('formEditarAtividade');
+    if (form) {
+        form.reset();
+    }
+    
+    // Pré-definir ciclo
+    const selectCiclo = document.getElementById('atividade-ciclo');
+    if (selectCiclo) {
+        selectCiclo.value = cicloId;
+    }
+    
+    // Gerar próximo código automaticamente
+    const proximoCodigo = gerarProximoCodigo(cicloId);
+    const inputCodigo = document.getElementById('atividade-codigo');
+    if (inputCodigo) {
+        inputCodigo.value = proximoCodigo;
+    }
+    
+    // Atualizar título do modal
+    const titulo = document.getElementById('editarAtividadeModalLabel');
+    if (titulo) {
+        titulo.innerHTML = `<i class="fas fa-plus me-2"></i>Nova Atividade - Ciclo ${cicloId}`;
+    }
+    
+    // Mostrar modal
+    try {
+        const modalInstance = new bootstrap.Modal(modal);
+        modalInstance.show();
+        console.log('Modal aberto para nova atividade');
+    } catch (error) {
+        console.error('Erro ao abrir modal:', error);
+        alert('Erro ao abrir modal de edição');
+    }
+    
+    // Esconder menu
+    const menuActions = document.getElementById(`actions-ciclo-${cicloId}`);
+    if (menuActions) {
+        menuActions.style.display = 'none';
+    }
+}
+
+// Função para editar ciclo (abrir modal de gerenciamento)
+function editarCiclo(cicloId) {
+    console.log('Editando ciclo:', cicloId);
+    
+    cicloAtual = cicloId;
+    
+    // Verificar se modal existe
+    const modal = document.getElementById('gerenciarCicloModal');
+    if (!modal) {
+        console.error('Modal gerenciarCicloModal não encontrado');
+        alert('Erro: Modal de gerenciamento não encontrado');
+        return;
+    }
+    
+    // Carregar informações do ciclo
+    const cicloInfo = obterInfoCiclo(cicloId);
+    
+    // Atualizar cabeçalho do modal
+    const cicloInfoDiv = document.getElementById('ciclo-info');
+    if (cicloInfoDiv) {
+        cicloInfoDiv.innerHTML = `
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="ciclo-number-large" style="background: ${cicloInfo.cor};">
+                        ${cicloId}
+                    </div>
+                </div>
+                <div class="col-md-9 text-start">
+                    <h4>${cicloInfo.nome}</h4>
+                    <p class="text-muted mb-0">${cicloInfo.descricao}</p>
+                    <small class="text-info">
+                        <i class="fas fa-tasks me-1"></i>
+                        ${contarAtividadesCiclo(cicloId)} atividades configuradas
+                    </small>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Carregar atividades do ciclo
+    carregarAtividadesCiclo(cicloId);
+    
+    // Mostrar modal
+    try {
+        const modalInstance = new bootstrap.Modal(modal);
+        modalInstance.show();
+        console.log('Modal de gerenciamento aberto');
+    } catch (error) {
+        console.error('Erro ao abrir modal de gerenciamento:', error);
+        alert('Erro ao abrir modal de gerenciamento');
+    }
+    
+    // Esconder menu
+    const menuActions = document.getElementById(`actions-ciclo-${cicloId}`);
+    if (menuActions) {
+        menuActions.style.display = 'none';
+    }
+}
+
+// Função para visualizar ciclo (comportamento original)
+function visualizarCiclo(cicloId) {
+    console.log('Visualizando ciclo:', cicloId);
+    
+    // Comportamento original de visualização
+    selectCiclo(cicloId);
+    
+    // Esconder menu
+    const menuActions = document.getElementById(`actions-ciclo-${cicloId}`);
+    if (menuActions) {
+        menuActions.style.display = 'none';
+    }
+}
+
+// Função para gerar próximo código de atividade
+function gerarProximoCodigo(cicloId) {
+    const atividadesCiclo = obterAtividadesCiclo(cicloId);
+    let maiorNumero = 0;
+    
+    atividadesCiclo.forEach(atividade => {
+        const codigo = atividade.codigo || atividade.id;
+        const numero = parseInt(codigo.split('.')[1]) || 0;
+        if (numero > maiorNumero) {
+            maiorNumero = numero;
+        }
+    });
+    
+    return `${cicloId}.${maiorNumero + 1}`;
+}
+
+// Função para obter informações do ciclo
+function obterInfoCiclo(cicloId) {
+    const ciclos = {
+        1: { nome: 'DETECÇÃO', descricao: 'Identificar vulnerabilidades', cor: '#3B82F6' },
+        2: { nome: 'RELATÓRIOS', descricao: 'Comunicar impactos', cor: '#10B981' },
+        3: { nome: 'REMEDIAÇÃO', descricao: 'Corrigir e mitigar', cor: '#F59E0B' }
+    };
+    
+    return ciclos[cicloId] || { nome: 'Ciclo', descricao: '', cor: '#6B7280' };
+}
+
+// Função para contar atividades do ciclo
+function contarAtividadesCiclo(cicloId) {
+    return obterAtividadesCiclo(cicloId).length;
+}
+
+// Função para obter atividades do ciclo
+function obterAtividadesCiclo(cicloId) {
+    // Buscar nas atividades customizadas primeiro
+    if (atividadesCustomizadas.length > 0) {
+        const ciclo = atividadesCustomizadas.find(c => c.id == cicloId);
+        return ciclo ? ciclo.atividades : [];
+    }
+    
+    // Fallback para dados padrão
+    const ciclo = fluxoProcesso.ciclos.find(c => c.id == cicloId);
+    return ciclo ? ciclo.tarefas : [];
+}
+
+// Função para carregar atividades do ciclo no modal
+function carregarAtividadesCiclo(cicloId) {
+    const atividades = obterAtividadesCiclo(cicloId);
+    const container = document.getElementById('atividades-ciclo-container');
+    
+    if (!container) {
+        console.error('Container atividades-ciclo-container não encontrado');
+        return;
+    }
+    
+    if (atividades.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Nenhuma atividade configurada</h5>
+                <p class="text-muted">Clique em "Nova Atividade" para começar</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Renderizar em cards por padrão
+    renderizarAtividadesCards(atividades, container);
+}
+
+// Função para renderizar atividades em cards
+function renderizarAtividadesCards(atividades, container) {
+    container.innerHTML = `
+        <div class="row">
+            ${atividades.map(atividade => `
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="atividade-item">
+                        <div class="atividade-header">
+                            <span class="atividade-codigo">${atividade.codigo || atividade.id}</span>
+                            <span class="atividade-nome">${atividade.nome}</span>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" onclick="editarAtividade('${atividade.codigo || atividade.id}')" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="confirmarExclusaoAtividade('${atividade._id || atividade.id}', '${atividade.nome}')" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="atividade-descricao">${atividade.descricao || 'Sem descrição'}</div>
+                        <div class="atividade-meta">
+                            <span><i class="fas fa-clock"></i> ${atividade.tempoEstimado || 24}h</span>
+                            <span><i class="fas fa-users"></i> ${atividade.grupoResponsavel || 'Não atribuído'}</span>
+                            <span><i class="fas fa-user-tag"></i> ${atividade.papelResponsavel || 'Membro'}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+// Função para carregar grupos disponíveis
+async function carregarGruposDisponiveis() {
+    try {
+        const response = await fetch('/api/grupos');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            gruposDisponiveis = data.grupos;
+            console.log('Grupos disponíveis carregados:', gruposDisponiveis);
+            
+            // Atualizar select de grupos no modal
+            atualizarSelectGrupos();
+        }
+    } catch (error) {
+        console.error('Erro ao carregar grupos:', error);
+    }
+}
+
+// Função para atualizar select de grupos
+function atualizarSelectGrupos() {
+    const selectGrupo = document.getElementById('atividade-grupo');
+    if (selectGrupo && gruposDisponiveis.length > 0) {
+        selectGrupo.innerHTML = '<option value="">Selecione um grupo</option>';
+        
+        gruposDisponiveis.forEach(grupo => {
+            const option = document.createElement('option');
+            option.value = grupo.nome;
+            option.textContent = grupo.nome;
+            selectGrupo.appendChild(option);
+        });
+    }
+}
+
+// Função para carregar atividades customizadas
+async function carregarAtividadesCustomizadas() {
+    try {
+        const response = await fetch('/api/customizacao/atividades');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            atividadesCustomizadas = data.atividades;
+            console.log('Atividades customizadas carregadas:', atividadesCustomizadas);
+            
+            // Atualizar interface
+            atualizarInterfaceComAtividades();
+        }
+    } catch (error) {
+        console.error('Erro ao carregar atividades customizadas:', error);
+    }
+}
+
+// Função para atualizar interface com atividades customizadas
+function atualizarInterfaceComAtividades() {
+    if (atividadesCustomizadas.length > 0) {
+        // Substituir dados padrão pelos customizados
+        fluxoProcesso.ciclos = atividadesCustomizadas;
+        
+        // Re-renderizar interface
+        if (viewMode === 'lista') {
+            renderListView();
+        } else {
+            // Re-renderizar ciclos se estiver em modo fluxo
+            renderFluxoView();
+        }
+    }
+}
+
+// Função para mostrar mensagem
+function mostrarMensagem(tipo, mensagem) {
+    // Implementação simples com alert por enquanto
+    if (tipo === 'success') {
+        alert('✅ ' + mensagem);
+    } else if (tipo === 'error') {
+        alert('❌ ' + mensagem);
+    } else {
+        alert(mensagem);
+    }
+}
+
+// Função placeholder para renderFluxoView
+function renderFluxoView() {
+    console.log('Renderizando visualização em fluxo');
+    // Implementação futura se necessário
+}
+
+// Função placeholder para editarAtividade
+function editarAtividade(codigo) {
+    console.log('Editando atividade:', codigo);
+    alert('Funcionalidade de edição em desenvolvimento');
+}
+
+// Função placeholder para confirmarExclusaoAtividade
+function confirmarExclusaoAtividade(id, nome) {
+    console.log('Confirmando exclusão da atividade:', id, nome);
+    if (confirm(`Tem certeza que deseja excluir a atividade "${nome}"?`)) {
+        alert('Funcionalidade de exclusão em desenvolvimento');
+    }
+}
+</script>
+
+
+<script src="/js/gestao-vulnerabilidades.js"></script>
+<script>
+    // Chamada para carregar os workflows e renderizar o Kanban
+    // A função carregarMetricas() faz a requisição para /api/workflows e chama renderizarKanban(workflows).
+    document.addEventListener('DOMContentLoaded', function() {
+        carregarMetricas();
+    });
+</script>
+<%- include("partials/footer") %>
+

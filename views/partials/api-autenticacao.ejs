@@ -1,0 +1,222 @@
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h5 class="mb-0">
+                    <i class="fas fa-lock me-2"></i>
+                    Autenticação
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>A API da Central de Segurança utiliza <strong>autenticação via Token Bearer</strong>. Todas as requisições devem incluir um token válido no header de autorização.</p>
+
+                <hr>
+
+                <h6 class="mb-3">1. Gerar Token de Acesso</h6>
+                <p>Clique no botão "Gerar Token de Acesso" no topo da página ou acesse a aba "Meus Tokens" para criar um novo token.</p>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Importante:</strong> O token completo só é exibido uma vez durante a criação. Guarde-o em local seguro!
+                </div>
+
+                <hr>
+
+                <h6 class="mb-3">2. Incluir Token nas Requisições</h6>
+                <p>Adicione o token no header <code>Authorization</code> de todas as requisições:</p>
+
+                <div class="bg-dark text-white p-3 rounded mb-3">
+                    <code>Authorization: Bearer SEU_TOKEN_AQUI</code>
+                </div>
+
+                <hr>
+
+                <h6 class="mb-3">3. Exemplos de Uso</h6>
+
+                <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="pills-curl-tab" data-bs-toggle="pill" data-bs-target="#pills-curl" type="button">
+                            cURL
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="pills-python-tab" data-bs-toggle="pill" data-bs-target="#pills-python" type="button">
+                            Python
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="pills-javascript-tab" data-bs-toggle="pill" data-bs-target="#pills-javascript" type="button">
+                            JavaScript
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="pills-powershell-tab" data-bs-toggle="pill" data-bs-target="#pills-powershell" type="button">
+                            PowerShell
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="pills-tabContent">
+                    <!-- cURL -->
+                    <div class="tab-pane fade show active" id="pills-curl" role="tabpanel">
+                        <pre class="bg-dark text-white p-3 rounded"><code>curl -X GET "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/vulnerabilidades" \
+  -H "Authorization: Bearer SEU_TOKEN_AQUI" \
+  -H "Content-Type: application/json"</code></pre>
+                    </div>
+
+                    <!-- Python -->
+                    <div class="tab-pane fade" id="pills-python" role="tabpanel">
+                        <pre class="bg-dark text-white p-3 rounded"><code>import requests
+
+url = "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/vulnerabilidades"
+headers = {
+    "Authorization": "Bearer SEU_TOKEN_AQUI",
+    "Content-Type": "application/json"
+}
+
+response = requests.get(url, headers=headers)
+data = response.json()
+print(data)</code></pre>
+                    </div>
+
+                    <!-- JavaScript -->
+                    <div class="tab-pane fade" id="pills-javascript" role="tabpanel">
+                        <pre class="bg-dark text-white p-3 rounded"><code>const url = "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/vulnerabilidades";
+
+fetch(url, {
+    method: 'GET',
+    headers: {
+        'Authorization': 'Bearer SEU_TOKEN_AQUI',
+        'Content-Type': 'application/json'
+    }
+})
+.then(response => response.json())
+.then(data => console.log(data))
+.catch(error => console.error('Erro:', error));</code></pre>
+                    </div>
+
+                    <!-- PowerShell -->
+                    <div class="tab-pane fade" id="pills-powershell" role="tabpanel">
+                        <pre class="bg-dark text-white p-3 rounded"><code>$headers = @{
+    "Authorization" = "Bearer SEU_TOKEN_AQUI"
+    "Content-Type" = "application/json"
+}
+
+$response = Invoke-RestMethod `
+    -Uri "<%= process.env.BASE_URL || 'http://localhost:4000' %>/api/vulnerabilidades" `
+    -Method Get `
+    -Headers $headers
+
+$response | ConvertTo-Json</code></pre>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h6 class="mb-3">4. Códigos de Resposta</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descrição</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge bg-success">200</span></td>
+                            <td>Requisição bem-sucedida</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-success">201</span></td>
+                            <td>Recurso criado com sucesso</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-warning text-dark">400</span></td>
+                            <td>Requisição inválida</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-danger">401</span></td>
+                            <td>Não autenticado (token inválido ou ausente)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-danger">403</span></td>
+                            <td>Sem permissão para acessar o recurso</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-warning text-dark">404</span></td>
+                            <td>Recurso não encontrado</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-danger">429</span></td>
+                            <td>Muitas requisições (rate limit excedido)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-danger">500</span></td>
+                            <td>Erro interno do servidor</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <hr>
+
+                <h6 class="mb-3">5. Rate Limiting</h6>
+                <p>Para proteger a API, implementamos limites de taxa:</p>
+                <ul>
+                    <li><strong>1000 requisições por hora</strong> por token</li>
+                    <li><strong>100 requisições por minuto</strong> por token</li>
+                </ul>
+                <p>Os headers de resposta incluem informações sobre o limite:</p>
+                <pre class="bg-light p-2 rounded"><code>X-RateLimit-Limit: 1000
+X-RateLimit-Remaining: 999
+X-RateLimit-Reset: 1634567890</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0">Boas Práticas</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Nunca compartilhe seus tokens
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Use tokens diferentes para cada integração
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Defina permissões mínimas necessárias
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Revogue tokens não utilizados
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Use HTTPS em produção
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Monitore o uso dos tokens
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0">Segurança</h6>
+            </div>
+            <div class="card-body">
+                <p class="small">Todos os tokens são armazenados de forma criptografada e podem ser revogados a qualquer momento.</p>
+                <p class="small mb-0">Se você suspeitar que um token foi comprometido, revogue-o imediatamente na aba "Meus Tokens".</p>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,82 @@
+<%- include(\"../partials/header\"); %>
+
+<div class=\"container mt-4\">
+    <h1 class=\"mb-4\"><i class=\"fas fa-terminal\"></i> Exportar Dados Metasploit</h1>
+
+    <%- include(\"../partials/messages\"); %>
+
+    <form action=\"/integracoes/metasploit/run\" method=\"POST\">
+        <div class=\"card mb-4\">
+            <div class=\"card-header\">Parâmetros da Exportação Metasploit</div>
+            <div class=\"card-body\">
+                <div class=\"mb-3\">
+                    <label for=\"workspace\" class=\"form-label\">Nome do Workspace (Opcional)</label>
+                    <input type=\"text\" class=\"form-control\" id=\"workspace\" name=\"workspace\" placeholder=\"default\">
+                    <div class=\"form-text\">Nome do workspace Metasploit a ser exportado. Se omitido, usa o workspace atual/padrão.</div>
+                </div>
+                <!-- Adicionar aqui campos para listar workspaces se a funcionalidade for implementada -->
+                <% if (workspaces && workspaces.length > 0) { %>
+                    <div class=\"mb-3\">
+                        <label for=\"workspace_select\" class=\"form-label\">Ou Selecione um Workspace Existente:</label>
+                        <select class=\"form-select\" id=\"workspace_select\" name=\"workspace_select\">
+                            <option value=\"\">-- Selecione --</option>
+                            <% workspaces.forEach(function(ws) { %>
+                                <option value=\"<%= ws.name %>\"><%= ws.name %></option>
+                            <% }); %>
+                        </select>
+                        <div class=\"form-text\">Selecionar um workspace aqui sobrescreverá o nome digitado acima.</div>
+                    </div>
+                    <script>
+                        document.getElementById(\"workspace_select\").addEventListener(\"change\", function() {
+                            if (this.value) {
+                                document.getElementById(\"workspace\").value = this.value;
+                            }
+                        });
+                    </script>
+                <% } %>
+            </div>
+        </div>
+
+        <div class=\"card mb-4\">
+            <div class=\"card-header\">Opções de Importação DefectDojo</div>
+            <div class=\"card-body\">
+                <div class=\"mb-3\">
+                    <label for=\"engagementId\" class=\"form-label\">Engajamento <span class=\"text-danger\">*</span></label>
+                    <select class=\"form-select\" id=\"engagementId\" name=\"engagementId\" required>
+                        <option value=\"\" disabled selected>Selecione um Engajamento...</option>
+                        <% engagements.forEach(function(engagement) { %>
+                            <option value=\"<%= engagement.id %>\"><%= engagement.product_name %> - <%= engagement.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class=\"row\">
+                    <div class=\"col-md-6 mb-3\">
+                        <label for=\"scanDate\" class=\"form-label\">Data do Scan (Opcional)</label>
+                        <input type=\"date\" class=\"form-control\" id=\"scanDate\" name=\"scanDate\" value=\"<%= new Date().toISOString().split(\"T\")[0] %>\">
+                    </div>
+                    <div class=\"col-md-6 mb-3\">
+                        <label for=\"tags\" class=\"form-label\">Tags (Opcional, separado por vírgula)</label>
+                        <input type=\"text\" class=\"form-control\" id=\"tags\" name=\"tags\" placeholder=\"metasploit, automated, infra\">
+                    </div>
+                </div>
+                <div class=\"form-check form-check-inline\">
+                    <input class=\"form-check-input\" type=\"checkbox\" id=\"active\" name=\"active\" checked>
+                    <label class=\"form-check-label\" for=\"active\">Ativo</label>
+                </div>
+                <div class=\"form-check form-check-inline\">
+                    <input class=\"form-check-input\" type=\"checkbox\" id=\"verified\" name=\"verified\" checked>
+                    <label class=\"form-check-label\" for=\"verified\">Verificado</label>
+                </div>
+            </div>
+        </div>
+
+        <div class=\"d-flex justify-content-between\">
+            <a href=\"/integracoes\" class=\"btn btn-secondary\"><i class=\"fas fa-arrow-left\"></i> Voltar</a>
+            <button type=\"submit\" class=\"btn btn-primary\"><i class=\"fas fa-file-export\"></i> Exportar e Importar</button>
+        </div>
+    </form>
+
+</div>
+
+<%- include(\"../partials/footer\"); %>
+

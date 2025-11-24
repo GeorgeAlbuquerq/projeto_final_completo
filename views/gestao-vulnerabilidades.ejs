@@ -1,0 +1,1209 @@
+<%- include("partials/header") %>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="flex-grow-1">
+                <i class="fas fa-chart-line me-2 text-success"></i>
+                Gestão de Vulnerabilidades
+            </h2>
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalAjuda">
+                <i class="fas fa-question-circle me-2"></i>Como Usar Esta Aba
+            </button>
+        </div>
+        
+        <!-- Card Explicativo -->
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <h5 class="alert-heading">
+                <i class="fas fa-chart-bar me-2"></i>
+                <strong>3️⃣ Etapa: Acompanhamento e Gestão</strong>
+            </h5>
+            <p class="mb-2">
+                Esta é a <strong>central de acompanhamento</strong> de todos os workflows. 
+                Aqui você visualiza métricas, acompanha o progresso e <strong>envia notificações e relatórios</strong>.
+            </p>
+            <hr>
+            <div class="row">
+                <div class="col-md-4">
+                    <i class="fas fa-arrow-left me-2 text-primary"></i>
+                    <strong>Etapa Anterior:</strong> <a href="/fluxo-processo" class="alert-link">Fluxo de Processo</a>
+                </div>
+                <div class="col-md-8">
+                    <i class="fas fa-tasks me-2 text-warning"></i>
+                    <strong>Ações disponíveis:</strong> Notificar responsáveis, Gerar relatórios, Exportar dados
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <!-- Indicador de Carregamento -->
+        <div id="loading-indicator" class="alert alert-primary d-none" role="alert">
+            <div class="d-flex align-items-center">
+                <div class="spinner-border spinner-border-sm me-3" role="status">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+                <div>
+                    <strong>Carregando vulnerabilidades...</strong>
+                    <div class="small" id="loading-message">Buscando dados do DefectDojo...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alert de Boas-Vindas -->
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Bem-vindo à Gestão de Vulnerabilidades!</strong> 
+            Esta aba centraliza todas as vulnerabilidades do DefectDojo. 
+            Clique no botão <strong>"Como Usar Esta Aba"</strong> para ver o guia completo.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Dashboard Executivo -->
+        <div class="row mb-4">
+            <!-- Métricas-Chave -->
+            <div class="col-md-3 mb-3">
+                <div class="card border-danger h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+                        <h3 class="mb-0 text-danger" id="metric-critica">0</h3>
+                        <p class="text-muted mb-0">Críticas</p>
+                        <small class="text-danger">SLA: 7 dias</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card border-warning h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                        <h3 class="mb-0 text-warning" id="metric-alta">0</h3>
+                        <p class="text-muted mb-0">Altas</p>
+                        <small class="text-warning">SLA: 30 dias</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card border-info h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-info-circle fa-3x text-info mb-3"></i>
+                        <h3 class="mb-0 text-info" id="metric-media">0</h3>
+                        <p class="text-muted mb-0">Médias</p>
+                        <small class="text-info">SLA: 90 dias</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card border-success h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <h3 class="mb-0 text-success" id="metric-baixa">0</h3>
+                        <p class="text-muted mb-0">Baixas</p>
+                        <small class="text-success">SLA: 180 dias</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métricas de SLA e Conformidade -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clock me-2"></i>
+                            SLA de Correção
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>No Prazo</span>
+                                <span class="text-success" id="sla-no-prazo">0%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 0%" id="sla-no-prazo-bar"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Próximo do Vencimento</span>
+                                <span class="text-warning" id="sla-proximo">0%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: 0%" id="sla-proximo-bar"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Vencido</span>
+                                <span class="text-danger" id="sla-vencido">0%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-danger" role="progressbar" style="width: 0%" id="sla-vencido-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>
+                            Distribuição por Status
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Cards de Status com CSS Inline -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <!-- Aberta -->
+                            <div style="padding: 15px; border-radius: 8px; background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%); border: 1px solid #ffcccc; border-left: 4px solid #dc3545;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <i class="fas fa-exclamation-circle" style="font-size: 2rem; color: #dc3545;"></i>
+                                    <div style="flex-grow: 1;">
+                                        <div style="font-size: 0.75rem; font-weight: 600; color: #000000; text-transform: uppercase;">ABERTA</div>
+                                        <div style="font-size: 1.75rem; font-weight: 700; color: #dc3545;" id="status-aberta-count">0</div>
+                                        <div style="font-size: 0.875rem; font-weight: 600; color: #dc3545;" id="status-aberta-percent">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Em Correção -->
+                            <div style="padding: 15px; border-radius: 8px; background: linear-gradient(135deg, #fffbf0 0%, #fff3cd 100%); border: 1px solid #ffe69c; border-left: 4px solid #ffc107;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <i class="fas fa-tools" style="font-size: 2rem; color: #ffc107;"></i>
+                                    <div style="flex-grow: 1;">
+                                        <div style="font-size: 0.75rem; font-weight: 600; color: #000000; text-transform: uppercase;">EM CORREÇÃO</div>
+                                        <div style="font-size: 1.75rem; font-weight: 700; color: #ff8c00;" id="status-correcao-count">0</div>
+                                        <div style="font-size: 0.875rem; font-weight: 600; color: #ff8c00;" id="status-correcao-percent">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Validada -->
+                            <div style="padding: 15px; border-radius: 8px; background: linear-gradient(135deg, #f0f9ff 0%, #cfe2ff 100%); border: 1px solid #b6d4fe; border-left: 4px solid #0dcaf0;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <i class="fas fa-check-circle" style="font-size: 2rem; color: #0dcaf0;"></i>
+                                    <div style="flex-grow: 1;">
+                                        <div style="font-size: 0.75rem; font-weight: 600; color: #000000; text-transform: uppercase;">VALIDADA</div>
+                                        <div style="font-size: 1.75rem; font-weight: 700; color: #0dcaf0;" id="status-validada-count">0</div>
+                                        <div style="font-size: 0.875rem; font-weight: 600; color: #0dcaf0;" id="status-validada-percent">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Fechada -->
+                            <div style="padding: 15px; border-radius: 8px; background: linear-gradient(135deg, #f0fff4 0%, #d1f2e0 100%); border: 1px solid #badbcc; border-left: 4px solid #198754;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <i class="fas fa-check-double" style="font-size: 2rem; color: #198754;"></i>
+                                    <div style="flex-grow: 1;">
+                                        <div style="font-size: 0.75rem; font-weight: 600; color: #000000; text-transform: uppercase;">FECHADA</div>
+                                        <div style="font-size: 1.75rem; font-weight: 700; color: #198754;" id="status-fechada-count">0</div>
+                                        <div style="font-size: 0.875rem; font-weight: 600; color: #198754;" id="status-fechada-percent">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Conformidade
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>
+                                    <i class="fas fa-gavel me-2"></i>LGPD
+                                </span>
+                                <span class="badge bg-success" id="conformidade-lgpd">95%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 95%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>
+                                    <i class="fas fa-certificate me-2"></i>ISO 27001
+                                </span>
+                                <span class="badge bg-success" id="conformidade-iso">92%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>
+                                    <i class="fas fa-flag-checkered me-2"></i>GSI
+                                </span>
+                                <span class="badge bg-success" id="conformidade-gsi">98%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 98%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros Avançados -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter me-2"></i>
+                    Filtros Avançados
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Criticidade</label>
+                        <select class="form-select" id="filter-criticidade">
+                            <option value="">Todas</option>
+                            <option value="critica">Crítica</option>
+                            <option value="alta">Alta</option>
+                            <option value="media">Média</option>
+                            <option value="baixa">Baixa</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="filter-status">
+                            <option value="">Todos</option>
+                            <option value="aberta">Aberta</option>
+                            <option value="em_correcao">Em Correção</option>
+                            <option value="validada">Validada</option>
+                            <option value="fechada">Fechada</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">SLA</label>
+                        <select class="form-select" id="filter-sla">
+                            <option value="">Todos</option>
+                            <option value="vencido">Vencido</option>
+                            <option value="proximo">Próximo do Vencimento</option>
+                            <option value="no_prazo">No Prazo</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Sistema/Serviço</label>
+                        <select class="form-select" id="filter-sistema">
+                            <option value="">Todos</option>
+                            <!-- Será preenchido dinamicamente -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" class="form-control" id="filter-busca" placeholder="Buscar por título, CVE, CWE...">
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Servidor</label>
+                        <input type="text" class="form-control" id="filter-servidor" placeholder="Nome do servidor...">
+                    </div>
+                    
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">IP</label>
+                        <input type="text" class="form-control" id="filter-ip" placeholder="192.168.1.1">
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Responsável</label>
+                        <select class="form-select" id="filter-responsavel">
+                            <option value="">Todos</option>
+                            <!-- Será preenchido dinamicamente -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" id="btn-aplicar-filtros">
+                                <i class="fas fa-search me-2"></i>Aplicar Filtros
+                            </button>
+                            <button class="btn btn-outline-secondary" id="btn-limpar-filtros">
+                                <i class="fas fa-times me-2"></i>Limpar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ações Rápidas -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-success" id="btn-criar-workflow">
+                        <i class="fas fa-rocket me-2"></i>Criar Workflow de Correção
+                    </button>
+                    <button class="btn btn-info" id="btn-gerar-relatorio">
+                        <i class="fas fa-file-pdf me-2"></i>Gerar Relatório Executivo
+                    </button>
+                    <button class="btn btn-warning" id="btn-notificar">
+                        <i class="fas fa-envelope me-2"></i>Notificar Responsáveis
+                    </button>
+                    <button class="btn btn-secondary" id="btn-exportar">
+                        <i class="fas fa-download me-2"></i>Exportar Excel
+                    </button>
+                    <button class="btn btn-primary" id="btn-sincronizar">
+                        <i class="fas fa-sync me-2"></i>Sincronizar DefectDojo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs de Visualização: Kanban e Lista -->
+        <ul class="nav nav-tabs mb-3" id="viewTabs" role="tablist">
+            <li class="nav-item" role="presentation" style="display:none;"><!-- OCULTO TEMPORARIAMENTE PARA APRESENTAÇÃO -->
+                <button class="nav-link active" id="kanban-tab" data-bs-toggle="tab" data-bs-target="#kanban-view" type="button">
+                    <i class="fas fa-columns me-2"></i>Kanban
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="lista-tab" data-bs-toggle="tab" data-bs-target="#lista-view" type="button">
+                    <i class="fas fa-list me-2"></i>Lista
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="viewTabsContent">
+            <!-- Tab: Kanban (OCULTO TEMPORARIAMENTE) -->
+            <div class="tab-pane fade" id="kanban-view" role="tabpanel" style="display:none;">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <!-- Board Kanban -->
+                        <div class="kanban-board">
+                            <div class="row g-3">
+                                <!-- <!-- Coluna Triagem -->
+                                <div class="col-md-3">
+                                    <div class="kanban-column">
+                                        <div class="kanban-column-header bg-primary bg-opacity-10 border-primary" style="padding: 12px; border-radius: 8px 8px 0 0; border-left: 4px solid;">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0">
+                                                    <i class="fas fa-search me-2"></i>
+                                                    Triagem
+                                                </h6>
+                                                <span class="badge bg-primary" id="count-triagem">0</span>
+                                            </div>
+                                        </div>
+                                        <div class="kanban-column-body" id="kanban-triagem" data-status="triagem" style="min-height: 400px; padding: 12px; background: #f8f9fa; border-radius: 0 0 8px 8px;">
+                                            <!-- Cards serão inseridos aqui via JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Coluna: Em Correção -->
+                                <div class="col-md-3">
+                                    <div class="kanban-column">
+                                        <div class="kanban-column-header bg-warning bg-opacity-10 border-warning" style="padding: 12px; border-radius: 8px 8px 0 0; border-left: 4px solid;">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0">
+                                                    <i class="fas fa-tools me-2"></i>
+                                                    Em Correção
+                                                </h6>
+                                                <span class="badge bg-warning" id="count-correcao">0</span>
+                                            </div>
+                                        </div>
+                                        <div class="kanban-column-body" id="kanban-correcao" data-status="correcao" style="min-height: 400px; padding: 12px; background: #f8f9fa; border-radius: 0 0 8px 8px;">
+                                            <!-- Cards serão inseridos aqui via JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Coluna: Em Validação -->
+                                <div class="col-md-3">
+                                    <div class="kanban-column">
+                                        <div class="kanban-column-header bg-info bg-opacity-10 border-info" style="padding: 12px; border-radius: 8px 8px 0 0; border-left: 4px solid;">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0">
+                                                    <i class="fas fa-check-circle me-2"></i>
+                                                    Em Validação
+                                                </h6>
+                                                <span class="badge bg-info" id="count-validacao">0</span>
+                                            </div>
+                                        </div>
+                                        <div class="kanban-column-body" id="kanban-validacao" data-status="validacao" style="min-height: 400px; padding: 12px; background: #f8f9fa; border-radius: 0 0 8px 8px;">
+                                            <!-- Cards serão inseridos aqui via JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Coluna Concluído -->
+                                <div class="col-md-3">
+                                    <div class="kanban-column">
+                                        <div class="kanban-column-header bg-success bg-opacity-10 border-success" style="padding: 12px; border-radius: 8px 8px 0 0; border-left: 4px solid;">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0">
+                                                    <i class="fas fa-flag-checkered me-2"></i>
+                                                    Concluído
+                                                </h6>
+                                                <span class="badge bg-success" id="count-concluido">0</span>
+                                            </div>
+                                        </div>
+                                        <div class="kanban-column-body" id="kanban-concluido" data-status="concluido" style="min-height: 400px; padding: 12px; background: #f8f9fa; border-radius: 0 0 8px 8px;">
+                                            <!-- Cards serão inseridos aqui via JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Lista (ATIVA POR PADRÃO) -->
+            <div class="tab-pane fade show active" id="lista-view" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-project-diagram me-2"></i>
+                            Workflows em Processo de Correção (<span id="total-vulnerabilidades">0</span>)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="table-vulnerabilidades">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="select-all">
+                                </th>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Criticidade</th>
+                                <th>CVSS</th>
+                                <th>Sistema</th>
+                                <th>Status</th>
+                                <th>SLA</th>
+                                <th>Responsável</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-vulnerabilidades">
+                            <tr>
+                                <td colspan="10" class="text-center text-muted">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>
+                                    Carregando vulnerabilidades...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                <nav aria-label="Paginação">
+                    <ul class="pagination justify-content-center" id="pagination">
+                        <!-- Será preenchido dinamicamente -->
+                    </ul>
+                </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Detalhes da Vulnerabilidade -->
+<div class="modal fade" id="modal-detalhes" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-bug me-2"></i>
+                    Detalhes da Vulnerabilidade
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modal-detalhes-body">
+                <!-- Será preenchido dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-success" id="btn-criar-workflow-modal">
+                    <i class="fas fa-rocket me-2"></i>Criar Workflow
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Ajuda -->
+<div class="modal fade" id="modalAjuda" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Como Usar a Gestão de Vulnerabilidades
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Tabs de Ajuda -->
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#ajuda-visao-geral">
+                            <i class="fas fa-home me-1"></i>Visão Geral
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#ajuda-dashboard">
+                            <i class="fas fa-chart-line me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#ajuda-tabela">
+                            <i class="fas fa-table me-1"></i>Tabela
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#ajuda-acoes">
+                            <i class="fas fa-cog me-1"></i>Ações
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#ajuda-dependencias">
+                            <i class="fas fa-link me-1"></i>Dependências
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#ajuda-faq">
+                            <i class="fas fa-question me-1"></i>FAQ
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Conteúdo das Tabs -->
+                <div class="tab-content">
+                    <!-- Visão Geral -->
+                    <div class="tab-pane fade show active" id="ajuda-visao-geral">
+                        <h5><i class="fas fa-info-circle text-primary me-2"></i>O que é esta aba?</h5>
+                        <p>A <strong>Gestão de Vulnerabilidades</strong> é o centro de controle para visualizar, analisar e gerenciar todas as vulnerabilidades identificadas pelo DefectDojo.</p>
+                        
+                        <h5 class="mt-4"><i class="fas fa-bullseye text-primary me-2"></i>Objetivo</h5>
+                        <p>Fornecer uma visão consolidada de todas as vulnerabilidades, permitindo:</p>
+                        <ul>
+                            <li>Visualizar métricas agregadas (críticas, altas, médias, baixas)</li>
+                            <li>Filtrar e buscar vulnerabilidades específicas</li>
+                            <li>Ver detalhes completos de cada vulnerabilidade</li>
+                            <li>Criar workflows de correção</li>
+                            <li>Sincronizar dados com o DefectDojo</li>
+                        </ul>
+                        
+                        <h5 class="mt-4"><i class="fas fa-route text-primary me-2"></i>Como funciona?</h5>
+                        <ol>
+                            <li><strong>Scans são executados</strong> (OpenVAS, ZAP, Trivy, etc)</li>
+                            <li><strong>Relatórios são importados</strong> no DefectDojo</li>
+                            <li><strong>DefectDojo processa</strong> e classifica as vulnerabilidades</li>
+                            <li><strong>Central de Segurança busca</strong> automaticamente do DefectDojo</li>
+                            <li><strong>Você visualiza</strong> nesta aba e pode criar workflows</li>
+                        </ol>
+                        
+                        <div class="alert alert-warning mt-4">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Importante:</strong> Esta aba requer que o DefectDojo esteja configurado e acessível.
+                        </div>
+                    </div>
+                    
+                    <!-- Dashboard -->
+                    <div class="tab-pane fade" id="ajuda-dashboard">
+                        <h5><i class="fas fa-chart-line text-primary me-2"></i>Dashboard de Métricas</h5>
+                        <p>O dashboard mostra estatísticas em tempo real das vulnerabilidades:</p>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-exclamation-circle text-danger me-2"></i>Críticas</h6>
+                                <p>Vulnerabilidades de severidade <strong>Critical</strong>. Requerem ação imediata.</p>
+                                <p class="small text-muted">SLA: 7 dias para correção</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-exclamation-triangle text-warning me-2"></i>Altas</h6>
+                                <p>Vulnerabilidades de severidade <strong>High</strong>. Prioridade alta.</p>
+                                <p class="small text-muted">SLA: 30 dias para correção</p>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <h6><i class="fas fa-info-circle text-info me-2"></i>Médias</h6>
+                                <p>Vulnerabilidades de severidade <strong>Medium</strong>. Prioridade média.</p>
+                                <p class="small text-muted">SLA: 90 dias para correção</p>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <h6><i class="fas fa-check-circle text-success me-2"></i>Baixas</h6>
+                                <p>Vulnerabilidades de severidade <strong>Low</strong>. Prioridade baixa.</p>
+                                <p class="small text-muted">SLA: 180 dias para correção</p>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info mt-4">
+                            <i class="fas fa-sync-alt me-2"></i>
+                            <strong>Atualização:</strong> As métricas são atualizadas automaticamente ao carregar a página e após sincronizar com o DefectDojo.
+                        </div>
+                    </div>
+                    
+                    <!-- Tabela -->
+                    <div class="tab-pane fade" id="ajuda-tabela">
+                        <h5><i class="fas fa-table text-primary me-2"></i>Tabela de Vulnerabilidades</h5>
+                        <p>A tabela lista todas as vulnerabilidades com informações detalhadas:</p>
+                        
+                        <table class="table table-sm table-bordered mt-3">
+                            <thead>
+                                <tr>
+                                    <th>Coluna</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>ID</strong></td>
+                                    <td>Identificador único da vulnerabilidade no DefectDojo</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Título</strong></td>
+                                    <td>Nome descritivo da vulnerabilidade</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Severidade</strong></td>
+                                    <td>Nível de criticidade (Critical, High, Medium, Low, Info)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CVSS</strong></td>
+                                    <td>Pontuação CVSS v3 (0.0 a 10.0)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CVE</strong></td>
+                                    <td>Identificador CVE, se aplicável</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Sistema</strong></td>
+                                    <td>Produto/sistema afetado</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status</strong></td>
+                                    <td>Ativa ou Inativa</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mitigada</strong></td>
+                                    <td>Se a vulnerabilidade foi mitigada</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Data</strong></td>
+                                    <td>Data de descoberta</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ações</strong></td>
+                                    <td>Botões para ver detalhes ou criar workflow</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <h6 class="mt-4"><i class="fas fa-filter text-primary me-2"></i>Filtros</h6>
+                        <p>Use os filtros acima da tabela para:</p>
+                        <ul>
+                            <li><strong>Buscar:</strong> Digite palavras-chave para buscar no título</li>
+                            <li><strong>Severidade:</strong> Filtre por nível de criticidade</li>
+                            <li><strong>Status:</strong> Filtre por ativas/inativas</li>
+                            <li><strong>Mitigadas:</strong> Filtre por mitigadas/não mitigadas</li>
+                        </ul>
+                        
+                        <h6 class="mt-4"><i class="fas fa-list-ol text-primary me-2"></i>Paginação</h6>
+                        <p>A tabela mostra 10 vulnerabilidades por página. Use os botões de paginação abaixo da tabela para navegar.</p>
+                    </div>
+                    
+                    <!-- Ações -->
+                    <div class="tab-pane fade" id="ajuda-acoes">
+                        <h5><i class="fas fa-cog text-primary me-2"></i>Ações Disponíveis</h5>
+                        
+                        <div class="accordion" id="accordionAcoes">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#acao1">
+                                        <i class="fas fa-eye text-primary me-2"></i>Ver Detalhes
+                                    </button>
+                                </h2>
+                                <div id="acao1" class="accordion-collapse collapse show" data-bs-parent="#accordionAcoes">
+                                    <div class="accordion-body">
+                                        <p><strong>O que faz:</strong> Abre um modal com informações completas da vulnerabilidade.</p>
+                                        <p><strong>Como usar:</strong> Clique no botão <span class="badge bg-primary"><i class="fas fa-eye"></i> Detalhes</span> na linha da vulnerabilidade.</p>
+                                        <p><strong>Informações mostradas:</strong></p>
+                                        <ul>
+                                            <li>Descrição completa</li>
+                                            <li>Impacto</li>
+                                            <li>Mitigação recomendada</li>
+                                            <li>Referências</li>
+                                            <li>Passos para reprodução</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acao2">
+                                        <i class="fas fa-rocket text-success me-2"></i>Criar Workflow
+                                    </button>
+                                </h2>
+                                <div id="acao2" class="accordion-collapse collapse" data-bs-parent="#accordionAcoes">
+                                    <div class="accordion-body">
+                                        <p><strong>O que faz:</strong> Cria um workflow de correção para a vulnerabilidade.</p>
+                                        <p><strong>Como usar:</strong> Clique no botão <span class="badge bg-success"><i class="fas fa-rocket"></i> Workflow</span> na linha da vulnerabilidade.</p>
+                                        <p><strong>O que acontece:</strong></p>
+                                        <ol>
+                                            <li>Sistema cria um workflow com 9 fases governamentais</li>
+                                            <li>SLA é calculado automaticamente</li>
+                                            <li>Grupos responsáveis são atribuídos</li>
+                                            <li>Notificações são enviadas</li>
+                                        </ol>
+                                        <p class="text-muted"><small><i class="fas fa-info-circle me-1"></i>Você será redirecionado para a aba "Workflows" após criar.</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acao3">
+                                        <i class="fas fa-sync-alt text-info me-2"></i>Sincronizar DefectDojo
+                                    </button>
+                                </h2>
+                                <div id="acao3" class="accordion-collapse collapse" data-bs-parent="#accordionAcoes">
+                                    <div class="accordion-body">
+                                        <p><strong>O que faz:</strong> Busca as últimas vulnerabilidades do DefectDojo.</p>
+                                        <p><strong>Como usar:</strong> Clique no botão <span class="badge bg-info"><i class="fas fa-sync-alt"></i> Sincronizar DefectDojo</span> acima da tabela.</p>
+                                        <p><strong>Quando usar:</strong></p>
+                                        <ul>
+                                            <li>Após executar novos scans</li>
+                                            <li>Após importar relatórios no DefectDojo</li>
+                                            <li>Para atualizar dados em tempo real</li>
+                                        </ul>
+                                        <p class="text-muted"><small><i class="fas fa-clock me-1"></i>A sincronização pode levar alguns segundos dependendo da quantidade de vulnerabilidades.</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acao4">
+                                        <i class="fas fa-file-excel text-success me-2"></i>Exportar Excel
+                                    </button>
+                                </h2>
+                                <div id="acao4" class="accordion-collapse collapse" data-bs-parent="#accordionAcoes">
+                                    <div class="accordion-body">
+                                        <p><strong>O que faz:</strong> Exporta a lista de vulnerabilidades para arquivo Excel (.xlsx).</p>
+                                        <p><strong>Como usar:</strong> Clique no botão <span class="badge bg-success"><i class="fas fa-file-excel"></i> Exportar Excel</span> acima da tabela.</p>
+                                        <p><strong>Conteúdo do arquivo:</strong></p>
+                                        <ul>
+                                            <li>Todas as colunas da tabela</li>
+                                            <li>Filtros aplicados são respeitados</li>
+                                            <li>Formatação e cores por severidade</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dependências -->
+                    <div class="tab-pane fade" id="ajuda-dependencias">
+                        <h5><i class="fas fa-link text-primary me-2"></i>Dependências e Integrações</h5>
+                        
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Atenção:</strong> Esta aba depende de outras configurações e processos do sistema.
+                        </div>
+                        
+                        <h6 class="mt-4"><i class="fas fa-check-circle text-success me-2"></i>Pré-requisitos</h6>
+                        <ol>
+                            <li>
+                                <strong>DefectDojo Configurado</strong>
+                                <ul>
+                                    <li>URL: Configurada no <code>.env</code> (<code>DEFECTDOJO_URL</code>)</li>
+                                    <li>Token: Configurado no <code>.env</code> (<code>DEFECTDOJO_API_TOKEN</code>)</li>
+                                    <li>Acesso: DefectDojo deve estar acessível via rede</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Scans Executados</strong>
+                                <ul>
+                                    <li>OpenVAS, ZAP, Trivy, ou outras ferramentas</li>
+                                    <li>Relatórios gerados em formatos suportados</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Relatórios Importados</strong>
+                                <ul>
+                                    <li>Relatórios importados no DefectDojo</li>
+                                    <li>Vulnerabilidades processadas e classificadas</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        
+                        <h6 class="mt-4"><i class="fas fa-cogs text-primary me-2"></i>Onde Configurar</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Componente</th>
+                                        <th>Onde Configurar</th>
+                                        <th>Aba do Sistema</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>DefectDojo</td>
+                                        <td>Arquivo <code>.env</code></td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>OpenVAS</td>
+                                        <td>Aba "Ferramentas de Scan"</td>
+                                        <td><a href="/ferramentas">Ferramentas</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>OWASP ZAP</td>
+                                        <td>Aba "Ferramentas de Scan"</td>
+                                        <td><a href="/ferramentas">Ferramentas</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Trivy</td>
+                                        <td>Aba "Ferramentas de Scan"</td>
+                                        <td><a href="/ferramentas">Ferramentas</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Workflows</td>
+                                        <td>Aba "Workflows"</td>
+                                        <td><a href="/workflows">Workflows</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ -->
+                    <div class="tab-pane fade" id="ajuda-faq">
+                        <h5><i class="fas fa-question text-primary me-2"></i>Perguntas Frequentes</h5>
+                        
+                        <div class="accordion" id="accordionFAQ">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                        Por que não vejo nenhuma vulnerabilidade?
+                                    </button>
+                                </h2>
+                                <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+                                    <div class="accordion-body">
+                                        <p><strong>Possíveis causas:</strong></p>
+                                        <ol>
+                                            <li>DefectDojo não está configurado ou inacessível</li>
+                                            <li>Nenhum scan foi executado ainda</li>
+                                            <li>Relatórios não foram importados no DefectDojo</li>
+                                            <li>Todas as vulnerabilidades foram marcadas como inativas</li>
+                                        </ol>
+                                        <p><strong>Solução:</strong></p>
+                                        <ul>
+                                            <li>Verifique a configuração do DefectDojo no <code>.env</code></li>
+                                            <li>Execute scans nas ferramentas (OpenVAS, ZAP, etc)</li>
+                                            <li>Importe os relatórios no DefectDojo</li>
+                                            <li>Clique em "Sincronizar DefectDojo"</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                        Como criar um workflow de correção?
+                                    </button>
+                                </h2>
+                                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                    <div class="accordion-body">
+                                        <p><strong>Passos:</strong></p>
+                                        <ol>
+                                            <li>Localize a vulnerabilidade na tabela</li>
+                                            <li>Clique no botão <span class="badge bg-success"><i class="fas fa-rocket"></i> Workflow</span></li>
+                                            <li>Sistema criará automaticamente um workflow com 9 fases</li>
+                                            <li>Você será redirecionado para a aba "Workflows"</li>
+                                            <li>Gerencie o workflow até a conclusão</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                        O que significa CVSS?
+                                    </button>
+                                </h2>
+                                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                    <div class="accordion-body">
+                                        <p><strong>CVSS</strong> (Common Vulnerability Scoring System) é um padrão para avaliar a severidade de vulnerabilidades.</p>
+                                        <p><strong>Escala:</strong></p>
+                                        <ul>
+                                            <li><strong>0.0:</strong> Nenhum risco</li>
+                                            <li><strong>0.1 - 3.9:</strong> Baixo</li>
+                                            <li><strong>4.0 - 6.9:</strong> Médio</li>
+                                            <li><strong>7.0 - 8.9:</strong> Alto</li>
+                                            <li><strong>9.0 - 10.0:</strong> Crítico</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                        Com que frequência devo sincronizar?
+                                    </button>
+                                </h2>
+                                <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                    <div class="accordion-body">
+                                        <p><strong>Recomendações:</strong></p>
+                                        <ul>
+                                            <li><strong>Após scans:</strong> Sempre sincronize após executar novos scans</li>
+                                            <li><strong>Diariamente:</strong> Para ambientes críticos</li>
+                                            <li><strong>Semanalmente:</strong> Para ambientes normais</li>
+                                            <li><strong>Sob demanda:</strong> Quando precisar de dados atualizados</li>
+                                        </ul>
+                                        <p class="text-muted"><small><i class="fas fa-info-circle me-1"></i>A sincronização é automática ao carregar a página.</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                        Posso editar vulnerabilidades aqui?
+                                    </button>
+                                </h2>
+                                <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                    <div class="accordion-body">
+                                        <p><strong>Não.</strong> Esta aba é apenas para <strong>visualização</strong>.</p>
+                                        <p><strong>Para editar vulnerabilidades:</strong></p>
+                                        <ol>
+                                            <li>Acesse o DefectDojo diretamente</li>
+                                            <li>Faça as alterações necessárias</li>
+                                            <li>Volte aqui e clique em "Sincronizar DefectDojo"</li>
+                                        </ol>
+                                        <p class="text-muted"><small><i class="fas fa-link me-1"></i>O DefectDojo é a fonte única de verdade para vulnerabilidades.</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                        Onde vejo o progresso da correção?
+                                    </button>
+                                </h2>
+                                <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                    <div class="accordion-body">
+                                        <p><strong>Na aba "Workflows":</strong></p>
+                                        <ol>
+                                            <li>Acesse a aba <a href="/workflows">Workflows</a></li>
+                                            <li>Localize o workflow da vulnerabilidade</li>
+                                            <li>Veja o progresso nas 9 fases</li>
+                                            <li>Acompanhe SLA e prazos</li>
+                                            <li>Veja histórico de ações</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS do Gráfico de Status (Melhorado) -->
+<style>
+.status-chart-modern {
+    padding: 5px 0;
+}
+
+.status-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.status-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.status-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    transition: width 0.3s ease;
+}
+
+.status-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.status-card:hover::before {
+    width: 6px;
+}
+
+/* Variantes de cor */
+.status-card-danger {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+    border: 1px solid #ffcccc;
+}
+
+.status-card-danger::before {
+    background-color: #dc3545;
+}
+
+.status-card-danger .status-card-icon {
+    color: #dc3545;
+}
+
+.status-card-warning {
+    background: linear-gradient(135deg, #fffbf0 0%, #fff3cd 100%);
+    border: 1px solid #ffe69c;
+}
+
+.status-card-warning::before {
+    background-color: #ffc107;
+}
+
+.status-card-warning .status-card-icon {
+    color: #ffc107;
+}
+
+.status-card-info {
+    background: linear-gradient(135deg, #f0f9ff 0%, #cfe2ff 100%);
+    border: 1px solid #b6d4fe;
+}
+
+.status-card-info::before {
+    background-color: #0dcaf0;
+}
+
+.status-card-info .status-card-icon {
+    color: #0dcaf0;
+}
+
+.status-card-success {
+    background: linear-gradient(135deg, #f0fff4 0%, #d1f2e0 100%);
+    border: 1px solid #badbcc;
+}
+
+.status-card-success::before {
+    background-color: #198754;
+}
+
+.status-card-success .status-card-icon {
+    color: #198754;
+}
+
+/* Ícone */
+.status-card-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+    opacity: 0.8;
+}
+
+/* Conteúdo */
+.status-card-content {
+    flex-grow: 1;
+}
+
+.status-card-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.status-card-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #000000;  /* Preto puro para melhor contraste */
+    line-height: 1;
+    margin-bottom: 4px;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5);  /* Sombra sutil para destacar */
+}
+
+.status-card-percent {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #495057;  /* Cinza mais escuro para melhor contraste */
+}
+
+/* Animação de entrada */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.status-card {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+.status-card:nth-child(1) { animation-delay: 0.05s; }
+.status-card:nth-child(2) { animation-delay: 0.1s; }
+.status-card:nth-child(3) { animation-delay: 0.15s; }
+.status-card:nth-child(4) { animation-delay: 0.2s; }
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .status-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<!-- Scripts -->
+<script src="/js/gestao-vulnerabilidades.js"></script>
+
+<%- include("partials/footer") %>
+

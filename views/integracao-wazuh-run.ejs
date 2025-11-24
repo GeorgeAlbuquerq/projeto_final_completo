@@ -1,0 +1,98 @@
+<%- include(\"../partials/header\"); %>
+
+<div class=\"container mt-4\">
+    <h1 class=\"mb-4\"><i class=\"fas fa-shield-alt\"></i> Buscar Vulnerabilidades Wazuh</h1>
+
+    <%- include(\"../partials/messages\"); %>
+
+    <form action=\"/integracoes/wazuh/run\" method=\"POST\">
+        <div class=\"card mb-4\">
+            <div class=\"card-header\">Parâmetros da Busca Wazuh</div>
+            <div class=\"card-body\">
+                <div class=\"mb-3\">
+                    <label for=\"agentId\" class=\"form-label\">ID do Agente (Opcional)</label>
+                    <input type=\"text\" class=\"form-control\" id=\"agentId\" name=\"agentId\" placeholder=\"001\">
+                    <div class=\"form-text\">ID do agente específico para buscar vulnerabilidades. Deixe em branco ou use \"all\" para buscar em todos os agentes (pode ser lento e depende da configuração da API Wazuh). O padrão do script é \"all\".</div>
+                </div>
+                <!-- Adicionar aqui campos para listar agentes se a funcionalidade for implementada -->
+                <% if (agents && agents.length > 0) { %>
+                    <div class=\"mb-3\">
+                        <label for=\"agent_select\" class=\"form-label\">Ou Selecione um Agente Existente:</label>
+                        <select class=\"form-select\" id=\"agent_select\" name=\"agent_select\">
+                            <option value=\"\">-- Selecione --</option>
+                            <% agents.forEach(function(agent) { %>
+                                <option value=\"<%= agent.id %>\"><%= agent.name %> (<%= agent.id %>)</option>
+                            <% }); %>
+                        </select>
+                        <div class=\"form-text\">Selecionar um agente aqui sobrescreverá o ID digitado acima.</div>
+                    </div>
+                    <script>
+                        document.getElementById(\"agent_select\").addEventListener(\"change\", function() {
+                            if (this.value) {
+                                document.getElementById(\"agentId\").value = this.value;
+                            }
+                        });
+                    </script>
+                <% } %>
+                <!-- Adicionar filtros adicionais se necessário (ex: severidade, status) -->
+                <!-- 
+                <div class=\"mb-3\">
+                    <label for=\"severity\" class=\"form-label\">Severidade Mínima (Opcional)</label>
+                    <select class=\"form-select\" id=\"severity\" name=\"severity\">
+                        <option value=\"\">Todas</option>
+                        <option value=\"Low\">Low</option>
+                        <option value=\"Medium\">Medium</option>
+                        <option value=\"High\">High</option>
+                        <option value=\"Critical\">Critical</option>
+                    </select>
+                </div>
+                -->
+            </div>
+        </div>
+
+        <div class=\"card mb-4\">
+            <div class=\"card-header\">Opções de Importação DefectDojo (CSV Genérico)</div>
+            <div class=\"card-body\">
+                <div class=\"mb-3\">
+                    <label for=\"engagementId\" class=\"form-label\">Engajamento <span class=\"text-danger\">*</span></label>
+                    <select class=\"form-select\" id=\"engagementId\" name=\"engagementId\" required>
+                        <option value=\"\" disabled selected>Selecione um Engajamento...</option>
+                        <% engagements.forEach(function(engagement) { %>
+                            <option value=\"<%= engagement.id %>\"><%= engagement.product_name %> - <%= engagement.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class=\"row\">
+                    <div class=\"col-md-6 mb-3\">
+                        <label for=\"scanDate\" class=\"form-label\">Data do Scan (Opcional)</label>
+                        <input type=\"date\" class=\"form-control\" id=\"scanDate\" name=\"scanDate\" value=\"<%= new Date().toISOString().split(\"T\")[0] %>\">
+                    </div>
+                    <div class=\"col-md-6 mb-3\">
+                        <label for=\"tags\" class=\"form-label\">Tags (Opcional, separado por vírgula)</label>
+                        <input type=\"text\" class=\"form-control\" id=\"tags\" name=\"tags\" placeholder=\"wazuh, automated, endpoint\">
+                    </div>
+                </div>
+                <div class=\"form-check form-check-inline\">
+                    <input class=\"form-check-input\" type=\"checkbox\" id=\"active\" name=\"active\" checked>
+                    <label class=\"form-check-label\" for=\"active\">Ativo</label>
+                </div>
+                <div class=\"form-check form-check-inline\">
+                    <input class=\"form-check-input\" type=\"checkbox\" id=\"verified\" name=\"verified\" checked>
+                    <label class=\"form-check-label\" for=\"verified\">Verificado</label>
+                </div>
+                <div class=\"mt-3 alert alert-info\">
+                    <i class=\"fas fa-info-circle\"></i> A importação Wazuh utiliza o parser \"Generic Findings Import\" do DefectDojo, que espera um formato CSV específico.
+                </div>
+            </div>
+        </div>
+
+        <div class=\"d-flex justify-content-between\">
+            <a href=\"/integracoes\" class=\"btn btn-secondary\"><i class=\"fas fa-arrow-left\"></i> Voltar</a>
+            <button type=\"submit\" class=\"btn btn-primary\"><i class=\"fas fa-search\"></i> Buscar e Importar</button>
+        </div>
+    </form>
+
+</div>
+
+<%- include(\"../partials/footer\"); %>
+

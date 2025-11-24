@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/fontawesome/css/all.min.css">
+    <!-- Tema Positivo S+ -->
+    <link rel="stylesheet" href="/css/positivo-theme.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/dark-theme.css">
+    <script src="/js/theme-toggle.js" defer></script>
+    
+    <style>
+        /* Tela de Login Centralizada */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        
+        .login-page {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        /* Imagem de fundo ocupando tela toda */
+        .login-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .login-background-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+        
+        .login-background-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(139, 195, 74, 0.85) 0%, rgba(124, 179, 66, 0.75) 100%);
+        }
+        
+        /* Container do formulário centralizado */
+        .login-form-container {
+            position: relative;
+            z-index: 10;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 3rem;
+            max-width: 450px;
+            width: 100%;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Rodapé simples */
+        .login-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            text-align: center;
+        }
+        
+        .login-footer-text {
+            color: white;
+            font-size: 0.95rem;
+            margin: 0;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .login-footer-text i {
+            margin-right: 0.5rem;
+            color: #ffd700;
+        }
+        
+        /* Animação */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsividade */
+        @media (max-width: 576px) {
+            .login-form-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+            
+            .login-footer {
+                padding: 0.75rem 1rem;
+            }
+            
+            .login-footer-text {
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* Ajustes do formulário */
+        .form-label {
+            font-weight: 600;
+            color: var(--positivo-text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-group-text {
+            background: #8BC34A;
+            color: white;
+            border: none;
+        }
+        
+        .form-control {
+            border: 2px solid #e0e0e0;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus {
+            border-color: #8BC34A;
+            box-shadow: 0 0 0 0.2rem rgba(139, 195, 74, 0.25);
+        }
+        
+        .btn-primary {
+            background: #8BC34A;
+            border: none;
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #7CB342;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 195, 74, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page">
+        <!-- Imagem de fundo ocupando tela toda -->
+        <div class="login-background">
+            <img src="/images/cybersecurity-hero.webp" alt="Cybersecurity Positivo S+" class="login-background-image">
+            <div class="login-background-overlay"></div>
+        </div>
+        
+        <!-- Formulário centralizado -->
+        <div class="login-form-container">
+            <div class="text-center mb-4">
+                <img src="/images/positivo_s_logo_v4.svg" alt="Positivo S+ Cybersecurity" style="max-width: 160px; margin-bottom: 1.5rem;">
+                <h2 style="color: #8BC34A; font-weight: 700; margin-bottom: 0.5rem;">Central de Segurança</h2>
+                <p style="color: var(--positivo-text-secondary); font-size: 0.95rem;">Entre com suas credenciais para acessar o sistema</p>
+            </div>
+
+            <% if (error && error.length > 0) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i><%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <% } %>
+
+            <% if (success && success.length > 0) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i><%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <% } %>
+            
+            <% if (typeof info !== 'undefined' && info && info.length > 0) { %>
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <i class="fas fa-info-circle me-2"></i><%= info %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <% } %>
+
+            <form action="/auth/login" method="POST">
+                <div class="form-group mb-3">
+                    <label for="username" class="form-label">Usuário</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" id="username" name="username" class="form-control" placeholder="Digite seu usuário" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="password" class="form-label">Senha</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Digite sua senha" required>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3 text-start">
+                    <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                    <label class="form-check-label" for="remember">Lembrar-me</label>
+                </div>
+
+                <button class="btn btn-primary w-100 mb-3" type="submit">
+                    <i class="fas fa-sign-in-alt me-2"></i>Entrar
+                </button>
+
+                <div class="text-center mt-3">
+                    <a href="/auth/forgot-password" class="text-decoration-none" style="color: #8BC34A;">
+                        <i class="fas fa-key me-1"></i>Esqueceu a senha?
+                    </a>
+                </div>
+            </form>
+
+            <% if (typeof nodeEnv !== 'undefined' && nodeEnv !== 'production') { %>
+                <div class="mt-4 text-center" style="padding-top: 1.5rem; border-top: 1px solid #e0e0e0;">
+                    <p class="text-secondary mb-2"><small><i class="fas fa-flask me-1"></i>Credenciais de teste:</small></p>
+                    <p class="small mb-1"><strong>Admin:</strong> admin / admin</p>
+                    <p class="small mb-0"><strong>Usuário:</strong> user / user</p>
+                </div>
+            <% } %>
+
+            <% if (ldapEnabled) { %>
+                <div class="mt-3 text-center">
+                     <p class="small text-info mb-0"><i class="fas fa-network-wired me-1"></i>Autenticação LDAP habilitada</p>
+                </div>
+            <% } %>
+        </div>
+        
+        <!-- Rodapé simples -->
+        <div class="login-footer">
+            <p class="login-footer-text">
+                Garanta a segurança da sua empresa — Central de Segurança Positivo S+
+            </p>
+        </div>
+    </div>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

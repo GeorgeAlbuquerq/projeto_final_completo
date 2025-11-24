@@ -1,0 +1,159 @@
+<%- include('partials/header') %>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">Teste de Conexão com MongoDB</h1>
+                </div>
+                
+                <% if (erro) { %>
+                <div class="alert alert-danger" role="alert">
+                    <%= erro %>
+                </div>
+                <% } %>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Testar Conexão</h6>
+                            </div>
+                            <div class="card-body">
+                                <form action="/mongodb-test/testar-conexao" method="POST">
+                                    <div class="form-group mb-3">
+                                        <label for="uri">URI de Conexão</label>
+                                        <input type="text" class="form-control" id="uri" name="uri" 
+                                               value="mongodb://localhost:27017/centralSeguranca" 
+                                               placeholder="mongodb://usuario:senha@host:porta/banco">
+                                        <small class="form-text text-muted">
+                                            Exemplo: mongodb://localhost:27017/centralSeguranca
+                                        </small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Testar Conexão</button>
+                                </form>
+                                
+                                <% if (conexaoStatus) { %>
+                                <div class="mt-4">
+                                    <div class="alert alert-<%= conexaoStatus.status === 'success' ? 'success' : 'danger' %>" role="alert">
+                                        <h5><%= conexaoStatus.message %></h5>
+                                        <% if (conexaoStatus.status === 'success') { %>
+                                        <p><strong>Ping:</strong> <%= conexaoStatus.ping %></p>
+                                        <p><strong>Versão:</strong> <%= conexaoStatus.version %></p>
+                                        <% } %>
+                                        <p><strong>URI:</strong> <%= conexaoStatus.uri %></p>
+                                    </div>
+                                </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Inicializar Banco de Dados</h6>
+                            </div>
+                            <div class="card-body">
+                                <p>Esta operação irá criar as coleções necessárias e inserir dados iniciais para a Central de Segurança.</p>
+                                <form action="/mongodb-test/inicializar" method="POST">
+                                    <div class="form-group mb-3">
+                                        <label for="uri-init">URI de Conexão</label>
+                                        <input type="text" class="form-control" id="uri-init" name="uri" 
+                                               value="mongodb://localhost:27017/centralSeguranca" 
+                                               placeholder="mongodb://usuario:senha@host:porta/banco">
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">Inicializar Banco de Dados</button>
+                                </form>
+                                
+                                <div class="alert alert-warning mt-3" role="alert">
+                                    <i class="fas fa-exclamation-triangle"></i> Atenção: Esta operação irá criar novas coleções e pode sobrescrever dados existentes.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Executar Consulta</h6>
+                            </div>
+                            <div class="card-body">
+                                <form action="/mongodb-test/executar-consulta" method="POST">
+                                    <div class="form-group mb-3">
+                                        <label for="uri-query">URI de Conexão</label>
+                                        <input type="text" class="form-control" id="uri-query" name="uri" 
+                                               value="mongodb://localhost:27017/centralSeguranca" 
+                                               placeholder="mongodb://usuario:senha@host:porta/banco">
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="consulta">Consulta (JSON ou Comando MongoDB)</label>
+                                        <textarea class="form-control" id="consulta" name="consulta" rows="5" 
+                                                  placeholder='{"collection": "usuarios", "operation": "find", "query": {}, "limit": 10}'></textarea>
+                                        <small class="form-text text-muted">
+                                            Exemplos:<br>
+                                            {"collection": "usuarios", "operation": "find", "query": {}, "limit": 10}<br>
+                                            {"collection": "vulnerabilidades", "operation": "count", "query": {"severidade": "alta"}}<br>
+                                            {"collection": "configuracoes", "operation": "find", "query": {"nome": "default"}}
+                                        </small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Executar Consulta</button>
+                                </form>
+                                
+                                <% if (resultado) { %>
+                                <div class="mt-4">
+                                    <div class="alert alert-<%= resultado.status === 'success' ? 'success' : 'danger' %>" role="alert">
+                                        <h5><%= resultado.message %></h5>
+                                    </div>
+                                    <% if (resultado.data) { %>
+                                    <div class="card bg-light">
+                                        <div class="card-header">
+                                            Resultado
+                                        </div>
+                                        <div class="card-body">
+                                            <pre class="mb-0"><code><%= resultado.data %></code></pre>
+                                        </div>
+                                    </div>
+                                    <% } %>
+                                </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Script de Instalação</h6>
+                            </div>
+                            <div class="card-body">
+                                <p>Baixe o script de instalação e configuração do MongoDB para a Central de Segurança:</p>
+                                <a href="/mongodb-test/script-instalacao" class="btn btn-success">
+                                    <i class="fas fa-download"></i> Baixar Script de Instalação
+                                </a>
+                                
+                                <div class="mt-4">
+                                    <h5>Instruções:</h5>
+                                    <ol>
+                                        <li>Baixe o script de instalação</li>
+                                        <li>Torne o script executável: <code>chmod +x instalar_mongodb.sh</code></li>
+                                        <li>Execute o script como root: <code>sudo ./instalar_mongodb.sh</code></li>
+                                        <li>Siga as instruções na tela</li>
+                                    </ol>
+                                    
+                                    <div class="alert alert-info mt-3" role="alert">
+                                        <i class="fas fa-info-circle"></i> O script detectará automaticamente o sistema operacional e instalará a versão apropriada do MongoDB.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script src="/js/mongodb-test.js"></script>
+<%- include('partials/footer') %>

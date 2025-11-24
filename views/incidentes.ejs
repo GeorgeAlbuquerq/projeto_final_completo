@@ -1,0 +1,241 @@
+<%- include("partials/header") %>
+
+<!-- Cabeçalho com botão de novo incidente -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-exclamation-triangle me-2"></i>Incidentes de Segurança Cibernética</h2>
+    <a href="/incidentes/novo" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Novo Incidente
+    </a>
+</div>
+
+<!-- Estatísticas Rápidas em Cards Compactos -->
+<div class="row g-2 mb-3">
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-danger h-100">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1 small">Críticos</h6>
+                        <h3 class="mb-0 text-danger"><%= incidentes.filter(i => i.prioridade === 'critica' && i.status !== 'fechado').length %></h3>
+                    </div>
+                    <div class="text-danger" style="font-size: 2rem; opacity: 0.3;">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-warning h-100">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1 small">Alta Prioridade</h6>
+                        <h3 class="mb-0 text-warning"><%= incidentes.filter(i => i.prioridade === 'alta' && i.status !== 'fechado').length %></h3>
+                    </div>
+                    <div class="text-warning" style="font-size: 2rem; opacity: 0.3;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-info h-100">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1 small">Em Andamento</h6>
+                        <h3 class="mb-0 text-info"><%= incidentes.filter(i => i.status === 'aberto' || i.status === 'em_analise').length %></h3>
+                    </div>
+                    <div class="text-info" style="font-size: 2rem; opacity: 0.3;">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-success h-100">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1 small">Resolvidos</h6>
+                        <h3 class="mb-0 text-success"><%= incidentes.filter(i => i.status === 'resolvido' || i.status === 'fechado').length %></h3>
+                    </div>
+                    <div class="text-success" style="font-size: 2rem; opacity: 0.3;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros Compactos -->
+<div class="card mb-3">
+    <div class="card-header bg-light py-2">
+        <h6 class="mb-0"><i class="fas fa-filter me-2"></i>Filtros</h6>
+    </div>
+    <div class="card-body p-2">
+        <form method="GET" action="/incidentes" class="row g-2">
+            <div class="col-lg-4 col-md-6">
+                <label for="busca" class="form-label small mb-1">Buscar</label>
+                <input type="text" class="form-control form-control-sm" id="busca" name="busca" 
+                       placeholder="Número, título ou descrição" value="<%= filtros.busca || '' %>">
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label for="status" class="form-label small mb-1">Status</label>
+                <select class="form-select form-select-sm" id="status" name="status">
+                    <option value="">Todos</option>
+                    <option value="aberto" <%= filtros.status === 'aberto' ? 'selected' : '' %>>Aberto</option>
+                    <option value="em_analise" <%= filtros.status === 'em_analise' ? 'selected' : '' %>>Em Análise</option>
+                    <option value="contido" <%= filtros.status === 'contido' ? 'selected' : '' %>>Contido</option>
+                    <option value="resolvido" <%= filtros.status === 'resolvido' ? 'selected' : '' %>>Resolvido</option>
+                    <option value="fechado" <%= filtros.status === 'fechado' ? 'selected' : '' %>>Fechado</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label for="prioridade" class="form-label small mb-1">Prioridade</label>
+                <select class="form-select form-select-sm" id="prioridade" name="prioridade">
+                    <option value="">Todas</option>
+                    <option value="critica" <%= filtros.prioridade === 'critica' ? 'selected' : '' %>>Crítica</option>
+                    <option value="alta" <%= filtros.prioridade === 'alta' ? 'selected' : '' %>>Alta</option>
+                    <option value="media" <%= filtros.prioridade === 'media' ? 'selected' : '' %>>Média</option>
+                    <option value="baixa" <%= filtros.prioridade === 'baixa' ? 'selected' : '' %>>Baixa</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label for="etapa" class="form-label small mb-1">Etapa</label>
+                <select class="form-select form-select-sm" id="etapa" name="etapa">
+                    <option value="">Todas</option>
+                    <option value="1" <%= filtros.etapa === '1' ? 'selected' : '' %>>Etapa 1</option>
+                    <option value="2" <%= filtros.etapa === '2' ? 'selected' : '' %>>Etapa 2</option>
+                    <option value="3" <%= filtros.etapa === '3' ? 'selected' : '' %>>Etapa 3</option>
+                    <option value="4" <%= filtros.etapa === '4' ? 'selected' : '' %>>Etapa 4</option>
+                    <option value="5" <%= filtros.etapa === '5' ? 'selected' : '' %>>Etapa 5</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-12 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary btn-sm me-1 flex-grow-1">
+                    <i class="fas fa-search me-1"></i>Filtrar
+                </button>
+                <a href="/incidentes" class="btn btn-secondary btn-sm" title="Limpar filtros">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Incidentes em Tela Completa -->
+<div class="card">
+    <div class="card-header bg-light py-2">
+        <h6 class="mb-0">
+            <i class="fas fa-list me-2"></i>Lista de Incidentes 
+            <span class="badge bg-primary"><%= incidentes.length %></span>
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <% if (incidentes.length === 0) { %>
+            <div class="alert alert-info m-3 mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                Nenhum incidente encontrado. 
+                <a href="/incidentes/novo" class="alert-link">Registrar novo incidente</a>
+            </div>
+        <% } else { %>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 90px;">Número</th>
+                            <th>Título</th>
+                            <th style="width: 140px;">Data/Hora</th>
+                            <th style="width: 110px;">Status</th>
+                            <th style="width: 105px;">Prioridade</th>
+                            <th style="width: 80px;">Etapa</th>
+                            <th style="width: 140px;">Responsável</th>
+                            <th style="width: 90px;" class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% incidentes.forEach(incidente => { %>
+                            <tr>
+                                <td>
+                                    <a href="/incidentes/<%= incidente._id %>" class="text-decoration-none">
+                                        <strong><%= incidente.numeroIncidente %></strong>
+                                    </a>
+                                </td>
+                                <td><%= incidente.titulo %></td>
+                                <td class="small"><%= new Date(incidente.dataIncidente).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) %></td>
+                                <td>
+                                    <% 
+                                    let statusClass = 'secondary';
+                                    let statusText = incidente.status;
+                                    if (incidente.status === 'aberto') { statusClass = 'primary'; statusText = 'Aberto'; }
+                                    if (incidente.status === 'em_analise') { statusClass = 'info'; statusText = 'Em Análise'; }
+                                    if (incidente.status === 'contido') { statusClass = 'warning'; statusText = 'Contido'; }
+                                    if (incidente.status === 'resolvido') { statusClass = 'success'; statusText = 'Resolvido'; }
+                                    if (incidente.status === 'fechado') { statusClass = 'dark'; statusText = 'Fechado'; }
+                                    %>
+                                    <span class="badge bg-<%= statusClass %> w-100 small"><%= statusText %></span>
+                                </td>
+                                <td>
+                                    <% 
+                                    let prioridadeClass = 'secondary';
+                                    let prioridadeIcon = 'circle';
+                                    let prioridadeText = incidente.prioridade;
+                                    if (incidente.prioridade === 'critica') {
+                                        prioridadeClass = 'danger';
+                                        prioridadeIcon = 'exclamation-circle';
+                                        prioridadeText = 'Crítica';
+                                    }
+                                    if (incidente.prioridade === 'alta') {
+                                        prioridadeClass = 'warning';
+                                        prioridadeIcon = 'exclamation-triangle';
+                                        prioridadeText = 'Alta';
+                                    }
+                                    if (incidente.prioridade === 'media') {
+                                        prioridadeClass = 'info';
+                                        prioridadeIcon = 'info-circle';
+                                        prioridadeText = 'Média';
+                                    }
+                                    if (incidente.prioridade === 'baixa') {
+                                        prioridadeClass = 'secondary';
+                                        prioridadeIcon = 'circle';
+                                        prioridadeText = 'Baixa';
+                                    }
+                                    %>
+                                    <span class="badge bg-<%= prioridadeClass %> w-100 small">
+                                        <i class="fas fa-<%= prioridadeIcon %> me-1"></i><%= prioridadeText %>
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary small">E<%= incidente.estadoAtual %></span>
+                                </td>
+                                <td class="small"><%= incidente.responsavelAtual || 'Não atribuído' %></td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="/incidentes/<%= incidente._id %>" 
+                                           class="btn btn-outline-primary btn-sm" 
+                                           title="Ver Detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/incidentes/<%= incidente._id %>/editar" 
+                                           class="btn btn-outline-warning btn-sm" 
+                                           title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+

@@ -1,0 +1,197 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Wazuh - Monitoramento de Segurança</h1>
+    </div>
+
+    <% if (erro && erro.length > 0) { %>
+        <% erro.forEach(msg => { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Erro:</strong> <%= msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% }) %>
+    <% } %>
+    <% if (success && success.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Sucesso:</strong> <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <!-- Resumo do Status -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="fas fa-shield-alt me-2"></i>Status do Manager Wazuh
+                </div>
+                <div class="card-body">
+                    <% if (managerStatus) { %>
+                        <p><strong>Versão:</strong> <%= managerStatus.version %></p>
+                        <p><strong>Revisão:</strong> <%= managerStatus.revision %></p>
+                        <p><strong>Status:</strong> <span class="badge bg-<%= managerStatus.status === "running" ? "success" : "danger" %>"><%= managerStatus.status %></span></p>
+                        <p><strong>Timestamp:</strong> <%= new Date(managerStatus.timestamp).toLocaleString("pt-BR") %></p>
+                    <% } else { %>
+                        <p class="text-danger">Não foi possível obter o status do manager.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="fas fa-desktop me-2"></i>Resumo dos Agentes
+                </div>
+                <div class="card-body">
+                    <% if (agentsSummary) { %>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Total de Agentes
+                                <span class="badge bg-primary rounded-pill"><%= agentsSummary.total %></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Ativos
+                                <span class="badge bg-success rounded-pill"><%= agentsSummary.active %></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Desconectados
+                                <span class="badge bg-warning text-dark rounded-pill"><%= agentsSummary.disconnected %></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Nunca Conectados
+                                <span class="badge bg-secondary rounded-pill"><%= agentsSummary.never_connected %></span>
+                            </li>
+                             <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Pendentes
+                                <span class="badge bg-info text-dark rounded-pill"><%= agentsSummary.pending %></span>
+                            </li>
+                        </ul>
+                    <% } else { %>
+                        <p class="text-danger">Não foi possível obter o resumo dos agentes.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas Recentes -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-bell me-2"></i>Alertas Recentes (Últimos 20)
+        </div>
+        <div class="card-body">
+            <% if (alerts && alerts.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Nível</th>
+                                <th>Regra</th>
+                                <th>Agente</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% alerts.forEach(alert => { %>
+                                <tr>
+                                    <td><%= new Date(alert._source.timestamp).toLocaleString("pt-BR") %></td>
+                                    <td><span class="badge bg-<%= alert._source.rule.level >= 12 ? "danger" : (alert._source.rule.level >= 7 ? "warning text-dark" : "secondary") %>"><%= alert._source.rule.level %></span></td>
+                                    <td><%= alert._source.rule.id %></td>
+                                    <td><%= alert._source.agent.name %> (<%= alert._source.agent.id %>)</td>
+                                    <td><%= alert._source.rule.description %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                 <div class="text-end mt-2">
+<!-- EJS Comment Removed -->
+                </div>
+            <% } else { %>
+                <p class="text-muted">Nenhum alerta recente encontrado ou falha ao buscar alertas.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Tabela de Agentes (Exemplo - poderia usar DataTables com a API /api/agents) -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-list me-2"></i>Lista de Agentes
+        </div>
+        <div class="card-body">
+             <p class="text-muted">Esta é uma lista básica. Uma implementação mais robusta usaria DataTables com a API para paginação, busca e filtros.</p>
+             <div class="table-responsive">
+                 <table class="table table-sm table-striped table-hover">
+                     <thead>
+                         <tr>
+                             <th>ID</th>
+                             <th>Nome</th>
+                             <th>IP</th>
+                             <th>Status</th>
+                             <th>OS</th>
+                             <th>Versão</th>
+                             <th>Data Registro</th>
+                             <th>Última Conexão</th>
+                         </tr>
+                     </thead>
+                     <tbody id="agent-list-body">
+<!-- EJS Comment Removed -->
+                         <tr><td colspan="8" class="text-center">Carregando agentes...</td></tr>
+                     </tbody>
+                 </table>
+             </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Simples exemplo de como carregar agentes via API
+    document.addEventListener("DOMContentLoaded", function() {
+        fetch("/wazuh/api/agents?limit=10&sort=status,-dateAdd") // Exemplo: 10 agentes, ordenados por status e data
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById("agent-list-body");
+                tbody.innerHTML = ""; // Limpar linha de carregamento
+                if (data.error) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger">Erro ao carregar agentes: ${data.message}</td></tr>`;
+                } else if (data.data && data.data.items && data.data.items.length > 0) {
+                    data.data.items.forEach(agent => {
+                        const row = `
+                            <tr>
+                                <td>${agent.id}</td>
+                                <td>${agent.name}</td>
+                                <td>${agent.ip || "N/A"}</td>
+                                <td><span class="badge bg-${agent.status === "active" ? "success" : (agent.status === "disconnected" ? "warning text-dark" : "secondary")}">${agent.status}</span></td>
+                                <td>${agent.os?.name || "N/A"}</td>
+                                <td>${agent.version || "N/A"}</td>
+                                <td>${agent.dateAdd ? new Date(agent.dateAdd).toLocaleDateString("pt-BR") : "N/A"}</td>
+                                <td>${agent.lastKeepAlive ? new Date(agent.lastKeepAlive).toLocaleString("pt-BR") : "N/A"}</td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="8" class="text-center">Nenhum agente encontrado.</td></tr>`;
+                }
+            })
+            .catch(error => {
+                const tbody = document.getElementById("agent-list-body");
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger">Erro de rede ao carregar agentes: ${error.message}</td></tr>`;
+                console.error("Erro ao buscar agentes Wazuh:", error);
+            });
+    });
+</script>
+
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+

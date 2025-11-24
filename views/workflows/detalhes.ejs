@@ -1,0 +1,508 @@
+<%- include("../partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fas fa-project-diagram me-2 text-primary"></i>
+                <%= workflow.numeroWorkflow || `WF-${workflow._id.substring(0, 6).toUpperCase()}` %>
+            </h2>
+            <p class="text-muted mb-0"><%= workflow.vulnerabilidadeNome || 'Workflow de Correção' %></p>
+        </div>
+        <div>
+            <a href="/workflows" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Voltar
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Coluna Principal -->
+        <div class="col-lg-8">
+            <!-- Progresso do Workflow -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tasks me-2"></i>
+                        Progresso do Workflow
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="workflow-progress mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <% 
+                            const etapas = [
+                                { numero: '1', nome: 'Triagem (ETIR)', icone: 'search' },
+                                { numero: '2', nome: 'Correção', icone: 'tools' },
+                                { numero: '3', nome: 'Validação', icone: 'check-circle' },
+                                { numero: '4', nome: 'Concluído', icone: 'flag-checkered' }
+                            ];
+                            
+                            etapas.forEach((etapa, index) => {
+                                const isCurrent = workflow.estadoAtual === etapa.numero;
+                                const isCompleted = parseInt(workflow.estadoAtual) > parseInt(etapa.numero);
+                                let statusClass = '';
+                                let bgClass = '';
+                                
+                                if (isCompleted) {
+                                    statusClass = 'text-success';
+                                    bgClass = 'bg-success';
+                                } else if (isCurrent) {
+                                    statusClass = 'text-primary';
+                                    bgClass = 'bg-primary';
+                                } else {
+                                    statusClass = 'text-muted';
+                                    bgClass = 'bg-secondary';
+                                }
+                            %>
+                                <div class="text-center flex-fill">
+                                    <div class="mb-2">
+                                        <div class="rounded-circle <%= bgClass %> bg-opacity-10 d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="fas fa-<%= etapa.icone %> fa-2x <%= statusClass %>"></i>
+                                        </div>
+                                    </div>
+                                    <div class="small fw-semibold <%= statusClass %>"><%= etapa.nome %></div>
+                                    <% if (isCompleted) { %>
+                                        <small class="text-success"><i class="fas fa-check-circle"></i> Concluído</small>
+                                    <% } else if (isCurrent) { %>
+                                        <small class="text-primary"><i class="fas fa-spinner fa-pulse"></i> Em andamento</small>
+                                    <% } %>
+                                </div>
+                                <% if (index < etapas.length - 1) { %>
+                                    <div class="flex-shrink-0 px-2">
+                                        <i class="fas fa-arrow-right <%= isCompleted ? 'text-success' : 'text-muted' %>"></i>
+                                    </div>
+                                <% } %>
+                            <% }); %>
+                        </div>
+                    </div>
+
+                    <!-- Ações -->
+                    <div class="d-flex gap-2">
+                        <% if (workflow.estadoAtual !== '4') { %>
+                            <button class="btn btn-primary" onclick="avancarEtapa()">
+                                <i class="fas fa-arrow-right me-2"></i>
+                                Avançar Etapa
+                            </button>
+                        <% } %>
+                        <% if (workflow.status === 'ativo') { %>
+                            <button class="btn btn-warning" onclick="pausarWorkflow()">
+                                <i class="fas fa-pause me-2"></i>
+                                Pausar
+                            </button>
+                        <% } else if (workflow.status === 'pausado') { %>
+                            <button class="btn btn-success" onclick="reativarWorkflow()">
+                                <i class="fas fa-play me-2"></i>
+                                Reativar
+                            </button>
+                        <% } %>
+                        <% if (workflow.estadoAtual !== '4') { %>
+                            <button class="btn btn-danger" onclick="cancelarWorkflow()">
+                                <i class="fas fa-times me-2"></i>
+                                Cancelar
+                            </button>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações da Vulnerabilidade -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bug me-2"></i>
+                        Informações da Vulnerabilidade
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Nome</label>
+                            <p class="fw-semibold"><%= workflow.vulnerabilidadeNome || 'N/A' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Host/Sistema</label>
+                            <p class="fw-semibold">
+                                <i class="fas fa-server me-1"></i>
+                                <%= workflow.hostNome || workflow.hostId || 'N/A' %>
+                            </p>
+                        </div>
+                        <% if (workflow.severidade) { %>
+                            <div class="col-md-6">
+                                <label class="text-muted small">Severidade</label>
+                                <p>
+                                    <% 
+                                    let severidadeClass = 'secondary';
+                                    if (workflow.severidade === 'Critical') severidadeClass = 'danger';
+                                    else if (workflow.severidade === 'High') severidadeClass = 'warning';
+                                    else if (workflow.severidade === 'Medium') severidadeClass = 'info';
+                                    else if (workflow.severidade === 'Low') severidadeClass = 'success';
+                                    %>
+                                    <span class="badge bg-<%= severidadeClass %>"><%= workflow.severidade %></span>
+                                </p>
+                            </div>
+                        <% } %>
+                        <% if (workflow.descricao) { %>
+                            <div class="col-12">
+                                <label class="text-muted small">Descrição</label>
+                                <p><%= workflow.descricao %></p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline de Atividades -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Histórico de Atividades
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (workflow.historicoTransicoes && workflow.historicoTransicoes.length > 0) { %>
+                        <div class="timeline">
+                            <% workflow.historicoTransicoes.reverse().forEach((transicao, index) => { %>
+                                <div class="timeline-item mb-3 <%= index === 0 ? 'timeline-item-current' : '' %>">
+                                    <div class="timeline-marker bg-primary"></div>
+                                    <div class="timeline-content">
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <h6 class="mb-0">
+                                                <%= transicao.acao || 'Transição de estado' %>
+                                            </h6>
+                                            <small class="text-muted">
+                                                <%= new Date(transicao.data).toLocaleString('pt-BR') %>
+                                            </small>
+                                        </div>
+                                        <p class="text-muted mb-1"><%= transicao.detalhes || '' %></p>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i>
+                                            <%= transicao.usuario || 'Sistema' %>
+                                        </small>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <p class="text-muted text-center py-4">Nenhuma atividade registrada</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Informações do Workflow -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h6 class="mb-0">Informações do Workflow</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">Status</label>
+                        <p>
+                            <% 
+                            let statusClass = 'secondary';
+                            let statusTexto = workflow.status;
+                            if (workflow.status === 'ativo') {
+                                statusClass = 'success';
+                                statusTexto = 'Ativo';
+                            } else if (workflow.status === 'pausado') {
+                                statusClass = 'warning';
+                                statusTexto = 'Pausado';
+                            } else if (workflow.status === 'concluido') {
+                                statusClass = 'primary';
+                                statusTexto = 'Concluído';
+                            } else if (workflow.status === 'cancelado') {
+                                statusClass = 'danger';
+                                statusTexto = 'Cancelado';
+                            }
+                            %>
+                            <span class="badge bg-<%= statusClass %>"><%= statusTexto %></span>
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small">Prioridade</label>
+                        <p>
+                            <% 
+                            let prioridadeClass = 'secondary';
+                            let prioridadeTexto = workflow.prioridade || 'média';
+                            if (prioridadeTexto === 'critica') {
+                                prioridadeClass = 'danger';
+                                prioridadeTexto = 'Crítica';
+                            } else if (prioridadeTexto === 'alta') {
+                                prioridadeClass = 'warning';
+                                prioridadeTexto = 'Alta';
+                            } else if (prioridadeTexto === 'media') {
+                                prioridadeClass = 'info';
+                                prioridadeTexto = 'Média';
+                            } else if (prioridadeTexto === 'baixa') {
+                                prioridadeClass = 'success';
+                                prioridadeTexto = 'Baixa';
+                            }
+                            %>
+                            <span class="badge bg-<%= prioridadeClass %>"><%= prioridadeTexto %></span>
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small">Grupo Responsável</label>
+                        <p class="fw-semibold">
+                            <i class="fas fa-users me-1"></i>
+                            <%= workflow.grupoResponsavelAtual || 'Não atribuído' %>
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small">Prazo Estimado</label>
+                        <p>
+                            <% if (workflow.prazoEstimado) { %>
+                                <i class="fas fa-calendar me-1"></i>
+                                <%= new Date(workflow.prazoEstimado).toLocaleDateString('pt-BR') %>
+                            <% } else { %>
+                                <span class="text-muted">Não definido</span>
+                            <% } %>
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small">Data de Criação</label>
+                        <p>
+                            <i class="fas fa-clock me-1"></i>
+                            <%= new Date(workflow.dataCriacao).toLocaleString('pt-BR') %>
+                        </p>
+                    </div>
+
+                    <% if (workflow.dataFinalizacao) { %>
+                        <div class="mb-3">
+                            <label class="text-muted small">Data de Conclusão</label>
+                            <p>
+                                <i class="fas fa-check-circle me-1"></i>
+                                <%= new Date(workflow.dataFinalizacao).toLocaleString('pt-BR') %>
+                            </p>
+                        </div>
+                    <% } %>
+
+                    <div class="mb-0">
+                        <label class="text-muted small">Criado por</label>
+                        <p>
+                            <i class="fas fa-user me-1"></i>
+                            <%= workflow.criadoPor || 'Sistema' %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ações Rápidas -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h6 class="mb-0">Ações Rápidas</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/vulnerabilidades/<%= workflow.vulnerabilidadeId %>" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-bug me-2"></i>
+                            Ver Vulnerabilidade
+                        </a>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="adicionarComentario()">
+                            <i class="fas fa-comment me-2"></i>
+                            Adicionar Comentário
+                        </button>
+                        <button class="btn btn-outline-info btn-sm" onclick="alterarPrazo()">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            Alterar Prazo
+                        </button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="reatribuirGrupo()">
+                            <i class="fas fa-users me-2"></i>
+                            Reatribuir Grupo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS Específico -->
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 8px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -26px;
+        top: 4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 0 0 2px #0d6efd;
+    }
+
+    .timeline-item-current .timeline-marker {
+        width: 20px;
+        height: 20px;
+        left: -28px;
+        top: 2px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 0 0 2px #0d6efd, 0 0 0 4px rgba(13, 110, 253, 0.2);
+        }
+        50% {
+            box-shadow: 0 0 0 2px #0d6efd, 0 0 0 8px rgba(13, 110, 253, 0.1);
+        }
+    }
+
+    .timeline-content {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+    }
+</style>
+
+<!-- Scripts -->
+<script>
+    const workflowId = '<%= workflow._id %>';
+
+    async function avancarEtapa() {
+        if (!confirm('Deseja avançar este workflow para a próxima etapa?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/workflows/${workflowId}/avancar`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.sucesso) {
+                alert('Workflow avançado com sucesso!');
+                location.reload();
+            } else {
+                alert(data.erro || 'Erro ao avançar workflow');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao conectar com o servidor');
+        }
+    }
+
+    async function pausarWorkflow() {
+        if (!confirm('Deseja pausar este workflow?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/workflows/${workflowId}/pausar`, {
+                method: 'POST'
+            });
+
+            const data = await response.json();
+
+            if (data.sucesso) {
+                alert('Workflow pausado com sucesso!');
+                location.reload();
+            } else {
+                alert(data.erro || 'Erro ao pausar workflow');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao conectar com o servidor');
+        }
+    }
+
+    async function reativarWorkflow() {
+        if (!confirm('Deseja reativar este workflow?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/workflows/${workflowId}/reativar`, {
+                method: 'POST'
+            });
+
+            const data = await response.json();
+
+            if (data.sucesso) {
+                alert('Workflow reativado com sucesso!');
+                location.reload();
+            } else {
+                alert(data.erro || 'Erro ao reativar workflow');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao conectar com o servidor');
+        }
+    }
+
+    async function cancelarWorkflow() {
+        if (!confirm('Deseja realmente cancelar este workflow? Esta ação não pode ser desfeita.')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/workflows/${workflowId}/cancelar`, {
+                method: 'POST'
+            });
+
+            const data = await response.json();
+
+            if (data.sucesso) {
+                alert('Workflow cancelado com sucesso!');
+                location.href = '/workflows';
+            } else {
+                alert(data.erro || 'Erro ao cancelar workflow');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao conectar com o servidor');
+        }
+    }
+
+    function adicionarComentario() {
+        alert('Funcionalidade de comentários será implementada em breve');
+    }
+
+    function alterarPrazo() {
+        alert('Funcionalidade de alteração de prazo será implementada em breve');
+    }
+
+    function reatribuirGrupo() {
+        alert('Funcionalidade de reatribuição será implementada em breve');
+    }
+</script>
+
+    </div>
+</div>
+
+<%- include("../partials/footer") %>
+

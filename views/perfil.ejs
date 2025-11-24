@@ -1,0 +1,195 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="row">
+        <%- include("partials/sidebar", { activePage: "perfil" }) %>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Meu Perfil</h1>
+            </div>
+
+            <% if (locals.successPerfil && successPerfil.length > 0) { %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i><%= successPerfil %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+            <% if (locals.erroPerfil && erroPerfil.length > 0) { %>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i><%= erroPerfil %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+
+            <div class="row">
+                <!-- Coluna principal com informações do usuário -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-user me-2"></i>Informações do Usuário
+                        </div>
+                        <div class="card-body">
+                            <form action="/configuracoes/perfil/editar" method="POST">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="username" class="form-label">Nome de Usuário:</label>
+                                            <input type="text" readonly class="form-control-plaintext" id="username" value="<%= user.username %>">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="nome" class="form-label">Nome Completo:</label>
+                                            <input type="text" class="form-control" id="nome" name="nome" value="<%= user.nome %>" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="email" class="form-label">E-mail:</label>
+                                            <input type="email" class="form-control" id="email" name="email" value="<%= user.email || '' %>" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="authType" class="form-label">Tipo de Autenticação:</label>
+                                            <input type="text" readonly class="form-control-plaintext" id="authType" value="<%= user.authType === 'ldap' ? 'LDAP/AD' : 'Local' %>">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="role" class="form-label">Função:</label>
+                                            <input type="text" readonly class="form-control-plaintext text-capitalize" id="role" value="<%= user.role %>">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="ativo" class="form-label">Status:</label>
+                                            <div>
+                                                <span class="badge <%= user.ativo ? 'bg-success' : 'bg-danger' %> me-1"><%= user.ativo ? 'Ativo' : 'Inativo' %></span>
+                                                <% if (user.role === 'admin') { %>
+                                                    <span class="badge bg-primary">Admin</span>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <% if (user.authType !== 'ldap') { %>
+                                    <hr>
+                                    <h5 class="mb-3"><i class="fas fa-key me-2"></i>Alterar Senha (Opcional)</h5>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="currentPassword" class="form-label">Senha Atual:</label>
+                                                <input type="password" class="form-control" id="currentPassword" name="currentPassword" placeholder="Deixe em branco se não for alterar">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="newPassword" class="form-label">Nova Senha:</label>
+                                                <input type="password" class="form-control" id="newPassword" name="newPassword">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="confirmPassword" class="form-label">Confirmar Nova Senha:</label>
+                                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword">
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% } else { %>
+                                    <hr>
+                                    <div class="alert alert-info" role="alert">
+                                        <i class="fas fa-info-circle me-2"></i>A senha para usuários <%= user.authType === 'ldap' ? 'LDAP/AD' : 'externos' %> deve ser gerenciada no sistema de origem.
+                                    </div>
+                                <% } %>
+
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>Salvar Alterações
+                                    </button>
+                                    <a href="/dashboard" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna lateral com informações adicionais -->
+                <div class="col-lg-4">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle me-2"></i>Informações da Conta
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <small class="text-muted">Último Acesso:</small><br>
+                                <span><%= user.ultimoAcesso ? new Date(user.ultimoAcesso).toLocaleString('pt-BR') : 'Nunca' %></span>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted">Conta Criada:</small><br>
+                                <span><%= user.createdAt ? new Date(user.createdAt).toLocaleString('pt-BR') : 'N/A' %></span>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted">ID do Usuário:</small><br>
+                                <span class="font-monospace small"><%= user._id %></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <i class="fas fa-shield-alt me-2"></i>Seguranca
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <small class="text-muted">Metodo de Autenticacao:</small><br>
+                                <span class="badge <%= user.authType === 'ldap' ? 'bg-info' : 'bg-secondary' %>">
+                                    <%= user.authType === 'ldap' ? 'LDAP/Active Directory' : 'Banco Local' %>
+                                </span>
+                            </div>
+                            <% if (user.authType !== 'ldap') { %>
+                                <div class="mt-3">
+                                    <small class="text-muted">Recomendacoes de Seguranca:</small>
+                                    <ul class="small mt-1 mb-0">
+                                        <li>Use uma senha forte com pelo menos 8 caracteres</li>
+                                        <li>Inclua letras maiusculas, minusculas, numeros e simbolos</li>
+                                        <li>Altere sua senha regularmente</li>
+                                    </ul>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-mobile-alt me-2"></i>Autenticacao de Dois Fatores (MFA)
+                        </div>
+                        <div class="card-body">
+                            <% if (user.mfaEnabled) { %>
+                                <div class="alert alert-success mb-3" role="alert">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <strong>MFA Ativado</strong>
+                                </div>
+                                <p class="small text-muted mb-3">Sua conta esta protegida com autenticacao de dois fatores.</p>
+                                <form action="/mfa/disable" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Desativar MFA?');">
+                                        <i class="fas fa-times me-1"></i>Desativar MFA
+                                    </button>
+                                </form>
+                            <% } else { %>
+                                <div class="alert alert-warning mb-3" role="alert">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>MFA Nao Ativado</strong>
+                                </div>
+                                <p class="small text-muted mb-3">Recomendamos ativar para maior seguranca.</p>
+                                <a href="/mfa/setup" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-shield-alt me-1"></i>Configurar MFA
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<%- include("partials/footer") %>
+

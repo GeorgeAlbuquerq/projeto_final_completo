@@ -1,0 +1,154 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Notas de Vulnerabilidades</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/vulnerabilidades" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="fas fa-list me-1"></i> Lista de Vulnerabilidades
+            </a>
+            <div class="btn-group me-2">
+                <a href="/vulnerabilidades/por-endpoint" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-link me-1"></i> Por Endpoint
+                </a>
+                <a href="/vulnerabilidades/por-host" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-server me-1"></i> Por Host
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-filter me-1"></i> Filtros
+        </div>
+        <div class="card-body">
+            <form method="GET" action="/vulnerabilidades/notas" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Buscar no Conteúdo</label>
+                    <input type="text" class="form-control form-control-sm" id="search" name="search" value="<%= filtros?.search || '' %>">
+                </div>
+                <div class="col-md-3">
+                    <label for="author" class="form-label">Autor</label>
+                    <input type="text" class="form-control form-control-sm" id="author" name="author" value="<%= filtros?.author || '' %>">
+                </div>
+                <div class="col-md-2">
+                    <label for="private" class="form-label">Visibilidade</label>
+                    <select class="form-select form-select-sm" id="private" name="private">
+                        <option value="" <%= !filtros?.private ? 'selected' : '' %>>Todas</option>
+                        <option value="true" <%= filtros?.private === 'true' ? 'selected' : '' %>>Privadas</option>
+                        <option value="false" <%= filtros?.private === 'false' ? 'selected' : '' %>>Públicas</option>
+                    </select>
+                </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                    <a href="/vulnerabilidades/notas" class="btn btn-secondary btn-sm">Limpar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resumo -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie me-1"></i> Resumo
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3><%= notas?.total || 0 %></h3>
+                                    <p class="mb-0">Total de Notas</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3><%= notas?.notas?.filter(nota => !nota.private).length || 0 %></h3>
+                                    <p class="mb-0">Notas Públicas</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3><%= notas?.notas?.filter(nota => nota.private).length || 0 %></h3>
+                                    <p class="mb-0">Notas Privadas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Notas -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-comments me-1"></i> Notas de Vulnerabilidades
+        </div>
+        <div class="card-body">
+            <% if (notas?.notas && notas.notas.length > 0) { %>
+                <div class="list-group">
+                    <% notas.notas.forEach(nota => { %>
+                        <div class="list-group-item list-group-item-action flex-column align-items-start">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">
+                                    <a href="/vulnerabilidades/<%= nota.finding.id %>" class="text-decoration-none">
+                                        <%= nota.finding.title %>
+                                    </a>
+                                    <% 
+                                    let severityClass = 'secondary';
+                                    if (nota.finding.severity === 'Critical') severityClass = 'danger';
+                                    else if (nota.finding.severity === 'High') severityClass = 'warning';
+                                    else if (nota.finding.severity === 'Medium') severityClass = 'info';
+                                    else if (nota.finding.severity === 'Low') severityClass = 'success';
+                                    %>
+                                    <span class="badge bg-<%= severityClass %> ms-2"><%= nota.finding.severity %></span>
+                                    <% if (nota.private) { %>
+                                        <span class="badge bg-warning text-dark ms-1">Privada</span>
+                                    <% } %>
+                                </h6>
+                                <small class="text-muted">
+                                    <%= new Date(nota.date).toLocaleString("pt-BR") %>
+                                </small>
+                            </div>
+                            <p class="mb-1 mt-2 bg-light p-2 rounded">
+                                <%= nota.entry %>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <small class="text-muted">
+                                    <strong>Autor:</strong> <%= nota.author %>
+                                </small>
+                                <small class="text-muted">
+                                    <strong>Produto:</strong> <%= nota.finding.product %>
+                                </small>
+                                <a href="/vulnerabilidades/<%= nota.finding.id %>" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i> Ver Vulnerabilidade
+                                </a>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i> Nenhuma nota de vulnerabilidade encontrada.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,56 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Relatório - Resumo de Engajamento</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/relatorios" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Voltar para Tipos de Relatório
+            </a>
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+    <% if (locals.errorMessage) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= locals.errorMessage %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <form method="POST" action="/relatorios/resumo-engajamento">
+        <div class="card mb-4">
+            <div class="card-header">Selecione o Engajamento</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label for="engagementId" class="form-label">Engajamento <span class="text-danger">*</span></label>
+                        <select class="form-select" id="engagementId" name="engagementId" required>
+                            <option value="" selected disabled>Selecione um engajamento...</option>
+                            <% if (engagements && engagements.length > 0) { %>
+                                <% engagements.forEach(eng => { %>
+                                    <option value="<%= eng.id %>" <%= (params && params.engagementId == eng.id) ? "selected" : "" %>><%= eng.name %> (Produto: <%= eng.product?.name || 'N/A' %>)</option>
+                                <% }) %>
+                            <% } else { %>
+                                <option value="" disabled>Nenhum engajamento ativo encontrado no DefectDojo</option>
+                            <% } %>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <button type="submit" class="btn btn-primary">Gerar Resumo</button>
+            </div>
+        </div>
+    </form>
+
+<!-- EJS Comment Removed -->
+
+</div>
+
+<%- include("partials/footer") %>
+

@@ -1,0 +1,371 @@
+/**
+ * Correção de Dimensionamento das Páginas
+ * Garante que todas as páginas usem a tela toda adequadamente
+ */
+
+/* Main content - ajuste de largura e padding */
+.main-content {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    overflow-x: hidden;
+}
+
+/* Container fluid - usar toda a largura disponível */
+.main-content .container-fluid {
+    padding-left: 0;
+    padding-right: 0;
+    max-width: 100%;
+    width: 100%;
+}
+
+/* Cards - ajuste de largura */
+.main-content .card {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Tabelas responsivas */
+.main-content .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.main-content table {
+    width: 100%;
+    table-layout: auto;
+}
+
+/* Texto - evitar corte */
+.main-content .card-body,
+.main-content .card-header,
+.main-content p,
+.main-content div {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Kanban - ajuste de colunas */
+.kanban-board {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.kanban-board .row {
+    flex-wrap: nowrap;
+    min-width: 100%;
+}
+
+.kanban-column {
+    min-width: 280px;
+    max-width: 100%;
+}
+
+/* Responsividade para Kanban */
+@media (max-width: 1400px) {
+    .kanban-board .col-md-3 {
+        flex: 0 0 calc(50% - 12px);
+        max-width: calc(50% - 12px);
+    }
+}
+
+@media (max-width: 768px) {
+    .kanban-board .col-md-3 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    .kanban-board .row {
+        flex-wrap: wrap;
+    }
+}
+
+/* Fluxo de Processo - ajustes específicos */
+.process-flow-container {
+    width: 100%;
+    overflow-x: auto;
+    padding: 1rem 0;
+}
+
+.process-step {
+    min-width: 200px;
+}
+
+/* Incidentes - ajustes de formulário */
+.incident-form .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.incident-form .col-md-6,
+.incident-form .col-md-4,
+.incident-form .col-md-3 {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* Timeline - ajuste de largura */
+.timeline {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Badges e labels - evitar quebra */
+.badge {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+    display: inline-block;
+}
+
+/* Botões - responsividade */
+@media (max-width: 576px) {
+    .btn-group {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn-group .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Cards de estatísticas - responsividade */
+@media (max-width: 992px) {
+    .main-content .col-md-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (max-width: 576px) {
+    .main-content .col-md-3,
+    .main-content .col-md-4,
+    .main-content .col-md-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* Sidebar ajustada - mais espaço para conteúdo */
+@media (min-width: 768px) {
+    .sidebar-expanded .main-content {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+    }
+    
+    .sidebar-collapsed .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+/* Configurações - ajustes de tabs */
+.nav-tabs {
+    flex-wrap: wrap;
+}
+
+.nav-tabs .nav-link {
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .nav-tabs .nav-link {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+/* Modais - largura máxima */
+.modal-dialog {
+    max-width: 90vw;
+}
+
+.modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Gráficos - responsividade */
+canvas {
+    max-width: 100% !important;
+    height: auto !important;
+}
+
+/* Alertas - largura total */
+.alert {
+    width: 100%;
+}
+
+/* Inputs e selects - largura total */
+.form-control,
+.form-select {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Paginação - centralizada e responsiva */
+.pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* Breadcrumb - evitar quebra */
+.breadcrumb {
+    flex-wrap: wrap;
+}
+
+/* Dropdown - ajuste de largura */
+.dropdown-menu {
+    max-width: 300px;
+}
+
+/* Scrollbar customizada para melhor visualização */
+.main-content::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar,
+.kanban-column-body::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.main-content::-webkit-scrollbar-track,
+.table-responsive::-webkit-scrollbar-track,
+.kanban-column-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.main-content::-webkit-scrollbar-thumb,
+.table-responsive::-webkit-scrollbar-thumb,
+.kanban-column-body::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.main-content::-webkit-scrollbar-thumb:hover,
+.table-responsive::-webkit-scrollbar-thumb:hover,
+.kanban-column-body::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Print - ajustes para impressão */
+@media print {
+    .sidebar,
+    .navbar,
+    .btn,
+    .page-header {
+        display: none !important;
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    
+    .card {
+        break-inside: avoid;
+    }
+}
+
+/* Correção específica para fluxo de processo */
+#fluxo-processo-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#fluxo-processo-container .row {
+    min-width: 100%;
+}
+
+/* Correção para workflows */
+#workflows-table {
+    width: 100%;
+    min-width: 800px;
+}
+
+/* Correção para incidentes */
+#incidentes-table {
+    width: 100%;
+    min-width: 900px;
+}
+
+/* Ajuste de espaçamento geral */
+.main-content > * {
+    margin-bottom: 1rem;
+}
+
+.main-content > *:last-child {
+    margin-bottom: 0;
+}
+
+/* Correção para textos longos em células de tabela */
+.main-content td,
+.main-content th {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.main-content td:hover,
+.main-content th:hover {
+    overflow: visible;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+/* Tooltip para textos cortados */
+.text-truncate-hover {
+    cursor: help;
+}
+
+/* Ajuste para cards em grid */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    width: 100%;
+}
+
+/* Correção para elementos flex */
+.d-flex {
+    flex-wrap: wrap;
+}
+
+.d-flex.flex-nowrap {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+}
+
+/* Ajuste de altura mínima para conteúdo */
+.main-content {
+    min-height: calc(100vh - 120px);
+}
+
+/* Correção para página de configurações */
+.config-section {
+    width: 100%;
+    margin-bottom: 2rem;
+}
+
+.config-section .card {
+    margin-bottom: 1rem;
+}
+
+/* Ajuste para formulários */
+form .row {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+}
+
+form .row > [class*="col-"] {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+

@@ -1,0 +1,111 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Resultado do Relatório Personalizado</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/relatorios/personalizado" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Voltar ao Formulário
+            </a>
+<!-- EJS Comment Removed -->
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } else { %>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                Filtros Aplicados
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <% if (filtrosAplicados.dataInicio) { %><dt class="col-sm-3">Data Início:</dt><dd class="col-sm-9"><%= filtrosAplicados.dataInicio %></dd><% } %>
+                    <% if (filtrosAplicados.dataFim) { %><dt class="col-sm-3">Data Fim:</dt><dd class="col-sm-9"><%= filtrosAplicados.dataFim %></dd><% } %>
+                    <% if (filtrosAplicados.severity) { %><dt class="col-sm-3">Severidade Mínima:</dt><dd class="col-sm-9"><%= filtrosAplicados.severity %></dd><% } %>
+                    <% if (filtrosAplicados.status) { 
+                        let statusText = "Todos";
+                        if (filtrosAplicados.status === "active=true&is_mitigated=false&risk_accepted=false") statusText = "Aberta";
+                        else if (filtrosAplicados.status === "is_mitigated=true") statusText = "Mitigada";
+                        else if (filtrosAplicados.status === "risk_accepted=true") statusText = "Aceita";
+                        else if (filtrosAplicados.status === "active=false") statusText = "Fechada";
+                    %>
+                        <dt class="col-sm-3">Status:</dt><dd class="col-sm-9"><%= statusText %></dd>
+                    <% } %>
+                    <% if (filtrosAplicados.productId) { %><dt class="col-sm-3">Produto ID:</dt><dd class="col-sm-9"><%= filtrosAplicados.productId %></dd><% } %>
+                </dl>
+            </div>
+        </div>
+
+        <p class="text-muted">Total de vulnerabilidades encontradas: <%= totalVulnerabilidades %></p>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Severidade</th>
+                        <th>Status</th>
+                        <th>Produto</th>
+                        <th>Data Identificação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (vulnerabilidades && vulnerabilidades.length > 0) { %>
+                        <% vulnerabilidades.forEach(vuln => { %>
+                            <tr>
+                                <td><%= vuln.id %></td>
+                                <td><%= vuln.title %></td>
+                                <td>
+                                    <% 
+                                    let severityClass = "secondary";
+                                    if (vuln.severity === "Critical") severityClass = "danger";
+                                    else if (vuln.severity === "High") severityClass = "warning";
+                                    else if (vuln.severity === "Medium") severityClass = "info";
+                                    else if (vuln.severity === "Low") severityClass = "success";
+                                    %>
+                                    <span class="badge bg-<%= severityClass %>"><%= vuln.severity %></span>
+                                </td>
+                                <td>
+                                    <% 
+                                    let statusText = "Desconhecido";
+                                    let statusClass = "secondary";
+                                    if (!vuln.active) { statusText = "Fechada"; statusClass = "success"; }
+                                    else if (vuln.is_mitigated) { statusText = "Mitigada"; statusClass = "info"; }
+                                    else if (vuln.risk_accepted) { statusText = "Aceita"; statusClass = "warning"; }
+                                    else if (vuln.active) { statusText = "Aberta"; statusClass = "danger"; }
+                                    %>
+                                    <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+                                </td>
+                                <td><%= vuln.test?.engagement?.product?.name || "N/A" %></td>
+                                <td><%= vuln.date ? new Date(vuln.date).toLocaleDateString("pt-BR") : "N/A" %></td>
+                                <td>
+                                    <a href="/vulnerabilidades/<%= vuln.id %>" class="btn btn-sm btn-outline-primary" title="Detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+<!-- EJS Comment Removed -->
+<!-- EJS Comment Removed -->
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="7" class="text-center">Nenhuma vulnerabilidade encontrada com os filtros aplicados.</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+        
+<!-- EJS Comment Removed -->
+
+    <% } %>
+</div>
+
+<%- include("partials/footer") %>
+

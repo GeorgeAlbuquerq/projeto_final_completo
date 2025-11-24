@@ -1,0 +1,454 @@
+<%- include("../partials/header") %>
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fas fa-project-diagram me-2 text-primary"></i>
+                Workflows de Correção
+            </h2>
+            <p class="text-muted mb-0">Gerencie workflows de correção de vulnerabilidades</p>
+        </div>
+        <div>
+            <a href="/workflows/novo" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>
+                Novo Workflow
+            </a>
+        </div>
+    </div>
+
+    <!-- Cards de Estatísticas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                                <i class="fas fa-tasks fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Total Ativos</h6>
+                            <h3 class="mb-0" id="stat-total">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-danger bg-opacity-10 p-3">
+                                <i class="fas fa-exclamation-circle fa-2x text-danger"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Críticos</h6>
+                            <h3 class="mb-0" id="stat-criticos">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+                                <i class="fas fa-clock fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Atrasados</h6>
+                            <h3 class="mb-0" id="stat-atrasados">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                                <i class="fas fa-check-circle fa-2x text-success"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Concluídos (mês)</h6>
+                            <h3 class="mb-0" id="stat-concluidos">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs de Visualização -->
+    <ul class="nav nav-tabs mb-3" id="workflowTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="kanban-tab" data-bs-toggle="tab" data-bs-target="#kanban" type="button">
+                <i class="fas fa-columns me-2"></i>Kanban
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="lista-tab" data-bs-toggle="tab" data-bs-target="#lista" type="button">
+                <i class="fas fa-list me-2"></i>Lista
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="workflowTabsContent">
+        <!-- Tab: Kanban -->
+        <div class="tab-pane fade show active" id="kanban" role="tabpanel">
+            <!-- Filtros do Kanban -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Prioridade</label>
+                            <select class="form-select form-select-sm" id="filtro-prioridade-kanban">
+                                <option value="">Todas</option>
+                                <option value="critica">Crítica</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Média</option>
+                                <option value="baixa">Baixa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Grupo</label>
+                            <select class="form-select form-select-sm" id="filtro-grupo-kanban">
+                                <option value="">Todos</option>
+                                <option value="ETIR">ETIR</option>
+                                <option value="Desenvolvimento">Desenvolvimento</option>
+                                <option value="Infraestrutura">Infraestrutura</option>
+                                <option value="Segurança">Segurança</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Prazo</label>
+                            <select class="form-select form-select-sm" id="filtro-prazo-kanban">
+                                <option value="">Todos</option>
+                                <option value="atrasado">Atrasados</option>
+                                <option value="hoje">Hoje</option>
+                                <option value="semana">Esta Semana</option>
+                                <option value="mes">Este Mês</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Buscar</label>
+                            <input type="text" class="form-control form-control-sm" id="busca-kanban" placeholder="Buscar workflow...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Board Kanban -->
+            <div class="kanban-board">
+                <div class="row g-3">
+                    <!-- Coluna: Triagem (ETIR) -->
+                    <div class="col-md-3">
+                        <div class="kanban-column">
+                            <div class="kanban-column-header bg-primary bg-opacity-10 border-primary">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-search me-2"></i>
+                                        Triagem
+                                    </h6>
+                                    <span class="badge bg-primary" id="count-triagem">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-column-body" id="kanban-triagem" data-status="triagem">
+                                <!-- Cards serão inseridos aqui via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna: Em Correção -->
+                    <div class="col-md-3">
+                        <div class="kanban-column">
+                            <div class="kanban-column-header bg-warning bg-opacity-10 border-warning">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-tools me-2"></i>
+                                        Em Correção
+                                    </h6>
+                                    <span class="badge bg-warning" id="count-correcao">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-column-body" id="kanban-correcao" data-status="correcao">
+                                <!-- Cards serão inseridos aqui via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna: Em Validação -->
+                    <div class="col-md-3">
+                        <div class="kanban-column">
+                            <div class="kanban-column-header bg-info bg-opacity-10 border-info">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        Em Validação
+                                    </h6>
+                                    <span class="badge bg-info" id="count-validacao">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-column-body" id="kanban-validacao" data-status="validacao">
+                                <!-- Cards serão inseridos aqui via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna: Concluído -->
+                    <div class="col-md-3">
+                        <div class="kanban-column">
+                            <div class="kanban-column-header bg-success bg-opacity-10 border-success">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-flag-checkered me-2"></i>
+                                        Concluído
+                                    </h6>
+                                    <span class="badge bg-success" id="count-concluido">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-column-body" id="kanban-concluido" data-status="concluido">
+                                <!-- Cards serão inseridos aqui via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Lista -->
+        <div class="tab-pane fade" id="lista" role="tabpanel">
+            <!-- Filtros da Lista -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted">Status</label>
+                            <select class="form-select form-select-sm" id="filtro-status-lista">
+                                <option value="">Todos</option>
+                                <option value="triagem">Triagem</option>
+                                <option value="correcao">Em Correção</option>
+                                <option value="validacao">Em Validação</option>
+                                <option value="concluido">Concluído</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted">Prioridade</label>
+                            <select class="form-select form-select-sm" id="filtro-prioridade-lista">
+                                <option value="">Todas</option>
+                                <option value="critica">Crítica</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Média</option>
+                                <option value="baixa">Baixa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted">Grupo</label>
+                            <select class="form-select form-select-sm" id="filtro-grupo-lista">
+                                <option value="">Todos</option>
+                                <option value="ETIR">ETIR</option>
+                                <option value="Desenvolvimento">Desenvolvimento</option>
+                                <option value="Infraestrutura">Infraestrutura</option>
+                                <option value="Segurança">Segurança</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted">Prazo</label>
+                            <select class="form-select form-select-sm" id="filtro-prazo-lista">
+                                <option value="">Todos</option>
+                                <option value="atrasado">Atrasados</option>
+                                <option value="hoje">Hoje</option>
+                                <option value="semana">Esta Semana</option>
+                                <option value="mes">Este Mês</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted">Buscar</label>
+                            <input type="text" class="form-control form-control-sm" id="busca-lista" placeholder="Buscar por ID, vulnerabilidade ou host...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Workflows -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="workflows-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 100px;">ID</th>
+                                    <th>Vulnerabilidade</th>
+                                    <th style="width: 120px;">Status</th>
+                                    <th style="width: 120px;">Prioridade</th>
+                                    <th style="width: 150px;">Grupo</th>
+                                    <th style="width: 120px;">Prazo</th>
+                                    <th style="width: 100px;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workflows-tbody">
+                                <!-- Linhas serão inseridas aqui via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Paginação -->
+                    <nav aria-label="Paginação de workflows">
+                        <ul class="pagination justify-content-center mb-0" id="pagination">
+                            <!-- Paginação será inserida aqui via JavaScript -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS Específico -->
+<style>
+    .kanban-board {
+        min-height: 600px;
+    }
+
+    .kanban-column {
+        background: #f8f9fa;
+        border-radius: 8px;
+        height: 100%;
+    }
+
+    .kanban-column-header {
+        padding: 12px 16px;
+        border-radius: 8px 8px 0 0;
+        border-bottom: 2px solid;
+    }
+
+    .kanban-column-body {
+        padding: 12px;
+        min-height: 500px;
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .kanban-card {
+        background: white;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        cursor: move;
+        transition: all 0.2s;
+    }
+
+    .kanban-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+    }
+
+    .kanban-card.sortable-ghost {
+        opacity: 0.4;
+    }
+
+    .kanban-card.sortable-drag {
+        opacity: 1;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+
+    .kanban-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .kanban-card-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .kanban-card-body {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .kanban-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .priority-badge {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+    }
+
+    .prazo-badge {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+    }
+
+    .prazo-atrasado {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .prazo-hoje {
+        background-color: #ffc107;
+        color: #000;
+    }
+
+    .prazo-proximo {
+        background-color: #0dcaf0;
+        color: #000;
+    }
+
+    .prazo-normal {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    /* Scrollbar customizada */
+    .kanban-column-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .kanban-column-body::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .kanban-column-body::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+
+    .kanban-column-body::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+</style>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="/js/workflows-kanban.js"></script>
+<script src="/js/workflows-lista.js"></script>
+
+    </div>
+</div>
+
+<%- include("../partials/footer") %>
+

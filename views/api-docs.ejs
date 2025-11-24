@@ -1,0 +1,20 @@
+<%- include("partials/header") %>
+<!-- Conteúdo específico da página de Documentação da API -->
+<div class="container-fluid mt-3">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0"><i class="fas fa-book me-2"></i>Documentação da API</h4>
+                </div>
+                <div class="card-body">
+                    <div class="api-documentation">
+                        <%- apiDocContent %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Fim do conteúdo específico da página de Documentação da API -->
+<%- include("partials/footer") %>

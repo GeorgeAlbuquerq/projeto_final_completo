@@ -1,0 +1,290 @@
+<%- include("partials/header") %>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-tasks me-2 text-primary"></i>
+                Fluxo de Processo - Triagem e Atribuição
+            </h2>
+            <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#modalAjudaFluxo">
+                <i class="fas fa-question-circle me-2"></i>Como Usar Esta Página
+            </button>
+        </div>
+
+        <!-- Card Explicativo -->
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <h5 class="alert-heading">
+                <i class="fas fa-user-check me-2"></i>
+                <strong>2️⃣ Etapa: Triagem e Atribuição</strong>
+            </h5>
+            <p class="mb-2">
+                Aqui você <strong>atribui workflows para as equipes responsáveis</strong>. 
+                Os workflows criados em <a href="/vulnerabilidades" class="alert-link">Vulnerabilidades</a> aparecem na coluna <strong>Triagem</strong>.
+            </p>
+            <hr>
+            <p class="mb-0">
+                <i class="fas fa-arrow-right me-2 text-success"></i>
+                <strong>Próximo passo:</strong> Após atribuir, acompanhe o progresso em 
+                <a href="/gestao-vulnerabilidades" class="alert-link">Gestão de Vulnerabilidades</a>
+            </p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small">Severidade</label>
+                        <select class="form-select form-select-sm" id="filtro-severidade">
+                            <option value="">Todas</option>
+                            <option value="Critical">Crítica</option>
+                            <option value="High">Alta</option>
+                            <option value="Medium">Média</option>
+                            <option value="Low">Baixa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Grupo</label>
+                        <select class="form-select form-select-sm" id="filtro-grupo">
+                            <option value="">Todos</option>
+                            <!-- Será preenchido dinamicamente -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Prazo</label>
+                        <select class="form-select form-select-sm" id="filtro-prazo">
+                            <option value="">Todos</option>
+                            <option value="vencido">Vencidos</option>
+                            <option value="hoje">Hoje</option>
+                            <option value="semana">Esta Semana</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Buscar</label>
+                        <input type="text" class="form-control form-control-sm" id="busca-workflow" placeholder="Buscar workflow...">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanban Board Simplificado -->
+        <div class="row g-3">
+            <!-- Coluna: Triagem -->
+            <div class="col-md-4">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary bg-opacity-10 border-primary">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="fas fa-inbox me-2"></i>
+                                Triagem
+                            </h6>
+                            <span class="badge bg-primary" id="count-triagem">0</span>
+                        </div>
+                        <small class="text-muted">Workflows aguardando atribuição</small>
+                    </div>
+                    <div class="card-body kanban-column" id="kanban-triagem" style="min-height: 500px; max-height: 70vh; overflow-y: auto; background: #f8f9fa;">
+                        <!-- Cards serão inseridos aqui -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna: Atribuído -->
+            <div class="col-md-4">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning bg-opacity-10 border-warning">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="fas fa-user-check me-2"></i>
+                                Atribuído
+                            </h6>
+                            <span class="badge bg-warning" id="count-atribuido">0</span>
+                        </div>
+                        <small class="text-muted">Workflows com responsável definido</small>
+                    </div>
+                    <div class="card-body kanban-column" id="kanban-atribuido" style="min-height: 500px; max-height: 70vh; overflow-y: auto; background: #f8f9fa;">
+                        <!-- Cards serão inseridos aqui -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna: Concluído -->
+            <div class="col-md-4">
+                <div class="card border-success">
+                    <div class="card-header bg-success bg-opacity-10 border-success">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Concluído
+                            </h6>
+                            <span class="badge bg-success" id="count-concluido">0</span>
+                        </div>
+                        <small class="text-muted">Workflows finalizados</small>
+                    </div>
+                    <div class="card-body kanban-column" id="kanban-concluido" style="min-height: 500px; max-height: 70vh; overflow-y: auto; background: #f8f9fa;">
+                        <!-- Cards serão inseridos aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Atribuir Workflow -->
+<div class="modal fade" id="modalAtribuir" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Atribuir Workflow
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Selecione o grupo e a pessoa responsável pela correção desta vulnerabilidade.
+                </div>
+
+                <h6 class="mb-3">Workflow: <span id="modal-workflow-id"></span></h6>
+                <p class="text-muted" id="modal-workflow-titulo"></p>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Grupo Responsável:</strong></label>
+                        <select class="form-select" id="select-grupo" onchange="carregarMembrosGrupo()">
+                            <option value="">Selecione um grupo...</option>
+                            <!-- Será preenchido dinamicamente -->
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Pessoa Responsável:</strong></label>
+                        <select class="form-select" id="select-pessoa" disabled>
+                            <option value="">Selecione o grupo primeiro...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Prioridade:</strong></label>
+                        <select class="form-select" id="select-prioridade">
+                            <option value="alta">Alta</option>
+                            <option value="media" selected>Média</option>
+                            <option value="baixa">Baixa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Prazo Estimado:</strong></label>
+                        <input type="date" class="form-control" id="input-prazo">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Observações:</strong></label>
+                    <textarea class="form-control" id="textarea-observacoes" rows="3" placeholder="Adicione observações sobre a atribuição..."></textarea>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="check-notificar-responsavel" checked>
+                    <label class="form-check-label" for="check-notificar-responsavel">
+                        Notificar responsável por email
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="check-gerar-relatorio">
+                    <label class="form-check-label" for="check-gerar-relatorio">
+                        Gerar relatório de atribuição (PDF)
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-warning" onclick="confirmarAtribuicao()">
+                    <i class="fas fa-check me-2"></i>Atribuir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Ajuda -->
+<div class="modal fade" id="modalAjudaFluxo" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Como Usar Esta Página
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6><i class="fas fa-bullseye me-2 text-primary"></i>Objetivo</h6>
+                <p>
+                    Esta página é responsável pela <strong>triagem e atribuição de workflows</strong>. 
+                    Aqui você define <strong>quem será responsável</strong> pela correção de cada vulnerabilidade.
+                </p>
+                
+                <hr>
+                
+                <h6><i class="fas fa-columns me-2 text-success"></i>As 3 Colunas:</h6>
+                <ul>
+                    <li><strong>🔵 Triagem:</strong> Workflows recém-criados aguardando atribuição</li>
+                    <li><strong>🟡 Atribuído:</strong> Workflows com responsável definido, em andamento</li>
+                    <li><strong>🟢 Concluído:</strong> Workflows finalizados e validados</li>
+                </ul>
+                
+                <hr>
+                
+                <h6><i class="fas fa-tasks me-2 text-warning"></i>Como Atribuir um Workflow:</h6>
+                <ol>
+                    <li>Clique no botão <span class="badge bg-warning">Atribuir</span> em um card da coluna Triagem</li>
+                    <li>Selecione o <strong>Grupo Responsável</strong> (ex: Desenvolvimento, Infraestrutura)</li>
+                    <li>Selecione a <strong>Pessoa Responsável</strong> do grupo</li>
+                    <li>Defina a <strong>Prioridade</strong> e o <strong>Prazo</strong></li>
+                    <li>Adicione <strong>Observações</strong> se necessário</li>
+                    <li>Marque as opções de notificação e relatório</li>
+                    <li>Clique em <strong>Atribuir</strong></li>
+                </ol>
+                
+                <hr>
+                
+                <h6><i class="fas fa-bell me-2 text-info"></i>Notificações Automáticas:</h6>
+                <p>
+                    Quando você atribui um workflow com a opção de notificação marcada, 
+                    o responsável receberá um <strong>email automático</strong> com:
+                </p>
+                <ul>
+                    <li>Detalhes da vulnerabilidade</li>
+                    <li>Prazo para correção</li>
+                    <li>Link direto para o workflow</li>
+                </ul>
+                
+                <hr>
+                
+                <h6><i class="fas fa-route me-2 text-warning"></i>Fluxo Completo:</h6>
+                <ol>
+                    <li><strong>1️⃣ Vulnerabilidades</strong> → Criar workflow</li>
+                    <li><strong>2️⃣ Fluxo de Processo (você está aqui)</strong> → Atribuir para equipe</li>
+                    <li><strong>3️⃣ Gestão de Vulnerabilidades</strong> → Acompanhar progresso</li>
+                </ol>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+                    <i class="fas fa-check me-2"></i>Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/fluxo-processo-otimizado.js"></script>
+
+<%- include("partials/footer") %>

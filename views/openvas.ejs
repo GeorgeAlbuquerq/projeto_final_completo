@@ -1,0 +1,123 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">OpenVAS / GVM - Scan de Rede</h1>
+    </div>
+
+    <% if (erro && erro.length > 0) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Erro:</strong> <%= erro %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (success && success.length > 0) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Sucesso:</strong> <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            Iniciar Novo Scan
+        </div>
+        <div class="card-body">
+            <form action="/openvas/start-scan" method="POST">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="targetId" class="form-label">Target <span class="text-danger">*</span></label>
+                        <select class="form-select" id="targetId" name="targetId" required>
+                            <option value="" disabled selected>Selecione um Target</option>
+                            <% if (targets && targets.length > 0) { %>
+                                <% targets.forEach(t => { %>
+                                    <option value="<%= t.id %>"><%= t.name %> (<%= t.hosts %>)</option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>Nenhum target encontrado</option>
+                            <% } %>
+                        </select>
+<!-- EJS Comment Removed -->
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="configId" class="form-label">Configuração de Scan <span class="text-danger">*</span></label>
+                        <select class="form-select" id="configId" name="configId" required>
+                            <option value="" disabled selected>Selecione uma Configuração</option>
+                            <% if (scanConfigs && scanConfigs.length > 0) { %>
+                                <% scanConfigs.forEach(c => { %>
+                                    <option value="<%= c.id %>"><%= c.name %></option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>Nenhuma configuração encontrada</option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="scannerId" class="form-label">Scanner <span class="text-danger">*</span></label>
+                        <select class="form-select" id="scannerId" name="scannerId" required>
+                            <option value="" disabled selected>Selecione um Scanner</option>
+                            <% if (scanners && scanners.length > 0) { %>
+                                <% scanners.forEach(s => { %>
+                                    <option value="<%= s.id %>"><%= s.name %></option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>Nenhum scanner encontrado</option>
+                            <% } %>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                     <div class="col-md-6 mb-3">
+                        <label for="taskName" class="form-label">Nome da Tarefa <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="taskName" name="taskName" value="Scan_<%= new Date().toISOString().split("T")[0] %>" required>
+                    </div>
+                   <div class="col-md-6 mb-3">
+                        <label for="engagementId" class="form-label">Importar para Engagement <span class="text-danger">*</span></label>
+                        <select class="form-select" id="engagementId" name="engagementId" required>
+                            <option value="" disabled selected>Selecione um Engagement Ativo</option>
+                            <% if (engagements && engagements.length > 0) { %>
+                                <% engagements.forEach(eng => { %>
+                                    <option value="<%= eng.id %>"><%= eng.name %> (Produto: <%= eng.product_name || eng.product?.name || 'N/A' %>)</option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>Nenhum engagement ativo encontrado no DefectDojo</option>
+                            <% } %>
+                        </select>
+                        <small class="form-text text-muted">O relatório será importado aqui após a conclusão.</small>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-play me-2"></i>Iniciar Scan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            Scans Recentes / Em Andamento
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Funcionalidade de monitoramento de scans e importação de relatórios concluídos será adicionada aqui.</p>
+<!-- EJS Comment Removed -->
+<!-- EJS Comment Removed -->
+<!-- EJS Comment Removed -->
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr><th>ID Tarefa</th><th>Nome</th><th>Target</th><th>Status</th><th>Progresso</th><th>Ações</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="6" class="text-center">Nenhum scan recente para exibir (implementação futura).</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<%- include("partials/footer") %>

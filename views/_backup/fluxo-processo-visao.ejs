@@ -1,0 +1,728 @@
+<%- include("partials/header") %>
+
+<div class="container-fluid">
+    <div class="row">
+        <%- include("partials/sidebar") %>
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <!-- Cabeçalho da Página -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-project-diagram me-2"></i>
+                    Visualização do Fluxo de Processo
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="/fluxo-processo" class="btn btn-sm btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Voltar
+                    </a>
+                    <button class="btn btn-sm btn-primary" onclick="atualizarVisualizacao()">
+                        <i class="fas fa-sync-alt me-1"></i> Atualizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alertas -->
+            <div id="alertas-container"></div>
+
+            <!-- Legenda -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Legenda do Fluxo
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="ciclo-legend ciclo-1 me-2"></div>
+                                        <span>Ciclo 1 - Detecção</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="ciclo-legend ciclo-2 me-2"></div>
+                                        <span>Ciclo 2 - Relatórios</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ciclo-legend ciclo-3 me-2"></div>
+                                        <span>Ciclo 3 - Remediação</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-users text-primary me-2"></i>
+                                        <span>Grupos Responsáveis</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-user text-success me-2"></i>
+                                        <span>Membros Ativos</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-clock text-warning me-2"></i>
+                                        <span>Prazo Estimado</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-play-circle text-info me-2"></i>
+                                        <span>Pode Iniciar</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        <span>Pode Aprovar</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-times-circle text-danger me-2"></i>
+                                        <span>Pode Rejeitar</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualização do Fluxo -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="fluxo-container">
+                        <!-- Ciclo 1: Detecção -->
+                        <div class="ciclo-section" data-ciclo="1">
+                            <div class="ciclo-header ciclo-1">
+                                <h4>
+                                    <i class="fas fa-search me-2"></i>
+                                    Ciclo 1 - Detecção
+                                </h4>
+                                <p class="mb-0">Identificar e analisar vulnerabilidades</p>
+                            </div>
+                            <div class="tarefas-grid" id="tarefas-ciclo-1">
+                                <!-- Tarefas serão carregadas dinamicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Seta de Transição -->
+                        <div class="transicao-arrow">
+                            <i class="fas fa-arrow-down fa-3x text-muted"></i>
+                        </div>
+
+                        <!-- Ciclo 2: Relatórios -->
+                        <div class="ciclo-section" data-ciclo="2">
+                            <div class="ciclo-header ciclo-2">
+                                <h4>
+                                    <i class="fas fa-file-alt me-2"></i>
+                                    Ciclo 2 - Relatórios
+                                </h4>
+                                <p class="mb-0">Comunicar impactos e riscos</p>
+                            </div>
+                            <div class="tarefas-grid" id="tarefas-ciclo-2">
+                                <!-- Tarefas serão carregadas dinamicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Seta de Transição -->
+                        <div class="transicao-arrow">
+                            <i class="fas fa-arrow-down fa-3x text-muted"></i>
+                        </div>
+
+                        <!-- Ciclo 3: Remediação -->
+                        <div class="ciclo-section" data-ciclo="3">
+                            <div class="ciclo-header ciclo-3">
+                                <h4>
+                                    <i class="fas fa-tools me-2"></i>
+                                    Ciclo 3 - Remediação
+                                </h4>
+                                <p class="mb-0">Corrigir e mitigar vulnerabilidades</p>
+                            </div>
+                            <div class="tarefas-grid" id="tarefas-ciclo-3">
+                                <!-- Tarefas serão carregadas dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal de Detalhes da Tarefa -->
+<div class="modal fade" id="modalDetalhesTarefa" tabindex="-1" aria-labelledby="modalDetalhesTarefaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDetalhesTarefaLabel">Detalhes da Tarefa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalDetalhesTarefaBody">
+                <!-- Conteúdo será preenchido dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.fluxo-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.ciclo-section {
+    margin-bottom: 3rem;
+}
+
+.ciclo-header {
+    padding: 1.5rem;
+    border-radius: 10px 10px 0 0;
+    color: white;
+    text-align: center;
+    margin-bottom: 0;
+}
+
+.ciclo-1 {
+    background: linear-gradient(135deg, #3B82F6, #1E40AF);
+}
+
+.ciclo-2 {
+    background: linear-gradient(135deg, #10B981, #047857);
+}
+
+.ciclo-3 {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+}
+
+.ciclo-legend {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.tarefas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 0 0 10px 10px;
+    border: 2px solid #e9ecef;
+}
+
+.tarefa-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border-left: 4px solid #6c757d;
+}
+
+.tarefa-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.tarefa-card.ciclo-1 {
+    border-left-color: #3B82F6;
+}
+
+.tarefa-card.ciclo-2 {
+    border-left-color: #10B981;
+}
+
+.tarefa-card.ciclo-3 {
+    border-left-color: #F59E0B;
+}
+
+.tarefa-numero {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.tarefa-titulo {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #212529;
+    margin-bottom: 0.75rem;
+}
+
+.tarefa-descricao {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+    line-height: 1.4;
+}
+
+.grupos-responsaveis {
+    margin-bottom: 1rem;
+}
+
+.grupo-badge {
+    display: inline-block;
+    background: #e9ecef;
+    color: #495057;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin: 0.125rem;
+    font-weight: 500;
+}
+
+.membros-lista {
+    margin-top: 0.5rem;
+}
+
+.membro-item {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem 0;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.membro-item i {
+    margin-right: 0.5rem;
+    color: #28a745;
+}
+
+.permissoes-lista {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.permissao-badge {
+    display: flex;
+    align-items: center;
+    padding: 0.125rem 0.375rem;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.permissao-iniciar {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.permissao-aprovar {
+    background: #e8f5e8;
+    color: #2e7d32;
+}
+
+.permissao-rejeitar {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.permissao-escalar {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.transicao-arrow {
+    text-align: center;
+    margin: 2rem 0;
+}
+
+.prazo-estimado {
+    font-size: 0.8rem;
+    color: #f57c00;
+    font-weight: 500;
+    margin-top: 0.5rem;
+}
+
+/* Tema escuro */
+body.dark-theme .tarefas-grid {
+    background: #2b3035;
+    border-color: #495057;
+}
+
+body.dark-theme .tarefa-card {
+    background: #343a40;
+    color: #e0e0e0;
+}
+
+body.dark-theme .tarefa-titulo {
+    color: #e0e0e0;
+}
+
+body.dark-theme .grupo-badge {
+    background: #495057;
+    color: #e0e0e0;
+}
+
+@media (max-width: 768px) {
+    .tarefas-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .permissoes-lista {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<script>
+// Dados do fluxo de processo com grupos e membros
+const fluxoProcessoCompleto = {
+    ciclos: [
+        {
+            id: 1,
+            nome: "Detecção",
+            tarefas: [
+                {
+                    id: "1.1",
+                    nome: "Escopo",
+                    descricao: "Conhecer os riscos da instituição e definir o que será avaliado",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "2-3 dias",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                },
+                {
+                    id: "1.2",
+                    nome: "Otimizar Ferramentas",
+                    descricao: "Preparar, configurar e verificar a integridade das ferramentas de varredura",
+                    grupos: ["Equipe de TI"],
+                    prazoEstimado: "1-2 dias",
+                    permissoes: {
+                        "Equipe de TI": { iniciar: true, aprovar: true, rejeitar: false, escalar: true }
+                    }
+                },
+                {
+                    id: "1.3",
+                    nome: "Realizar Testes",
+                    descricao: "Executar varreduras de vulnerabilidades nos ativos definidos",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "3-5 dias",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                },
+                {
+                    id: "1.4",
+                    nome: "Verificar Resultados",
+                    descricao: "Analisar os resultados das varreduras identificando vulnerabilidades",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "2-3 dias",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                }
+            ]
+        },
+        {
+            id: 2,
+            nome: "Relatórios",
+            tarefas: [
+                {
+                    id: "2.1",
+                    nome: "Comunicar Impactos",
+                    descricao: "Informar sobre vulnerabilidades encontradas e seus impactos",
+                    grupos: ["Equipe de TI"],
+                    prazoEstimado: "1-2 dias",
+                    permissoes: {
+                        "Equipe de TI": { iniciar: true, aprovar: true, rejeitar: false, escalar: true }
+                    }
+                },
+                {
+                    id: "2.2",
+                    nome: "Priorizar Correções",
+                    descricao: "Definir prioridades baseadas em riscos e impactos",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "1 dia",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                },
+                {
+                    id: "2.3",
+                    nome: "Planejar Remediação",
+                    descricao: "Elaborar plano de correção das vulnerabilidades",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "2-3 dias",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                },
+                {
+                    id: "2.4",
+                    nome: "Aprovar Plano",
+                    descricao: "Validar e aprovar o plano de remediação proposto",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "1 dia",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                }
+            ]
+        },
+        {
+            id: 3,
+            nome: "Remediação",
+            tarefas: [
+                {
+                    id: "3.1",
+                    nome: "Coordenar Correções",
+                    descricao: "Coordenar a execução das correções planejadas",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "Variável",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                },
+                {
+                    id: "3.2",
+                    nome: "Implementar Correções",
+                    descricao: "Executar as correções técnicas necessárias",
+                    grupos: ["Equipe de Desenvolvimento"],
+                    prazoEstimado: "5-15 dias",
+                    permissoes: {
+                        "Equipe de Desenvolvimento": { iniciar: true, aprovar: true, rejeitar: false, escalar: true }
+                    }
+                },
+                {
+                    id: "3.3",
+                    nome: "Testar Correções",
+                    descricao: "Validar se as correções foram implementadas corretamente",
+                    grupos: ["Equipe de TI", "Equipe de Desenvolvimento"],
+                    prazoEstimado: "2-5 dias",
+                    permissoes: {
+                        "Equipe de TI": { iniciar: true, aprovar: true, rejeitar: false, escalar: true },
+                        "Equipe de Desenvolvimento": { iniciar: true, aprovar: false, rejeitar: false, escalar: true }
+                    }
+                },
+                {
+                    id: "3.4",
+                    nome: "Verificar Efetividade",
+                    descricao: "Confirmar que as vulnerabilidades foram corrigidas",
+                    grupos: ["ETIR"],
+                    prazoEstimado: "1-2 dias",
+                    permissoes: {
+                        "ETIR": { iniciar: true, aprovar: true, rejeitar: true, escalar: true }
+                    }
+                }
+            ]
+        }
+    ]
+};
+
+// Variáveis globais
+let grupos = [];
+
+// Inicialização da página
+document.addEventListener('DOMContentLoaded', function() {
+    carregarGrupos();
+});
+
+// Função para carregar grupos
+async function carregarGrupos() {
+    try {
+        mostrarCarregamento();
+        
+        const response = await fetch('/api/grupos');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            grupos = data.grupos;
+            renderizarFluxo();
+        } else {
+            mostrarAlerta('Erro ao carregar grupos', 'danger');
+        }
+    } catch (error) {
+        console.error('Erro ao carregar grupos:', error);
+        mostrarAlerta('Erro ao comunicar com o servidor', 'danger');
+    } finally {
+        esconderCarregamento();
+    }
+}
+
+// Função para renderizar o fluxo completo
+function renderizarFluxo() {
+    fluxoProcessoCompleto.ciclos.forEach(ciclo => {
+        const container = document.getElementById(`tarefas-ciclo-${ciclo.id}`);
+        if (container) {
+            container.innerHTML = ciclo.tarefas.map(tarefa => criarCardTarefa(tarefa, ciclo.id)).join('');
+        }
+    });
+}
+
+// Função para criar card de tarefa
+function criarCardTarefa(tarefa, cicloId) {
+    const gruposInfo = tarefa.grupos.map(nomeGrupo => {
+        const grupo = grupos.find(g => g.nome === nomeGrupo);
+        const membrosAtivos = grupo ? grupo.membros.filter(m => m.ativo) : [];
+        const permissoes = tarefa.permissoes[nomeGrupo] || {};
+        
+        return {
+            nome: nomeGrupo,
+            membros: membrosAtivos,
+            permissoes: permissoes
+        };
+    });
+
+    const membrosHTML = gruposInfo.map(grupoInfo => `
+        <div class="grupo-info mb-2">
+            <div class="grupo-badge">${grupoInfo.nome}</div>
+            <div class="membros-lista">
+                ${grupoInfo.membros.slice(0, 3).map(membro => `
+                    <div class="membro-item">
+                        <i class="fas fa-user"></i>
+                        ${membro.nome} (${membro.papel})
+                    </div>
+                `).join('')}
+                ${grupoInfo.membros.length > 3 ? `
+                    <div class="membro-item">
+                        <i class="fas fa-ellipsis-h"></i>
+                        +${grupoInfo.membros.length - 3} mais...
+                    </div>
+                ` : ''}
+                ${grupoInfo.membros.length === 0 ? `
+                    <div class="membro-item text-muted">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Nenhum membro cadastrado
+                    </div>
+                ` : ''}
+            </div>
+            <div class="permissoes-lista">
+                ${grupoInfo.permissoes.iniciar ? '<span class="permissao-badge permissao-iniciar"><i class="fas fa-play me-1"></i>Iniciar</span>' : ''}
+                ${grupoInfo.permissoes.aprovar ? '<span class="permissao-badge permissao-aprovar"><i class="fas fa-check me-1"></i>Aprovar</span>' : ''}
+                ${grupoInfo.permissoes.rejeitar ? '<span class="permissao-badge permissao-rejeitar"><i class="fas fa-times me-1"></i>Rejeitar</span>' : ''}
+                ${grupoInfo.permissoes.escalar ? '<span class="permissao-badge permissao-escalar"><i class="fas fa-arrow-up me-1"></i>Escalar</span>' : ''}
+            </div>
+        </div>
+    `).join('');
+
+    return `
+        <div class="tarefa-card ciclo-${cicloId}" onclick="mostrarDetalhesTarefa('${tarefa.id}')">
+            <div class="tarefa-numero">${tarefa.id}</div>
+            <div class="tarefa-titulo">${tarefa.nome}</div>
+            <div class="tarefa-descricao">${tarefa.descricao}</div>
+            <div class="grupos-responsaveis">
+                <strong>Grupos Responsáveis:</strong>
+                ${membrosHTML}
+            </div>
+            <div class="prazo-estimado">
+                <i class="fas fa-clock me-1"></i>
+                Prazo estimado: ${tarefa.prazoEstimado}
+            </div>
+        </div>
+    `;
+}
+
+// Função para mostrar detalhes da tarefa
+function mostrarDetalhesTarefa(tarefaId) {
+    const tarefa = encontrarTarefa(tarefaId);
+    if (!tarefa) return;
+
+    const modal = new bootstrap.Modal(document.getElementById('modalDetalhesTarefa'));
+    document.getElementById('modalDetalhesTarefaLabel').textContent = `${tarefa.id} - ${tarefa.nome}`;
+    
+    const gruposInfo = tarefa.grupos.map(nomeGrupo => {
+        const grupo = grupos.find(g => g.nome === nomeGrupo);
+        const membrosAtivos = grupo ? grupo.membros.filter(m => m.ativo) : [];
+        const permissoes = tarefa.permissoes[nomeGrupo] || {};
+        
+        return { nome: nomeGrupo, grupo: grupo, membros: membrosAtivos, permissoes: permissoes };
+    });
+
+    const conteudo = `
+        <div class="row">
+            <div class="col-md-8">
+                <h6>Descrição</h6>
+                <p>${tarefa.descricao}</p>
+                
+                <h6>Prazo Estimado</h6>
+                <p><i class="fas fa-clock me-2"></i>${tarefa.prazoEstimado}</p>
+            </div>
+            <div class="col-md-4">
+                <h6>Grupos Responsáveis</h6>
+                ${gruposInfo.map(grupoInfo => `
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <strong>${grupoInfo.nome}</strong>
+                            ${grupoInfo.grupo ? `<span class="badge bg-${grupoInfo.grupo.ativo ? 'success' : 'secondary'} ms-2">${grupoInfo.grupo.ativo ? 'Ativo' : 'Inativo'}</span>` : '<span class="badge bg-warning ms-2">Não encontrado</span>'}
+                        </div>
+                        <div class="card-body">
+                            ${grupoInfo.grupo ? `
+                                <p class="small text-muted mb-2">${grupoInfo.grupo.descricao}</p>
+                                <h6 class="small">Membros (${grupoInfo.membros.length}):</h6>
+                                ${grupoInfo.membros.map(membro => `
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="small">${membro.nome}</span>
+                                        <span class="badge bg-secondary small">${membro.papel}</span>
+                                    </div>
+                                `).join('')}
+                                ${grupoInfo.membros.length === 0 ? '<p class="text-muted small">Nenhum membro ativo</p>' : ''}
+                                
+                                <h6 class="small mt-3">Permissões:</h6>
+                                <div class="d-flex flex-wrap gap-1">
+                                    ${grupoInfo.permissoes.iniciar ? '<span class="badge bg-info">Iniciar</span>' : ''}
+                                    ${grupoInfo.permissoes.aprovar ? '<span class="badge bg-success">Aprovar</span>' : ''}
+                                    ${grupoInfo.permissoes.rejeitar ? '<span class="badge bg-danger">Rejeitar</span>' : ''}
+                                    ${grupoInfo.permissoes.escalar ? '<span class="badge bg-warning">Escalar</span>' : ''}
+                                </div>
+                            ` : '<p class="text-muted">Grupo não encontrado no sistema</p>'}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+
+    document.getElementById('modalDetalhesTarefaBody').innerHTML = conteudo;
+    modal.show();
+}
+
+// Função para encontrar tarefa por ID
+function encontrarTarefa(tarefaId) {
+    for (const ciclo of fluxoProcessoCompleto.ciclos) {
+        const tarefa = ciclo.tarefas.find(t => t.id === tarefaId);
+        if (tarefa) return tarefa;
+    }
+    return null;
+}
+
+// Função para atualizar visualização
+function atualizarVisualizacao() {
+    carregarGrupos();
+}
+
+// Funções utilitárias
+function mostrarCarregamento() {
+    // Implementar indicador de carregamento
+}
+
+function esconderCarregamento() {
+    // Remover indicador de carregamento
+}
+
+function mostrarAlerta(mensagem, tipo) {
+    const alertasContainer = document.getElementById('alertas-container');
+    const alerta = document.createElement('div');
+    alerta.className = `alert alert-${tipo} alert-dismissible fade show`;
+    alerta.innerHTML = `
+        ${mensagem}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    alertasContainer.appendChild(alerta);
+    
+    // Auto-remover após 5 segundos
+    setTimeout(() => {
+        if (alerta.parentNode) {
+            alerta.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<%- include("partials/footer") %>
+

@@ -1,0 +1,591 @@
+<%- include("../partials/header") %>
+
+<!-- Overlay de carregamento -->
+<div id="loading-overlay" class="loading-overlay">
+    <div class="spinner-container">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Carregando vulnerabilidades por host...</p>
+        <p class="small text-muted mt-2">Isso pode levar alguns segundos</p>
+        <div class="progress mt-3" style="height: 5px; width: 200px;">
+            <div id="loading-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Vulnerabilidades por Host (Visualização Direta)</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/vulnerabilidades" class="btn btn-sm btn-outline-secondary me-2 nav-link-with-loading">
+                <i class="fas fa-list me-1"></i> Lista de Vulnerabilidades
+            </a>
+            <a href="/vulnerabilidades/por-endpoint-direct" class="btn btn-sm btn-outline-secondary nav-link-with-loading">
+                <i class="fas fa-link me-1"></i> Agrupar por Endpoint
+            </a>
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-filter me-1"></i> Filtros
+        </div>
+        <div class="card-body">
+            <form method="GET" action="/vulnerabilidades/por-host-direct" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Buscar por Host</label>
+                    <input type="text" class="form-control form-control-sm" id="search" name="search" value="<%= filtros?.search || '' %>" placeholder="Digite o nome do host para buscar">
+                </div>
+                <div class="col-md-3">
+                    <label for="min_vuln" class="form-label">Mín. Vulnerabilidades</label>
+                    <input type="number" class="form-control form-control-sm" id="min_vuln" name="min_vuln" value="<%= filtros?.min_vuln || '' %>" min="1">
+                </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                    <a href="/vulnerabilidades/por-host-direct" class="btn btn-secondary btn-sm nav-link-with-loading">Limpar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mensagem informativa -->
+    <% if (mensagem) { %>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i> <%= mensagem %>
+        </div>
+    <% } %>
+
+    <!-- Resumo -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie me-1"></i> Resumo
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card bg-light text-dark">
+                                <div class="card-body text-center">
+                                    <h3><%= total || 0 %></h3>
+                                    <p class="mb-0">Hosts Afetados</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light text-dark">
+                                <div class="card-body text-center">
+                                    <h3><%= hosts?.reduce((sum, host) => sum + host.total, 0) || 0 %></h3>
+                                    <p class="mb-0">Total de Vulnerabilidades</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light text-dark">
+                                <div class="card-body text-center">
+                                    <h3><%= hosts?.length > 0 && total > 0 ? Math.round(hosts.reduce((sum, host) => sum + host.total, 0) / total) : 0 %></h3>
+                                    <p class="mb-0">Média por Host</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Hosts -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-server me-1"></i> Hosts Afetados
+        </div>
+        <div class="card-body">
+            <% if (hosts && hosts.length > 0) { %>
+                <div class="accordion" id="hostsAccordion">
+                    <% hosts.forEach((host, index) => { %>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading<%= index %>">
+                                <button class="accordion-button <%= index > 0 ? 'collapsed' : '' %>" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<%= index %>" aria-expanded="<%= index === 0 ? 'true' : 'false' %>" aria-controls="collapse<%= index %>">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                    <div>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="fas fa-server me-2"></i>
+                                            <strong class="text-emphasis"><%= host.host %></strong>
+                                            <span class="text-muted ms-2">(<%= host.endpoints.length %> endpoints)</span>
+                                        </div>
+                                        <% if (host.tags && host.tags.length > 0) { %>
+                                            <div class="mb-1">
+                                                <% host.tags.forEach(tag => { %>
+                                                    <span class="badge bg-light text-dark border me-1" title="Tag"><%= tag %></span>
+                                                <% }) %>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                        <div class="ms-3 d-flex">
+                                            <% if (host.porSeveridade.Critical > 0) { %>
+                                                <span class="badge bg-danger me-1" title="Críticas"><%= host.porSeveridade.Critical %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.High > 0) { %>
+                                                <span class="badge bg-warning me-1" title="Altas"><%= host.porSeveridade.High %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.Medium > 0) { %>
+                                                <span class="badge bg-info me-1" title="Médias"><%= host.porSeveridade.Medium %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.Low > 0) { %>
+                                                <span class="badge bg-success me-1" title="Baixas"><%= host.porSeveridade.Low %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.Info > 0) { %>
+                                                <span class="badge bg-secondary me-1" title="Informativas"><%= host.porSeveridade.Info %></span>
+                                            <% } %>
+                                            <span class="badge bg-dark ms-1" title="Total de Vulnerabilidades"><%= host.total %></span>
+                                        </div>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="collapse<%= index %>" class="accordion-collapse collapse <%= index === 0 ? 'show' : '' %>" aria-labelledby="heading<%= index %>" data-bs-parent="#hostsAccordion">
+                                <div class="accordion-body">
+                                    <!-- Endpoints do Host -->
+                                    <div class="mb-3">
+                                        <h6>Endpoints Afetados:</h6>
+                                        <div class="list-group">
+                                            <% host.endpoints.forEach(endpoint => { %>
+                                                <div class="list-group-item list-group-item-action text-break">
+                                                    <i class="fas fa-link me-2"></i> <span class="text-emphasis"><%= endpoint %></span>
+                                                </div>
+                                            <% }) %>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Vulnerabilidades do Host -->
+                                    <h6>Vulnerabilidades:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Título</th>
+                                                    <th>Severidade</th>
+                                                    <th>Status</th>
+                                                    <th>Produto</th>
+                                                    <th>Data</th>
+                                                    <th>Ações</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% host.vulnerabilidades.forEach(vuln => { %>
+                                                    <tr>
+                                                        <td><%= vuln.id %></td>
+                                                        <td><%= vuln.title %></td>
+                                                        <td>
+                                                            <% 
+                                                            let severityClass = 'secondary';
+                                                            if (vuln.severity === 'Critical') severityClass = 'danger';
+                                                            else if (vuln.severity === 'High') severityClass = 'warning';
+                                                            else if (vuln.severity === 'Medium') severityClass = 'info';
+                                                            else if (vuln.severity === 'Low') severityClass = 'success';
+                                                            %>
+                                                            <span class="badge bg-<%= severityClass %>"><%= vuln.severity %></span>
+                                                        </td>
+                                                        <td>
+                                                            <% 
+                                                            let statusText = 'Desconhecido';
+                                                            let statusClass = 'secondary';
+                                                            if (!vuln.active) { statusText = 'Fechada'; statusClass = 'success'; }
+                                                            else if (vuln.is_mitigated) { statusText = 'Mitigada'; statusClass = 'info'; }
+                                                            else if (vuln.risk_accepted) { statusText = 'Aceita'; statusClass = 'warning'; }
+                                                            else if (vuln.active) { statusText = 'Aberta'; statusClass = 'danger'; }
+                                                            %>
+                                                            <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+                                                        </td>
+                                                        <td><%= vuln.product %></td>
+                                                        <td><%= vuln.date ? new Date(vuln.date).toLocaleDateString("pt-BR") : 'N/A' %></td>
+                                                        <td>
+                                                            <a href="/vulnerabilidades/<%= vuln.id %>" class="btn btn-sm btn-outline-primary nav-link-with-loading me-1" title="Detalhes">
+                                                                <i class="fas fa-eye"></i>
+                                                            </a>
+                                                            <% if (vuln.active && !vuln.is_mitigated && !vuln.risk_accepted) { %>
+                                                                <button class="btn btn-sm btn-outline-success" 
+                                                                        onclick="iniciarWorkflow('<%= vuln.id %>', '<%= host.host %>', '<%= vuln.title %>', '<%= vuln.severity %>')" 
+                                                                        title="Iniciar Workflow de Correção">
+                                                                    <i class="fas fa-play"></i>
+                                                                </button>
+                                                            <% } %>
+                                                        </td>
+                                                    </tr>
+                                                <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <!-- Paginação -->
+                <% if (totalPages > 1) { %>
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <div>
+                            Exibindo <%= (page-1)*pageSize + 1 %>-<%= Math.min(page*pageSize, total) %> de <%= total %> hosts
+                        </div>
+                        <nav aria-label="Navegação de páginas">
+                            <ul class="pagination pagination-sm">
+                                <% if (page > 1) { %>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1<%= filtros?.search ? '&search='+encodeURIComponent(filtros.search) : '' %><%= filtros?.min_vuln ? '&min_vuln='+filtros.min_vuln : '' %>" aria-label="Primeira">
+                                            <span aria-hidden="true">&laquo;&laquo;</span>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=<%= page-1 %><%= filtros?.search ? '&search='+encodeURIComponent(filtros.search) : '' %><%= filtros?.min_vuln ? '&min_vuln='+filtros.min_vuln : '' %>" aria-label="Anterior">
+                                            <span aria-hidden="true">&laquo;</span>
+                                        </a>
+                                    </li>
+                                <% } %>
+                                
+                                <% 
+                                let startPage = Math.max(1, page - 2);
+                                let endPage = Math.min(totalPages, page + 2);
+                                
+                                if (startPage > 1) { %>
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                <% } 
+                                
+                                for (let i = startPage; i <= endPage; i++) { %>
+                                    <li class="page-item <%= i === page ? 'active' : '' %>">
+                                        <a class="page-link" href="?page=<%= i %><%= filtros?.search ? '&search='+encodeURIComponent(filtros.search) : '' %><%= filtros?.min_vuln ? '&min_vuln='+filtros.min_vuln : '' %>"><%= i %></a>
+                                    </li>
+                                <% } 
+                                
+                                if (endPage < totalPages) { %>
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                <% } %>
+                                
+                                <% if (page < totalPages) { %>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=<%= page+1 %><%= filtros?.search ? '&search='+encodeURIComponent(filtros.search) : '' %><%= filtros?.min_vuln ? '&min_vuln='+filtros.min_vuln : '' %>" aria-label="Próxima">
+                                            <span aria-hidden="true">&raquo;</span>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=<%= totalPages %><%= filtros?.search ? '&search='+encodeURIComponent(filtros.search) : '' %><%= filtros?.min_vuln ? '&min_vuln='+filtros.min_vuln : '' %>" aria-label="Última">
+                                            <span aria-hidden="true">&raquo;&raquo;</span>
+                                        </a>
+                                    </li>
+                                <% } %>
+                            </ul>
+                        </nav>
+                    </div>
+                <% } %>
+            <% } else { %>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i> Nenhum host encontrado com os filtros aplicados.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Estilos para o overlay de carregamento -->
+<style>
+    /* Overlay de carregamento */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        color: white;
+        text-align: center;
+    }
+    
+    .spinner-container {
+        background-color: rgba(0, 0, 0, 0.8);
+        padding: 30px;
+        border-radius: 10px;
+    }
+    
+    /* Ajustes para tema escuro */
+    body.dark-theme .accordion-item {
+        background-color: #2b3035;
+        color: #e0e0e0;
+        border-color: #444;
+    }
+    
+    body.dark-theme .accordion-button {
+        background-color: #2b3035;
+        color: #e0e0e0;
+    }
+    
+    body.dark-theme .accordion-button:not(.collapsed) {
+        background-color: #212529;
+        color: #ffffff;
+    }
+    
+    body.dark-theme .list-group-item {
+        background-color: #2b3035;
+        color: #e0e0e0;
+        border-color: #444;
+    }
+    
+    body.dark-theme .text-emphasis {
+        color: #ffffff !important;
+        font-weight: 500;
+    }
+    
+    body.dark-theme .text-muted {
+        color: #aaaaaa !important;
+    }
+    
+    body.dark-theme .card {
+        background-color: #2b3035;
+        border-color: #444;
+    }
+    
+    body.dark-theme .card-header {
+        background-color: #212529;
+        border-color: #444;
+    }
+    
+    body.dark-theme .bg-light {
+        background-color: #343a40 !important;
+    }
+    
+    body.dark-theme .text-dark {
+        color: #e0e0e0 !important;
+    }
+    
+    body.dark-theme .table {
+        color: #e0e0e0;
+    }
+    
+    body.dark-theme .table-hover tbody tr:hover {
+        background-color: rgba(255, 255, 255, 0.075);
+    }
+</style>
+
+<!-- Scripts para o overlay de carregamento -->
+<script>
+    // Função para mostrar/esconder o overlay de carregamento
+    function toggleLoadingOverlay(show) {
+        const overlay = document.getElementById('loading-overlay');
+        if (overlay) {
+            overlay.style.display = show ? 'flex' : 'none';
+        }
+    }
+    
+    // Função para atualizar a barra de progresso
+    function updateProgressBar(percent) {
+        const progressBar = document.getElementById('loading-progress-bar');
+        if (progressBar) {
+            progressBar.style.width = `${percent}%`;
+        }
+    }
+    
+    // Mostrar overlay de carregamento imediatamente
+    document.addEventListener("DOMContentLoaded", function() {
+        // Mostrar overlay de carregamento imediatamente
+        toggleLoadingOverlay(true);
+        
+        // Simular progresso de carregamento
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += 2;
+            if (progress > 95) {
+                clearInterval(progressInterval);
+                progress = 95; // Manter em 95% até o carregamento real terminar
+            }
+            updateProgressBar(progress);
+        }, 200);
+        
+        // Função para finalizar o carregamento
+        const finishLoading = () => {
+            clearInterval(progressInterval);
+            updateProgressBar(100);
+            
+            // Pequeno atraso para mostrar a barra completa antes de esconder
+            setTimeout(() => {
+                toggleLoadingOverlay(false);
+            }, 500);
+        };
+        
+        // Timeout de segurança para garantir que o overlay sempre desaparece
+        const safetyTimeout = setTimeout(() => {
+            console.log("Timeout de segurança acionado para remover overlay");
+            finishLoading();
+        }, 30000); // 30 segundos máximo
+        
+        // Detectar quando a página estiver completamente carregada
+        window.addEventListener('load', function() {
+            // Limpar o timeout de segurança se a página carregar normalmente
+            clearTimeout(safetyTimeout);
+            
+            // Finalizar o carregamento normalmente
+            setTimeout(finishLoading, 1000);
+        });
+        
+        // Adicionar tratamento de erro para garantir que o overlay seja removido mesmo em caso de erro
+        window.addEventListener('error', function() {
+            console.error("Erro detectado na página, removendo overlay de carregamento");
+            finishLoading();
+            return false; // Não impede o comportamento padrão do erro
+        });
+        
+        // Configurar links com classe especial para mostrar overlay imediatamente
+        document.querySelectorAll('.nav-link-with-loading').forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Não prevenir o comportamento padrão para permitir a navegação
+                console.log("Link clicado, mostrando overlay:", this.href);
+                
+                // Mostrar overlay imediatamente
+                toggleLoadingOverlay(true);
+                updateProgressBar(0);
+                
+                // Simular progresso de carregamento
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    if (progress > 95) {
+                        clearInterval(progressInterval);
+                        progress = 95;
+                    }
+                    updateProgressBar(progress);
+                }, 300);
+                
+                // Timeout de segurança para navegação
+                setTimeout(() => {
+                    toggleLoadingOverlay(false);
+                }, 10000); // 10 segundos máximo para navegação
+            });
+        });
+        
+        // Mostrar overlay de carregamento ao clicar em outros links ou botões de navegação
+        document.querySelectorAll('a:not(.nav-link-with-loading):not([target="_blank"]), button[type="submit"]').forEach(element => {
+            element.addEventListener('click', function(e) {
+                // Não mostrar para links de paginação ou filtros (que já têm feedback próprio)
+                if (this.classList.contains('page-link') || 
+                    this.closest('form') || 
+                    this.getAttribute('href') === '#' ||
+                    this.getAttribute('data-bs-toggle')) {
+                    return;
+                }
+                
+                toggleLoadingOverlay(true);
+                updateProgressBar(0);
+                
+                // Simular progresso de carregamento
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    if (progress > 95) {
+                        clearInterval(progressInterval);
+                        progress = 95;
+                    }
+                    updateProgressBar(progress);
+                }, 300);
+                
+                // Timeout de segurança para navegação
+                setTimeout(() => {
+                    toggleLoadingOverlay(false);
+                }, 10000); // 10 segundos máximo para navegação
+            });
+        });
+    });
+    
+    // Função para iniciar workflow de correção de vulnerabilidade
+    function iniciarWorkflow(vulnerabilidadeId, hostName, vulnerabilidadeNome, severidade) {
+        // Confirmar ação com o usuário
+        if (!confirm(`Deseja iniciar o workflow de correção para a vulnerabilidade "${vulnerabilidadeNome}" no host "${hostName}"?`)) {
+            return;
+        }
+        
+        // Mostrar loading
+        toggleLoadingOverlay(true);
+        updateProgressBar(25);
+        
+        // Dados para enviar
+        const dados = {
+            vulnerabilidadeId: vulnerabilidadeId,
+            hostId: hostName, // Usando o nome do host como ID
+            hostName: hostName,
+            vulnerabilidadeNome: vulnerabilidadeNome,
+            severidade: severidade,
+            prioridade: calcularPrioridade(severidade)
+        };
+        
+        updateProgressBar(50);
+        
+        // Fazer requisição para a API
+        fetch('/api/workflows', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dados)
+        })
+        .then(response => {
+            updateProgressBar(75);
+            return response.json();
+        })
+        .then(data => {
+            updateProgressBar(100);
+            
+            if (data.sucesso) {
+                alert(`Workflow iniciado com sucesso!\n\nID: ${data.workflowId}\nEstado inicial: ${data.estadoInicial}\nGrupo responsável: ${data.grupoResponsavel}`);
+                
+                // Opcional: redirecionar para a página do workflow
+                if (confirm('Deseja visualizar o workflow criado?')) {
+                    window.location.href = `/fluxo-processo?workflow=${data.workflowId}`;
+                } else {
+                    // Recarregar a página para atualizar os botões
+                    window.location.reload();
+                }
+            } else {
+                if (data.erro.includes('Já existe um workflow ativo')) {
+                    if (confirm(`${data.erro}\n\nDeseja visualizar o workflow existente?`)) {
+                        window.location.href = `/fluxo-processo?workflow=${data.workflowExistente}`;
+                    }
+                } else {
+                    alert(`Erro ao iniciar workflow: ${data.erro}`);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            alert('Erro ao comunicar com o servidor. Tente novamente.');
+        })
+        .finally(() => {
+            toggleLoadingOverlay(false);
+        });
+    }
+    
+    // Função auxiliar para calcular prioridade baseada na severidade
+    function calcularPrioridade(severidade) {
+        const prioridades = {
+            'Critical': 1,
+            'High': 2,
+            'Medium': 3,
+            'Low': 4,
+            'Info': 5
+        };
+        return prioridades[severidade] || 3;
+    }
+</script>
+
+<%- include("../partials/footer") %>
+

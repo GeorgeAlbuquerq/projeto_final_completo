@@ -1,0 +1,324 @@
+<%- include("partials/header") %>
+
+<!-- Removido container-fluid para usar tela toda -->
+<div class="row mb-4">
+    <div class="col-12">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Vulnerabilidades por Host</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/vulnerabilidades" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="fas fa-list me-1"></i> Lista de Vulnerabilidades
+            </a>
+            <a href="/vulnerabilidades/por-endpoint" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-link me-1"></i> Agrupar por Endpoint
+            </a>
+        </div>
+    </div>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><%= erro %>
+        </div>
+    <% } %>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-filter me-1"></i> Filtros
+        </div>
+        <div class="card-body">
+            <form method="GET" action="/vulnerabilidades/por-host" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Buscar por Host</label>
+                    <input type="text" class="form-control form-control-sm" id="search" name="search" value="<%= filtros?.search || '' %>" placeholder="Digite o nome do host para buscar" required>
+                    <div class="form-text">Digite o nome do host para carregar apenas os dados específicos.</div>
+                </div>
+                <div class="col-md-3">
+                    <label for="min_vuln" class="form-label">Mín. Vulnerabilidades</label>
+                    <input type="number" class="form-control form-control-sm" id="min_vuln" name="min_vuln" value="<%= filtros?.min_vuln || '' %>" min="1">
+                </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                    <a href="/vulnerabilidades/por-host" class="btn btn-secondary btn-sm">Limpar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mensagem informativa -->
+    <% if (hosts?.mensagem) { %>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i> <%= hosts.mensagem %>
+        </div>
+    <% } %>
+
+    <!-- Resumo -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie me-1"></i> Resumo
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3><%= hosts?.total || 0 %></h3>
+                                    <p class="mb-0">Hosts Afetados</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3><%= hosts?.hosts?.reduce((sum, host) => sum + host.total, 0) || 0 %></h3>
+                                    <p class="mb-0">Total de Vulnerabilidades</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3><%= hosts?.hosts?.length > 0 ? Math.round(hosts.hosts.reduce((sum, host) => sum + host.total, 0) / hosts.total) : 0 %></h3>
+                                    <p class="mb-0">Média por Host</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Hosts -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-server me-1"></i> Hosts Afetados
+        </div>
+        <div class="card-body">
+            <% if (hosts?.hosts && hosts.hosts.length > 0) { %>
+                <div class="accordion" id="hostsAccordion">
+                    <% hosts.hosts.forEach((host, index) => { %>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading<%= index %>">
+                                <button class="accordion-button <%= index > 0 ? 'collapsed' : '' %>" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<%= index %>" aria-expanded="<%= index === 0 ? 'true' : 'false' %>" aria-controls="collapse<%= index %>">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-server me-2"></i>
+                                            <strong><%= host.host %></strong>
+                                            <span class="text-muted ms-2">(<%= host.endpoints.length %> endpoints)</span>
+                                        </div>
+                                        <div class="ms-3 d-flex">
+                                            <% if (host.porSeveridade.Critical > 0) { %>
+                                                <span class="badge bg-danger me-1" title="Críticas"><%= host.porSeveridade.Critical %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.High > 0) { %>
+                                                <span class="badge bg-warning me-1" title="Altas"><%= host.porSeveridade.High %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.Medium > 0) { %>
+                                                <span class="badge bg-info me-1" title="Médias"><%= host.porSeveridade.Medium %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.Low > 0) { %>
+                                                <span class="badge bg-success me-1" title="Baixas"><%= host.porSeveridade.Low %></span>
+                                            <% } %>
+                                            <% if (host.porSeveridade.Info > 0) { %>
+                                                <span class="badge bg-secondary me-1" title="Informativas"><%= host.porSeveridade.Info %></span>
+                                            <% } %>
+                                            <span class="badge bg-dark ms-1" title="Total de Vulnerabilidades"><%= host.total %></span>
+                                        </div>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="collapse<%= index %>" class="accordion-collapse collapse <%= index === 0 ? 'show' : '' %>" aria-labelledby="heading<%= index %>" data-bs-parent="#hostsAccordion">
+                                <div class="accordion-body">
+                                    <!-- Endpoints do Host -->
+                                    <div class="mb-3">
+                                        <h6>Endpoints Afetados:</h6>
+                                        <div class="list-group">
+                                            <% host.endpoints.forEach(endpoint => { %>
+                                                <div class="list-group-item list-group-item-action">
+                                                    <i class="fas fa-link me-2"></i> <%= endpoint %>
+                                                </div>
+                                            <% }) %>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Botão de Criar Workflows em Massa -->
+                                    <div class="mb-3">
+                                        <button class="btn btn-warning" onclick="criarWorkflowsHost('<%= host.host %>', <%= host.total %>)" title="Criar workflows de todas as vulnerabilidades deste host">
+                                            <i class="fas fa-rocket me-2"></i>
+                                            Criar Workflows de Todas as Vulnerabilidades (<%= host.total %>)
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Vulnerabilidades do Host -->
+                                    <h6>Vulnerabilidades:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Título</th>
+                                                    <th>Severidade</th>
+                                                    <th>Status</th>
+                                                    <th>Produto</th>
+                                                    <th>Data</th>
+                                                    <th>Ações</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% host.vulnerabilidades.forEach(vuln => { %>
+                                                    <tr>
+                                                        <td><%= vuln.id %></td>
+                                                        <td><%= vuln.title %></td>
+                                                        <td>
+                                                            <% 
+                                                            let severityClass = 'secondary';
+                                                            if (vuln.severity === 'Critical') severityClass = 'danger';
+                                                            else if (vuln.severity === 'High') severityClass = 'warning';
+                                                            else if (vuln.severity === 'Medium') severityClass = 'info';
+                                                            else if (vuln.severity === 'Low') severityClass = 'success';
+                                                            %>
+                                                            <span class="badge bg-<%= severityClass %>"><%= vuln.severity %></span>
+                                                        </td>
+                                                        <td>
+                                                            <% 
+                                                            let statusText = 'Desconhecido';
+                                                            let statusClass = 'secondary';
+                                                            if (!vuln.active) { statusText = 'Fechada'; statusClass = 'success'; }
+                                                            else if (vuln.is_mitigated) { statusText = 'Mitigada'; statusClass = 'info'; }
+                                                            else if (vuln.risk_accepted) { statusText = 'Aceita'; statusClass = 'warning'; }
+                                                            else if (vuln.active) { statusText = 'Aberta'; statusClass = 'danger'; }
+                                                            %>
+                                                            <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+                                                        </td>
+                                                        <td><%= vuln.product %></td>
+                                                        <td><%= vuln.date ? new Date(vuln.date).toLocaleDateString("pt-BR") : 'N/A' %></td>
+                                                        <td>
+                                                            <a href="/vulnerabilidades/<%= vuln.id %>" class="btn btn-sm btn-outline-primary" title="Detalhes">
+                                                                <i class="fas fa-eye"></i>
+                                                            </a>
+                                                            <% if (vuln.active && !vuln.is_mitigated && !vuln.risk_accepted) { %>
+                                                            <button class="btn btn-sm btn-success" onclick="criarWorkflow('<%= vuln.id %>', '<%= vuln.title.replace(/'/g, "\\'") %>', '<%= vuln.severity %>')" title="Criar Workflow de Correção">
+                                                                <i class="fas fa-rocket"></i>
+                                                            </button>
+                                                            <% } %>
+                                                        </td>
+                                                    </tr>
+                                                <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else if (!hosts?.mensagem) { %>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i> Nenhum host com vulnerabilidades encontrado.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+    </div>
+</div>
+
+<script>
+let workflowVulnId = null;
+
+// Criar workflow de uma vulnerabilidade específica
+function criarWorkflow(vulnId, vulnTitle, vulnSeverity) {
+    workflowVulnId = vulnId;
+    
+    if (confirm(`Criar workflow de correção para:\n\nID: ${vulnId}\nTítulo: ${vulnTitle}\nSeveridade: ${vulnSeverity}\n\nDeseja continuar?`)) {
+        confirmarCriacaoWorkflow(vulnTitle, vulnSeverity);
+    }
+}
+
+// Criar workflows de todas as vulnerabilidades de um host
+async function criarWorkflowsHost(hostName, totalVulns) {
+    if (!confirm(`Criar workflows de TODAS as ${totalVulns} vulnerabilidades do host "${hostName}"?\n\nIsso pode levar alguns segundos.`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/workflows/criar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                tipo: 'host',
+                hostId: hostName,
+                prioridade: 3,
+                observacoes: `Workflows criados em massa para o host ${hostName}`
+            })
+        });
+        
+        const data = await response.json();
+        console.log('[CRIAR WORKFLOWS HOST] Resposta:', data);
+        
+        if (data.sucesso) {
+            const mensagem = data.mensagem || `${data.quantidade} workflow(s) criado(s)`;
+            alert('✅ ' + mensagem + '\n\nOs workflows foram enviados para triagem.');
+            
+            // Redirecionar para fluxo-processo
+            if (confirm('Deseja ir para a página de Fluxo de Processo para atribuir os workflows?')) {
+                window.location.href = '/fluxo-processo';
+            } else {
+                location.reload();
+            }
+        } else {
+            const erro = data.erro || data.mensagem || 'Erro desconhecido';
+            alert('❌ Erro ao criar workflows: ' + erro);
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        alert('❌ Erro ao criar workflows: ' + error.message);
+    }
+}
+
+// Confirmar criação de workflow individual
+async function confirmarCriacaoWorkflow(vulnTitle, vulnSeverity) {
+    try {
+        const response = await fetch('/api/workflows/criar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                tipo: 'vulnerabilidade',
+                vulnerabilidadeId: workflowVulnId,
+                prioridade: 3,
+                observacoes: `Workflow criado para ${vulnTitle}`
+            })
+        });
+        
+        const data = await response.json();
+        console.log('[CRIAR WORKFLOW] Resposta:', data);
+        
+        if (data.sucesso) {
+            const mensagem = data.mensagem || 'Workflow criado com sucesso!';
+            alert('✅ ' + mensagem + '\n\nO workflow foi enviado para triagem.');
+            
+            if (confirm('Deseja ir para a página de Fluxo de Processo para atribuir o workflow?')) {
+                window.location.href = '/fluxo-processo';
+            } else {
+                location.reload();
+            }
+        } else {
+            const erro = data.erro || data.mensagem || 'Erro desconhecido';
+            alert('❌ Erro ao criar workflow: ' + erro);
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        alert('❌ Erro ao criar workflow: ' + error.message);
+    }
+}
+</script>
+
+<%- include("partials/footer") %>

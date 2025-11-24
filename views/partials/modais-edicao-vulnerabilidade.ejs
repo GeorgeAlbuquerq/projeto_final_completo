@@ -1,0 +1,104 @@
+<!-- Modal Editar Impacto -->
+<div class="modal fade" id="editarImpactoModal" tabindex="-1" aria-labelledby="editarImpactoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade.id %>">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editarImpactoModalLabel">Editar Impacto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="impactoTextarea" class="form-label">Descrição do Impacto:</label>
+            <textarea class="form-control" id="impactoTextarea" name="impact" rows="10"><%- vulnerabilidade.impact ? vulnerabilidade.impact.replace(/\n/g, "\n") : "" %></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Passos para Reprodução -->
+<div class="modal fade" id="editarPassosModal" tabindex="-1" aria-labelledby="editarPassosModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade.id %>">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editarPassosModalLabel">Editar Passos para Reprodução</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="passosTextarea" class="form-label">Passos:</label>
+            <textarea class="form-control" id="passosTextarea" name="steps_to_reproduce" rows="10"><%- vulnerabilidade.steps_to_reproduce ? vulnerabilidade.steps_to_reproduce.replace(/\n/g, "\n") : "" %></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Justificativa da Severidade -->
+<div class="modal fade" id="editarJustificativaModal" tabindex="-1" aria-labelledby="editarJustificativaModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="POST" action="/vulnerabilidades/<%= vulnerabilidade.id %>">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editarJustificativaModalLabel">Editar Justificativa da Severidade</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="justificativaTextarea" class="form-label">Justificativa:</label>
+            <textarea class="form-control" id="justificativaTextarea" name="severity_justification" rows="10"><%- vulnerabilidade.severity_justification ? vulnerabilidade.severity_justification.replace(/\n/g, "\n") : "" %></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Modal Editar Nota -->
+<div class="modal fade" id="editarNotaModal" tabindex="-1" aria-labelledby="editarNotaModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="editNoteForm" method="POST" action="">
+        <input type="hidden" name="_method" value="PUT"> <!-- Para simular PUT/PATCH -->
+        <div class="modal-header">
+          <h5 class="modal-title" id="editarNotaModalLabel">Editar Nota</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editNoteId" name="noteId">
+          <div class="mb-3">
+            <label for="editNoteEntry" class="form-label">Conteúdo da Nota:</label>
+            <textarea class="form-control" id="editNoteEntry" name="entry" rows="10" required></textarea>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="editNotePrivate" name="private">
+            <label class="form-check-label" for="editNotePrivate">Nota privada</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
